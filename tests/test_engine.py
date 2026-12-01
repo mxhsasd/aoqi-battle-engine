@@ -44,7 +44,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
     def test_01_three_damage_kinds_and_shield_before_reduce(self):
         att = make_unit(1, "攻", atk=100_000)
         tgt = make_unit(2, "防", team=1, shield_bb=50_000, shield_att=50_000, dmg_red=0.50, flat_reduce=100.0)
-        # 100% attack: raw=100,000 -> bb吃50,000 -> att吃50,000 -> 剩余0
+        # 100% attack: raw 100,000 is absorbed by the BB and regular shields before reduction.
         r1 = strike(att, tgt, 100.0, kind=DamageKind.ATTACK, force_crit=False, force_block=False, force_dodge=False)
         self.assertEqual(r1.absorbed_bb, 50_000)
         self.assertEqual(r1.absorbed_att, 50_000)
@@ -665,6 +665,22 @@ class TestAoqiBattleEngine(unittest.TestCase):
 
         self.assertEqual(hit.absorbed_att, 0)
         self.assertEqual(tgt.shield_att, 250_000)
+        self.assertEqual(tgt.skill_budgets["tunshi_lingli"], 1)
+
+    def test_shishen_shield_uses_post_mitigation_damage_before_regular_shield(self):
+        from engine.models import EffectTier, StatusInstance
+
+        att = make_unit(1, "attack", team=1, atk=1_500_000)
+        tgt = make_unit(2, "shishen", team=0, hp=10_000_000, hp_max=10_000_000,
+                        shield_att=500_000, dmg_red=0.60, hero_dmg_red=True)
+        tgt.add_status(StatusInstance(name="噬神灵界", tier=EffectTier.LINGCHU,
+                                      polarity="lingchu_pos"))
+
+        hit = strike(att, tgt, 100.0, force_crit=False, force_block=True,
+                     force_dodge=False)
+
+        self.assertEqual(hit.absorbed_att, 0)
+        self.assertEqual(tgt.shield_att, 500_000)
         self.assertEqual(tgt.skill_budgets["tunshi_lingli"], 1)
 
     def test_41_all_lingchu_coverage_and_preconditions(self):

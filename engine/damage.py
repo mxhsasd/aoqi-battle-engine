@@ -76,8 +76,8 @@ def strike(
       ① 原始伤害：atk * (mult_pct/100) * 增伤 * 暴击 * 克制 + 破击率增量 + 全伤提升(倍率数值*N, 含attack/destroy且不吃暴击/格挡) + 瞬杀
       ② 闪避判定：命中即归零跳过后续（含[战略闪避]与[闪避灵力]）
       ③ 格挡判定：与暴击完全独立（可同次攻击同时触发暴击与格挡），仅对受暴击/格挡部分减半
-      ④ 扣护盾/灵盾：在受伤降低之前（before_reduce=before）；destroy 穿透普通盾，只扣灵盾
-      ⑤ 结算减伤：attack 吃受伤降低/提升 + 固伤降低 + [坚固防御]；destroy 仅当拥有[强化受伤降低]时吃 dmg_red
+      ④ 格挡后结算护盾；噬神临时层按目标减伤后的伤害扣除，普通护盾保留既有顺序
+      ⑤ attack 扣血前结算固伤降低与[坚固防御]；destroy 穿透普通盾且仅当拥有[强化受伤降低]时吃 dmg_red
       ⑥ 扣血与死亡/死亡复生检查
     """
     M = MATRIX.get(kind, MATRIX[DamageKind.ATTACK])
@@ -190,6 +190,9 @@ def strike(
     )
 
     shishen_triggered = False
+    shishen_settled_after_mitigation = False
+    shishen_used = 0.0
+    shishen_remaining = 0.0
     for i in range(seg):
         if tgt.hp <= 0:
             break
@@ -234,6 +237,7 @@ def strike(
             shishen_left = 1_000_000.0
             shishen_abs_before = res.absorbed_att
             tgt.shield_att += shishen_left
+            shishen_remaining = shishen_left
             res.log.append("触发[噬神灵界]获得100万护盾")
 
         # ③ 格挡判定（与暴击完全独立，可同次触发）
@@ -290,18 +294,19 @@ def strike(
             res.log.append("实验: 格挡/英雄减伤/固伤/守护后扣盾")
         elif kind == DamageKind.ATTACK:
             d_body = base_d
-            if M["bb"] and d_body > 0 and tgt.shield_bb > 0:
-                got_bb = min(tgt.shield_bb, d_body)
-                tgt.shield_bb -= got_bb
-                d_body -= got_bb
-                res.absorbed_bb += got_bb
-            if M["att"] and not ignore_att_shield and d_body > 0 and tgt.shield_att > 0:
-                got_att = min(tgt.shield_att, d_body)
-                tgt.shield_att -= got_att
-                d_body -= got_att
-                res.absorbed_att += got_att
-                if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
-                    tgt.focus = None
+            if not shishen_left:
+                if M["bb"] and d_body > 0 and tgt.shield_bb > 0:
+                    got_bb = min(tgt.shield_bb, d_body)
+                    tgt.shield_bb -= got_bb
+                    d_body -= got_bb
+                    res.absorbed_bb += got_bb
+                if M["att"] and not ignore_att_shield and d_body > 0 and tgt.shield_att > 0:
+                    got_att = min(tgt.shield_att, d_body)
+                    tgt.shield_att -= got_att
+                    d_body -= got_att
+                    res.absorbed_att += got_att
+                    if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
+                        tgt.focus = None
 
             if d_body > 0:
                 block_m = 0.5 if blocked else 1.0
@@ -320,21 +325,42 @@ def strike(
                 solid_def = tgt.get_solid_defense()
                 if solid_def > 0:
                     fixed_zone -= solid_def
-            if fixed_zone > 0 and d_body == 0:
-                # 乘区被盾吃光后，固伤区继续扣剩余护盾
-                if M["bb"] and tgt.shield_bb > 0:
-                    got_bb = min(tgt.shield_bb, fixed_zone)
-                    tgt.shield_bb -= got_bb
-                    fixed_zone -= got_bb
-                    res.absorbed_bb += got_bb
-                if M["att"] and not ignore_att_shield and fixed_zone > 0 and tgt.shield_att > 0:
-                    got_att = min(tgt.shield_att, fixed_zone)
-                    tgt.shield_att -= got_att
-                    fixed_zone -= got_att
-                    res.absorbed_att += got_att
-                    if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
-                        tgt.focus = None
             d = max(0.0, d_body + float(round(fixed_zone)))
+            if shishen_left > 0:
+                # Settle this one-hit layer after target modifiers. The report's
+                # att_shps excludes its absorption, and any excess reaches regular shields.
+                if M["bb"] and d > 0 and tgt.shield_bb > 0:
+                    got_bb = min(tgt.shield_bb, d)
+                    tgt.shield_bb -= got_bb
+                    d -= got_bb
+                    res.absorbed_bb += got_bb
+                shishen_used = min(shishen_remaining, d) if not ignore_att_shield else 0.0
+                shishen_remaining -= shishen_used
+                tgt.shield_att = max(0.0, tgt.shield_att - shishen_used)
+                d -= shishen_used
+                regular_att_shield = max(0.0, tgt.shield_att - shishen_remaining)
+                if M["att"] and not ignore_att_shield and d > 0 and regular_att_shield > 0:
+                    got_att = min(regular_att_shield, d)
+                    tgt.shield_att -= got_att
+                    d -= got_att
+                    res.absorbed_att += got_att
+                shishen_settled_after_mitigation = True
+            else:
+                if fixed_zone > 0 and d_body == 0:
+                    # If the body is fully shielded, fixed damage continues through the remaining shields.
+                    if M["bb"] and tgt.shield_bb > 0:
+                        got_bb = min(tgt.shield_bb, fixed_zone)
+                        tgt.shield_bb -= got_bb
+                        fixed_zone -= got_bb
+                        res.absorbed_bb += got_bb
+                    if M["att"] and not ignore_att_shield and fixed_zone > 0 and tgt.shield_att > 0:
+                        got_att = min(tgt.shield_att, fixed_zone)
+                        tgt.shield_att -= got_att
+                        fixed_zone -= got_att
+                        res.absorbed_att += got_att
+                        if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
+                            tgt.focus = None
+                d = max(0.0, d_body + float(round(fixed_zone)))
         else:
             seg_body = base_d * (0.5 if blocked else 1.0)
             d = seg_body + extra_no_cg
@@ -370,10 +396,15 @@ def strike(
                         d = max(0.0, d - solid_def)
 
         if shishen_left > 0:
-            used = min(shishen_left, res.absorbed_att - shishen_abs_before)
-            res.absorbed_att -= used
-            remain = shishen_left - used
+            used = shishen_left - shishen_remaining if shishen_settled_after_mitigation else min(
+                shishen_left, res.absorbed_att - shishen_abs_before
+            )
+            if not shishen_settled_after_mitigation:
+                res.absorbed_att -= used
+            remain = shishen_remaining if shishen_settled_after_mitigation else shishen_left - used
             tgt.shield_att = max(0.0, tgt.shield_att - remain)
+            if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
+                tgt.focus = None
             if remain > 0:
                 tgt.skill_budgets["tunshi_lingli"] = tgt.skill_budgets.get("tunshi_lingli", 0) + 1
             res.log.append(f"噬神护盾抵扣{used:,.0f}，剩余{remain:,.0f}转化")
