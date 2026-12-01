@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, List, Optional
 
 from ..models import DamageKind, EffectTier, ReviveCharge, StatusInstance, Unit, check_attr_relation
 from .registry import SkillHandler, SkillSpec, register_race
@@ -38,6 +38,27 @@ _ATTR_NORM = {
 
 def _norm_attr(a: str) -> str:
     return _ATTR_NORM.get(a, a)
+
+
+JIESHEN_CONTROL = "解神掌控"
+JIESHEN_MARK = "解神印记"
+
+
+def jieshen_priority_target(engine: "BattleEngine", unit: Unit) -> Optional[Unit]:
+    """[解神掌控]与[解神印记]互相优先攻击（无视隐身）；返回本次应优先攻击的敌方单位。"""
+    enemies = engine.sides[1 - unit.team_id].alive_units()
+    for s in unit.statuses:
+        if s.name == JIESHEN_CONTROL:
+            hit = next((e for e in enemies for m in e.statuses
+                        if m.name == JIESHEN_MARK and m.source_unit_id == s.source_unit_id), None)
+            if hit is not None:
+                return hit
+        elif s.name == JIESHEN_MARK:
+            hit = next((e for e in enemies for c in e.statuses
+                        if c.name == JIESHEN_CONTROL and c.source_unit_id == s.source_unit_id), None)
+            if hit is not None:
+                return hit
+    return None
 
 
 _DREAM_KW = ("哆啦", "梦梦", "热血", "炼金", "爱心", "暗黑", "超能", "王者")
@@ -1268,10 +1289,24 @@ class LeiHandler(SkillHandler):
 
 @register_race(7546)
 class YiHandler(SkillHandler):
-    """[灵初]圣意解神·亦：超杀400%，出手后[死亡复生·50%](限3次)+吸敌3魂+首次连击"""
+    """[灵初]圣意解神·亦：超杀400%，出手后[死亡复生·50%](限3次)+吸敌3魂+首次连击；
+    有[龙尊权能]时入场[隐身](3大回合)+[解神掌控]，敌阵极限战斗力最高的神攻/神速获得[解神印记]"""
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
+        if "龙尊权能" not in unit.flags:
+            return
+        unit.add_status(StatusInstance(name="隐身", tier=EffectTier.LINGCHU, polarity="lingchu_pos",
+                                       remaining_turns=3, timing_unit="big_round"))
+        unit.add_status(StatusInstance(name=JIESHEN_CONTROL, tier=EffectTier.LINGCHU,
+                                       polarity="lingchu_pos", source_unit_id=unit.uid))
+        enemies = [e for e in engine.sides[1 - unit.team_id].alive_units() if e.race_id != 7356]
+        pool = [e for e in enemies if e.base_role() in ("神攻", "神速")] or enemies
+        if pool:
+            tgt = max(pool, key=lambda e: (e.fight_power, -e.x, -e.y, -e.uid))
+            tgt.add_status(StatusInstance(name=JIESHEN_MARK, tier=EffectTier.LINGCHU,
+                                          polarity="lingchu_neg", source_unit_id=unit.uid))
+            engine.log.events.append(f"解神印记: T{tgt.team_id} uid={tgt.uid} <- T{unit.team_id} uid={unit.uid}")
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         return SkillSpec(mult_pct=400.0 if is_super else 200.0)

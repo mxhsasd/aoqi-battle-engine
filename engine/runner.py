@@ -11,6 +11,7 @@ from . import hero_skills as hero_fx
 from .damage import HitResult, strike
 from .field import Side, redirect_targets
 from .models import ComboToken, DamageKind, EffectTier, StatusInstance, Unit, check_attr_relation
+from .skills.core_pets import jieshen_priority_target
 from .skills.registry import get_handler_for_unit, resolve_attack_type
 from .soul import SoulState
 
@@ -408,6 +409,11 @@ class BattleEngine:
             unit.statuses = [s for s in unit.statuses if not (s.name == "广域打击" and s.timing_unit == "casts")]
 
         raw_targets = handler.select_targets(self, unit, is_super, spec, enemy_side)
+        # [解神掌控]/[解神印记]：双方互相优先攻击（替换主目标，无视隐身）
+        if raw_targets and spec.target_mode != "all":
+            prio = jieshen_priority_target(self, unit)
+            if prio is not None and raw_targets[0] is not prio:
+                raw_targets = [prio] + [t for t in raw_targets if t is not prio][:max(0, len(raw_targets) - 1)]
         if not raw_targets:
             return
 
@@ -694,6 +700,7 @@ class BattleEngine:
             last_actor_uid = u.uid
             self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance)
 
+        hero_fx.on_full_turn_end(self, team_id, actor)
         self._tick_statuses_on_full_turn_end(team_id)
         turn_soul = self.souls.get(team_id)
         if turn_soul:

@@ -5,7 +5,7 @@ import random
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-from .hero_skills import anti_crit_penalty
+from .hero_skills import anti_crit_penalty, record_mult_taken
 from .models import DamageKind, EffectTier, ReviveCharge, Unit
 
 # 伤害三分类矩阵 (R38 / R42 / R44 / R67)
@@ -429,6 +429,7 @@ def strike(
 
     res.to_hp = total_to_hp
     res.hp_left = tgt.hp
+    record_mult_taken(tgt, kind, mult_pct, res.dodged)
     return res
 
 
@@ -448,6 +449,7 @@ def apply_splash_damage(
         return res
 
     raw = max(attack_damage * splash_pct, mult_pct * splash_pct * 10_000.0)
+    record_mult_taken(tgt, DamageKind.DESTROY, mult_pct * splash_pct, False)
     res.raw = raw
     d = raw
     if tgt.star_guard_mode in ("pre_shield", "settled_before_shield"):

@@ -12,12 +12,24 @@ conditional "技能效果" part.
 [凰临印记] (BWIKI 词条百科):
   受到攻击后，防暴率降低30%（可叠加3次；移除时恢复）；死亡时，令自身同纵列的
   其他精灵获得防暴率降低60%（持续2次受击）
+
+307616 碧穹王誓 (skill_text.json):
+  己阵使用神草、神水、神火、神无极精灵大于等于4位且包含神属性种类大于等于3种时触发：
+  己阵精灵在大回合内合计受到2000%倍率的攻击伤害与毁灭伤害后，令己阵所有精灵获得
+  [伤害提升·60%]（持续6个己阵完整回合；每个大回合仅触发1次）
+
+306553 裂空炎狱 (skill_text.json):
+  己阵使用神平衡精灵大于等于5位时触发：大回合开始时，站位最前的3位存活神平衡精灵
+  获得1次[裂空炎狱]
+[裂空炎狱] (BWIKI 词条百科):
+  完整出手后，令敌阵生命值最少的1位精灵受到自身100%双攻最大值的毁灭伤害（若自身
+  同横排所有精灵都存活，则强化至200%）
 """
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Iterable
+from typing import TYPE_CHECKING, Iterable, List, Optional
 
-from .models import EffectTier, StatusInstance, Unit, normalize_attr
+from .models import DamageKind, EffectTier, StatusInstance, Unit, normalize_attr
 
 if TYPE_CHECKING:
     from .runner import BattleEngine
@@ -29,30 +41,73 @@ MARK = "凰临印记"
 MARK_SPREAD = "凰临印记·扩散"
 PENDING_KEY = "hero_307517_mark_pending"
 
+BIQIONG_HERO_SKILL = 307616
+BIQIONG_ATTRS = frozenset({"神草", "神水", "神火", "神无极"})
+BIQIONG_THRESHOLD_PCT = 2000.0
+BIQIONG_BOOST = 0.60
+BIQIONG_TURNS = 6
+
+LIEKONG_HERO_SKILL = 306553
+LIEKONG = "裂空炎狱"
+LIEKONG_ROLE = "神平衡"
+
 
 def _is_noah(u: Unit) -> bool:
     return u.race_id in NOAH_RACE_IDS or "擎穹凰临" in u.name
 
 
-def noah_condition_met(units: Iterable[Unit]) -> bool:
+def _used_units(units: Iterable[Unit]) -> List[Unit]:
     """己阵“使用”的精灵：排除契约兽、使者和7356伴生体。"""
-    attrs = [normalize_attr(u.attr) for u in units
-             if not u.is_contract and not u.is_envoy and u.race_id != 7356]
-    picked = [a for a in attrs if a in NOAH_ATTRS]
+    return [u for u in units if not u.is_contract and not u.is_envoy and u.race_id != 7356]
+
+
+def _attr_condition(units: Iterable[Unit], allowed: frozenset) -> bool:
+    picked = [a for a in (normalize_attr(u.attr) for u in _used_units(units)) if a in allowed]
     return len(picked) >= 4 and len(set(picked)) >= 3
 
 
+def noah_condition_met(units: Iterable[Unit]) -> bool:
+    return _attr_condition(units, NOAH_ATTRS)
+
+
+def biqiong_condition_met(units: Iterable[Unit]) -> bool:
+    return _attr_condition(units, BIQIONG_ATTRS)
+
+
+def liekong_condition_met(units: Iterable[Unit]) -> bool:
+    return sum(1 for u in _used_units(units) if u.base_role() == LIEKONG_ROLE) >= 5
+
+
+def _state(engine: "BattleEngine") -> dict:
+    st = getattr(engine, "_hero_state", None)
+    if st is None:
+        st = {"biqiong_fired_round": {}}
+        engine._hero_state = st
+    return st
+
+
 def on_big_round_start(engine: "BattleEngine", team_id: int) -> None:
-    if engine.hero_skills.get(team_id) != NOAH_HERO_SKILL:
-        return
+    hs = engine.hero_skills.get(team_id)
     side = engine.sides[team_id]
-    if not noah_condition_met(side.units):
-        return
-    for u in side.alive_units():
-        if _is_noah(u):
-            if not u.has_status("抢占先机"):
-                u.add_status(StatusInstance("抢占先机", tier=EffectTier.LINGCHU))
-            u.skill_budgets[PENDING_KEY] = 1
+    if hs == NOAH_HERO_SKILL:
+        if not noah_condition_met(side.units):
+            return
+        for u in side.alive_units():
+            if _is_noah(u):
+                if not u.has_status("抢占先机"):
+                    u.add_status(StatusInstance("抢占先机", tier=EffectTier.LINGCHU))
+                u.skill_budgets[PENDING_KEY] = 1
+    elif hs == BIQIONG_HERO_SKILL:
+        for u in side.units:
+            u.big_round_mult_taken = 0.0
+    elif hs == LIEKONG_HERO_SKILL:
+        if not liekong_condition_met(side.units):
+            return
+        cands = sorted((u for u in side.alive_units() if u.base_role() == LIEKONG_ROLE),
+                       key=lambda u: (u.x, u.y, u.uid))
+        for u in cands[:3]:
+            u.add_status(StatusInstance(LIEKONG, stacks=1, tier=EffectTier.LINGCHU,
+                                        polarity="lingchu_pos", independent=False))
 
 
 def on_before_cast(engine: "BattleEngine", unit: Unit, targets: Iterable[Unit]) -> None:
@@ -68,6 +123,7 @@ def on_before_cast(engine: "BattleEngine", unit: Unit, targets: Iterable[Unit]) 
 
 
 def on_after_hit(engine: "BattleEngine", tgt: Unit, hit: bool) -> None:
+    check_biqiong(engine, tgt.team_id)
     if not hit:
         return
     for s in tgt.statuses:
@@ -97,3 +153,59 @@ def anti_crit_penalty(tgt: Unit) -> float:
     pen = sum(0.30 * min(3, int(s.value)) for s in tgt.statuses if s.name == MARK)
     pen += sum(s.value for s in tgt.statuses if s.name == MARK_SPREAD)
     return pen
+
+
+def record_mult_taken(tgt: Unit, kind: DamageKind, mult_pct: float, dodged: bool) -> None:
+    """由 damage.strike / 溅射调用：累计本大回合受到的攻击/毁灭伤害倍率（闪避不计）。"""
+    if not dodged and kind in (DamageKind.ATTACK, DamageKind.DESTROY) and mult_pct > 0:
+        tgt.big_round_mult_taken += mult_pct
+
+
+def check_biqiong(engine: "BattleEngine", team_id: int) -> bool:
+    """307616：己阵本大回合合计受到 >=2000% 倍率后全队[伤害提升·60%]，每大回合1次。"""
+    if engine.hero_skills.get(team_id) != BIQIONG_HERO_SKILL:
+        return False
+    side = engine.sides[team_id]
+    fired = _state(engine)["biqiong_fired_round"]
+    if fired.get(team_id) == engine.current_big_round or not biqiong_condition_met(side.units):
+        return False
+    if sum(u.big_round_mult_taken for u in side.units) < BIQIONG_THRESHOLD_PCT:
+        return False
+    fired[team_id] = engine.current_big_round
+    for u in side.alive_units():
+        s = StatusInstance("伤害提升", value=BIQIONG_BOOST, tier=EffectTier.LINGCHU, polarity="lingchu_pos",
+                           remaining_turns=BIQIONG_TURNS, timing_unit="own_full_turn",
+                           meta={"source": "hero_307616"})
+        # 若在己阵完整回合中获得，本回合末不计入持续回合
+        s.just_applied_this_turn = True
+        u.add_status(s)
+    engine.log.events.append(f"碧穹王誓: T{team_id} 全队伤害提升60%（大回合{engine.current_big_round}）")
+    return True
+
+
+def _row_all_alive(engine: "BattleEngine", unit: Unit) -> bool:
+    row = [u for u in engine.sides[unit.team_id].units
+           if u.y == unit.y and u.summoned_entered and not u.is_phantom and u.race_id != 7356]
+    return all(u.alive for u in row)
+
+
+def on_full_turn_end(engine: "BattleEngine", team_id: int, actor: Optional[Unit]) -> None:
+    """完整回合（出手+连击+连携）结算后、状态计时前调用。"""
+    if (actor is not None and actor.team_id == team_id and actor.alive and actor.full_turn_casts > 0
+            and engine.hero_skills.get(team_id) == LIEKONG_HERO_SKILL):
+        st = next((s for s in actor.statuses if s.name == LIEKONG), None)
+        if st is not None:
+            st.stacks -= 1
+            if st.stacks <= 0:
+                actor.statuses.remove(st)
+            pool = engine.sides[1 - team_id].min_hp_targets(1)
+            if pool and engine._check_winner() is None:
+                from .damage import strike
+                tgt = pool[0]
+                pct = 200.0 if _row_all_alive(engine, actor) else 100.0
+                hr = strike(actor, tgt, pct, kind=DamageKind.DESTROY, rng=engine.rng)
+                engine.log.events.append(f"裂空炎狱: T{team_id} uid={actor.uid} -> uid={tgt.uid} {pct:.0f}% {hr.to_hp:.0f}")
+                if hr.died:
+                    engine._handle_true_deaths([tgt])
+    for tid in (0, 1):
+        check_biqiong(engine, tid)
