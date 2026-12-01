@@ -106,7 +106,8 @@ def compare_bundle(bundle, seed=42, profile=None):
                           team0_speed=bundle.team0_speed, team1_speed=bundle.team1_speed,
                           challenge=bundle.challenge, rng=random.Random(seed), trace_states=True,
                           duola_rules=selected.get("duola_rules", "june_2026"),
-                          target_rule=selected.get("target_rule", "front_row"))
+                          target_rule=selected.get("target_rule", "front_row"),
+                          hero_skills=bundle.hero_skills)
     log = engine.run()
     expected, actual = official_actions(bundle.raw_br), simulated_actions(log)
     return {'profile': selected, 'stats_provenance': ('SWF set3默认配置重建，未验证用户覆盖项' if selected.get('stats_source') else '缓存面板参考，不代表试用真实面板'), 'path': bundle.path, 'seed': seed, 'scene': bundle.scene,

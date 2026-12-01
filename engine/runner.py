@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any, Deque, Dict, List, Optional, Tuple
 
 from .challenge import ChallengeRule
+from . import hero_skills as hero_fx
 from .damage import HitResult, strike
 from .field import Side, redirect_targets
 from .models import ComboToken, DamageKind, EffectTier, StatusInstance, Unit, check_attr_relation
@@ -98,6 +99,7 @@ class BattleEngine:
         trace_states: bool = False,
         duola_rules: str = "june_2026",
         target_rule: str = "front_row",
+        hero_skills: Optional[Dict[int, int]] = None,
     ) -> None:
         self.sides: Dict[int, Side] = {
             0: Side(0, "己阵", list(team0_units)),
@@ -119,6 +121,7 @@ class BattleEngine:
         for u in team0_units + team1_units:
             if type(u.qiguan_level) is not int or not 0 <= u.qiguan_level <= 8:
                 raise ValueError("气贯星河等级必须是0至8的整数")
+        self.hero_skills: Dict[int, int] = dict(hero_skills or {})
         self.trace_states = trace_states
         self.challenge = challenge
         self.max_big_rounds = challenge.max_big_rounds if (challenge and challenge.max_big_rounds) else max_big_rounds
@@ -287,6 +290,8 @@ class BattleEngine:
         self.current_big_round = big_round
         preemptive_units: List[Unit] = []
         for tid in (0, 1):
+            hero_fx.on_big_round_start(self, tid)
+        for tid in (0, 1):
             for u in self.sides[tid].alive_units():
                 u.big_round_casts = 0
                 u.reset_resist_for_big_round()
@@ -323,6 +328,7 @@ class BattleEngine:
             if not dead.first_death_paid:
                 dead.first_death_paid = True
                 self.add_soul(dead.team_id, 2, f"{dead.name}首次真死")
+            hero_fx.on_death(self, dead)
             get_handler_for_unit(dead.race_id, dead.name).on_owner_death(self, dead)
             for ally in self.sides[dead.team_id].hidden_contracts():
                 ally.summoned_entered = True
@@ -417,6 +423,7 @@ class BattleEngine:
             actual_targets = [unit for _ in actual_targets]
 
         # 出手前钩子（R72: 可影响本次伤害）
+        hero_fx.on_before_cast(self, unit, actual_targets)
         handler.on_before_cast(self, unit, is_super, actual_targets)
         if unit.is_elite and unit.transformed_from is not None:
             get_handler_for_unit(unit.transformed_from).on_before_cast(self, unit, is_super, actual_targets)
@@ -480,6 +487,7 @@ class BattleEngine:
                 tgt.vigour = min(130, tgt.vigour + 25)
             if hr.died:
                 newly_dead.append(tgt)
+            hero_fx.on_after_hit(self, tgt, not hr.dodged)
             handler.on_after_hit(self, unit, tgt, hr, is_super)
             if idx == 0:
                 # R33: 暴击蓄力/暴击乏力在群攻时仅对第一个目标生效

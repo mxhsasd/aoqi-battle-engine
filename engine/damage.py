@@ -5,6 +5,7 @@ import random
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
+from .hero_skills import anti_crit_penalty
 from .models import DamageKind, EffectTier, ReviveCharge, Unit
 
 # 伤害三分类矩阵 (R38 / R42 / R44 / R67)
@@ -103,7 +104,7 @@ def strike(
         if force_crit is not None:
             is_crit = force_crit
         else:
-            crit_prob = att.crit_rate + att.get_crit_charge() - att.get_crit_fatigue() - max(0.0, tgt.anti_crit_rate)
+            crit_prob = att.crit_rate + att.get_crit_charge() - att.get_crit_fatigue() - max(0.0, tgt.anti_crit_rate - anti_crit_penalty(tgt))
             is_crit = _roll(crit_prob, rng)
     else:
         is_crit = False

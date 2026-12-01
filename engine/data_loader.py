@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from .challenge import ChallengeRule, make_standard_elite_challenge
@@ -178,6 +178,7 @@ class ReplayBundle:
     team1_speed: float
     raw_br: Dict[str, Any]
     challenge: Optional[ChallengeRule] = None
+    hero_skills: Dict[int, int] = field(default_factory=dict)  # 战报 players[0].hs
 
 
 def _estimate_base_hp(raw_unit: Dict[str, Any], hero_count: int) -> float:
@@ -228,6 +229,7 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0) -> ReplayBundl
     teams_units: Dict[int, List[Unit]] = {0: [], 1: []}
     souls: Dict[int, Optional[SoulState]] = {0: None, 1: None}
     speeds: Dict[int, float] = {0: 0.0, 1: 0.0}
+    hero_skills: Dict[int, int] = {}
 
     skills_db = load_skill_texts()
 
@@ -235,6 +237,8 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0) -> ReplayBundl
         tid = int(team["id"])
         player = team["players"][0]
         speeds[tid] = float(player.get("sp", 0))
+        if int(player.get("hs") or 0) > 0:
+            hero_skills[tid] = int(player["hs"])
 
         # 统计超级英雄技数量（raceId在技能库里含英雄技30xxxx的）
         hero_cnt = 0
@@ -360,4 +364,5 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0) -> ReplayBundl
         team1_speed=speeds[1],
         raw_br=br,
         challenge=challenge,
+        hero_skills=hero_skills,
     )
