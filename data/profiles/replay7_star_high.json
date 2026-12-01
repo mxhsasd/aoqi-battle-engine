@@ -1,0 +1,9 @@
+{
+  "label": "实验：目标侧结算后扣盾，弑戮固定30%边界；非服务器随机复现",
+  "duola_rules": "local_legacy",
+  "stats_source": "swf_trial_set3",
+  "star_experiment": {
+    "shilu_fixed": 0.3,
+    "guard_mode": "settled_before_shield"
+  }
+}

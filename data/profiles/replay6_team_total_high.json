@@ -1,0 +1,10 @@
+{
+  "label": "全队SWF星神及元魂total固定边界0.3; 非完整随机模拟",
+  "stats_source": "swf_lingchu_set3",
+  "duola_rules": "local_legacy",
+  "star_experiment": {
+    "shilu_fixed": 0.3,
+    "guard_mode": "settled_before_shield"
+  },
+  "badge_experiment": "total"
+}

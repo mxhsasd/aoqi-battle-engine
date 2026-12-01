@@ -1,0 +1,117 @@
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from engine.data_loader import extract_reports, load_battle_from_replay, load_pet_stats
+from engine.models import Unit
+from engine.runner import BattleEngine
+from engine.skills.core_pets import DuolaHandler
+from engine.replay_compare import official_actions, first_divergence
+
+class ReplayRegressionTests(unittest.TestCase):
+    def record(self):
+        return {'orrt':1,'cti':0,'cci':10,'si':200010,'csn':1,'pr':1,
+                'cn':{'ahp':100,'avg':0,'ashp':0},
+                'trl':[{'tti':1,'tci':20,'isse':True,'iscr':False,'isbl':False,'ishit':True,
+                        'tn':{'att_hps':'-10,-20','ahp':70,'ashp':0,'avg':100}},
+                       {'tti':0,'tci':11,'isse':False,'ishit':False,'tn':{'ahp':80}}]}
+
+    def test_passive_events_are_not_casts_and_side_effects_are_not_targets(self):
+        br={'fr':[{'rl':[{'orrt':2,'epbi':200047},self.record()]}]}
+        a=official_actions(br)
+        self.assertEqual(len(a),1)
+        self.assertEqual([t['key'] for t in a[0]['targets']],['1:20'])
+        self.assertEqual(a[0]['targets'][0]['hp_damage'],30)
+        self.assertEqual(a[0]['location'],{'frame':0,'record':1})
+        self.assertIn('0:11',a[0]['state_after'])
+
+    def test_spirit_state_is_not_compared_as_a_combat_unit(self):
+        spirit = {'team': [{'id': 1, 'players': [{'cts': [{'id': 1674, 'raceId': 7356}]}]}]}
+        record = self.record()
+        record['cti'] = 1
+        record['cci'] = 1674
+        record['cn'] = {'ahp': 0, 'avg': 0, 'ashp': 0}
+        record['trl'] = [{'tti': 1, 'tci': 1674, 'tn': {'ahp': 0, 'avg': 0, 'ashp': 0}}]
+        states = official_actions({'or': spirit, 'fr': [{'rl': [record]}]})[0]['state_after']
+        self.assertNotIn('1:1674', states)
+
+    def test_first_damage_error_is_not_hidden_by_later_order_error(self):
+        a=official_actions({'fr':[{'rl':[self.record(),self.record()]}]})
+        b=copy.deepcopy(a); b[0]['targets'][0]['hp_damage']=50; b[1]['actor']=[1,99]
+        d=first_divergence(a,b)
+        self.assertEqual((d['action'],d['field']),(1,'1:20.hp_damage'))
+
+    def test_actor_identity_includes_team(self):
+        a=official_actions({'fr':[{'rl':[self.record()]}]}); b=copy.deepcopy(a)
+        b[0]['actor']=[1,10]
+        self.assertEqual(first_divergence(a,b)['field'],'actor')
+
+    def test_state_and_length_differences(self):
+        a=official_actions({'fr':[{'rl':[self.record()]}]}); b=copy.deepcopy(a)
+        b[0]['state_after']['1:20']['hp']=69
+        self.assertIsNone(first_divergence(a,b))
+        b[0]['state_after']['1:20']['hp']=60
+        self.assertEqual(first_divergence(a,b)['field'],'1:20.hp')
+        self.assertEqual(first_divergence(a,[])['field'],'action_count')
+
+    def test_multitarget_order_is_keyed_after_the_primary_target(self):
+        a=[{'actor':[0,10],'is_super':True,'targets':[
+            {'key':'1:20','hp_damage':10,'shield_damage':0,'crit':False,'block':False,'hit':True},
+            {'key':'1:21','hp_damage':20,'shield_damage':0,'crit':False,'block':False,'hit':True},
+            {'key':'1:22','hp_damage':30,'shield_damage':0,'crit':False,'block':False,'hit':True}],
+            'state_after':{}}]
+        b=copy.deepcopy(a)
+        b[0]['targets'][1],b[0]['targets'][2]=b[0]['targets'][2],b[0]['targets'][1]
+        self.assertIsNone(first_divergence(a,b))
+        b[0]['targets'][0]['key']='1:99'
+        self.assertEqual(first_divergence(a,b)['field'],'primary_target')
+
+    def test_wrapped_export_formats(self):
+        br={'or':{'team':[]},'fr':[]}
+        for x in [br,{'br':br},{'reports':[br]},{'records':[{'reports':[br]}]}]:
+            self.assertEqual(extract_reports(x),[br])
+        with self.assertRaises(ValueError):extract_reports({'unrelated':[]})
+
+    def test_missing_stats_are_marked_and_replay_identity_preserved(self):
+        br={'or':{'team':[{'id':0,'players':[{'cts':[{'id':7,'raceId':999999,'name':'unknown','maxHp':200000}]}]}]},'fr':[]}
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/'replay.json';p.write_text(json.dumps({'reports':[br]}),encoding='utf-8-sig')
+            with patch('engine.data_loader.lookup_pet_stats',return_value=None):
+                u=load_battle_from_replay(str(p)).team0_units[0]
+            self.assertTrue(u.from_replay)
+            self.assertIn('stats_missing',u.flags)
+            self.assertNotIn('stats_loaded',u.flags)
+
+    def test_lineup_shield_is_not_loaded_as_combat_entry_shield(self):
+        br={'or':{'team':[{'id':0,'players':[{'cts':[{'id':7,'raceId':999999,'name':'unknown','maxHp':200000,'hp':200000,'shp':2000000}]}]},
+                            {'id':1,'players':[{'cts':[{'id':8,'raceId':999998,'name':'target','maxHp':200000,'hp':200000}]}]}]},'fr':[]}
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/'replay.json';p.write_text(json.dumps({'reports':[br]}),encoding='utf-8-sig')
+            with patch('engine.data_loader.lookup_pet_stats',return_value=None):
+                bundle=load_battle_from_replay(str(p))
+        self.assertEqual(bundle.team0_units[0].shield_att,0)
+
+    def test_duola_does_not_gain_focus_just_from_dream_king(self):
+        duola=Unit(1,6486,'[灵初]极睿知渊·哆啦',0,0,0)
+        king=Unit(2,6496,'[灵初]追梦引航·王者',0,1,0)
+        eng=BattleEngine([duola,king],[Unit(3,99999,'target',1,0,0)])
+        DuolaHandler().on_battle_enter(eng,duola)
+        self.assertIsNone(duola.focus)
+        duola.flags.add('幻梦成真')
+        DuolaHandler().on_battle_enter(eng,duola)
+        self.assertEqual(duola.focus,'集中·全体')
+
+    def test_stat_override_keeps_base_cache(self):
+        import engine.data_loader as loader
+        with tempfile.TemporaryDirectory() as td:
+            base=Path(td)/'base.json'; extra=Path(td)/'extra.json'
+            base.write_text(json.dumps({'pets':{'base':{'atk':1}},'by_race_id':{},'alias_to_canonical':{}}))
+            extra.write_text(json.dumps({'pets':{'new':{'atk':2}},'by_race_id':{'123':'new'}}))
+            with patch.object(loader,'_PET_STATS_CACHE',None),patch.object(loader,'PET_STATS_PATH',base),patch.object(loader,'data_path',return_value=extra):
+                db=load_pet_stats()
+                self.assertEqual(set(db['pets']),{'base','new'})
+                self.assertEqual(db['by_race_id']['123'],'new')
+
+if __name__=='__main__':unittest.main()

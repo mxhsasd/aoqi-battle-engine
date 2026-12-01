@@ -1,0 +1,11 @@
+{
+  "label": "回放8诊断：正义0:3392排除弑戮；其他佩戴者固定12%，元魂body候选；非完整随机模拟",
+  "stats_source": "swf_lingchu_set3",
+  "duola_rules": "local_legacy",
+  "star_experiment": {
+    "shilu_fixed": 0.12,
+    "guard_mode": "settled_before_shield",
+    "shilu_excluded_units": ["0:3392"]
+  },
+  "badge_experiment": "body"
+}

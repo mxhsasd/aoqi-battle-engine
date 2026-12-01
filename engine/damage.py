@@ -1,0 +1,496 @@
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Tuple
+
+from .models import DamageKind, EffectTier, ReviveCharge, Unit
+
+# 伤害三分类矩阵 (R38 / R42 / R44 / R67)
+MATRIX: Dict[DamageKind, Dict[str, bool]] = {
+    DamageKind.ATTACK:  dict(amplify=True,  reduce=True,  flat=True,  bb=True,  att=True,  immunity=True,  dodge=True,  rate=True,  full_boost=True),
+    DamageKind.FIXED:   dict(amplify=False, reduce=False, flat=True,  bb=False, att=False, immunity=False, dodge=False, rate=False, full_boost=False),
+    DamageKind.DESTROY: dict(amplify=False, reduce=False, flat=False, bb=False, att=True,  immunity=False, dodge=True,  rate=True,  full_boost=True),
+    DamageKind.DOT:     dict(amplify=True,  reduce=True,  flat=True,  bb=True,  att=False, immunity=True,  dodge=False, rate=True,  full_boost=True),
+    DamageKind.REFLECT: dict(amplify=True,  reduce=True,  flat=True,  bb=True,  att=True,  immunity=True,  dodge=False, rate=True,  full_boost=True),
+}
+
+
+def _roll(prob: float, rng: Optional[random.Random]) -> bool:
+    if prob <= 0.0:
+        return False
+    if prob >= 1.0:
+        return True
+    return (rng.random() if rng else random.random()) < prob
+
+
+@dataclass
+class HitResult:
+    attacker: str
+    target: str
+    mult_pct: float
+    kind: DamageKind = DamageKind.ATTACK
+    segments: int = 1
+    raw: float = 0.0
+    is_crit: bool = False
+    is_block: bool = False
+    dodged: bool = False
+    immune: bool = False
+    absorbed_bb: float = 0.0
+    absorbed_att: float = 0.0
+    to_hp: float = 0.0
+    hp_left: float = 0.0
+    died: bool = False          # 真正死亡（HP归0且未原地复活）
+    revived: bool = False       # 是否触发[死亡复生]原地复活
+    revive_heal: int = 0
+    block_cost: float = 0.0
+    log: List[str] = field(default_factory=list)
+    target_uid: Optional[int] = None
+    target_team: Optional[int] = None
+
+
+def strike(
+    att: Unit,
+    tgt: Unit,
+    mult_pct: float,
+    *,
+    kind: DamageKind = DamageKind.ATTACK,
+    segments: int = 1,
+    countered: bool = False,
+    weak: bool = False,
+    rng: Optional[random.Random] = None,
+    force_crit: Optional[bool] = None,
+    force_block: Optional[bool] = None,
+    force_dodge: Optional[bool] = None,
+    ignore_att_shield: bool = False,
+    instant_kill_flat: float = 0.0,
+    defending_side: Optional[Any] = None,
+    vigour_used: int = 100,
+    is_super: bool = False,
+    attack_type: Optional[str] = None,
+) -> HitResult:
+    """
+    官方六步伤害结算管线（对齐 aoqi_damage.py + BWIKI + 战报实锤）：
+      ① 原始伤害：atk * (mult_pct/100) * 增伤 * 暴击 * 克制 + 破击率增量 + 全伤提升(倍率数值*N, 含attack/destroy且不吃暴击/格挡) + 瞬杀
+      ② 闪避判定：命中即归零跳过后续（含[战略闪避]与[闪避灵力]）
+      ③ 格挡判定：与暴击完全独立（可同次攻击同时触发暴击与格挡），仅对受暴击/格挡部分减半
+      ④ 扣护盾/灵盾：在受伤降低之前（before_reduce=before）；destroy 穿透普通盾，只扣灵盾
+      ⑤ 结算减伤：attack 吃受伤降低/提升 + 固伤降低 + [坚固防御]；destroy 仅当拥有[强化受伤降低]时吃 dmg_red
+      ⑥ 扣血与死亡/死亡复生检查
+    """
+    M = MATRIX.get(kind, MATRIX[DamageKind.ATTACK])
+    seg = max(1, segments)
+
+    # [战意激增·{X}%]: 下1次攻击提升 {X}% 攻击伤害倍率
+    if kind == DamageKind.ATTACK:
+        bi = att.get_battle_intent_bonus()
+        if bi > 0:
+            mult_pct += bi
+            att.statuses = [s for s in att.statuses if not (s.name == "战意激增" and s.timing_unit == "casts")]
+
+    mult_ratio = mult_pct / 100.0
+    res = HitResult(attacker=att.name, target=tgt.name, target_uid=tgt.uid, target_team=tgt.team_id, mult_pct=mult_pct, kind=kind, segments=seg)
+
+    # R55: 未入场隐藏契约兽不吃任何伤害（包括全阵绝毁）
+    if tgt.is_contract and not tgt.summoned_entered:
+        res.hp_left = tgt.hp
+        res.log.append("未入场契约兽不受伤")
+        return res
+
+    # 暴击判定（独立于格挡；R33/R34 无 100% 封顶，超出防暴 100% 必暴）
+    if M["amplify"]:
+        if force_crit is not None:
+            is_crit = force_crit
+        else:
+            crit_prob = att.crit_rate + att.get_crit_charge() - att.get_crit_fatigue() - max(0.0, tgt.anti_crit_rate)
+            is_crit = _roll(crit_prob, rng)
+    else:
+        is_crit = False
+    res.is_crit = is_crit
+
+    el_atk, _ = att.get_elemental_activation()
+    _, el_red = tgt.get_elemental_activation()
+    eff_crit_mult = att.crit_mult + att.get_crit_mult_bonus()
+
+    # ① 基础区 / 自身区 / 暴击区 / 属性区 / 固伤区（灵初2.0逐区 floor 取整）
+    if kind == DamageKind.ATTACK:
+        atk_val, def_val = att.effective_atk_and_def(tgt, attack_type)
+        base_zone = max(1, math.floor(max(1.0, atk_val - def_val) * mult_ratio))
+
+        vig_mult = (vigour_used / 100.0) if is_super else 1.0
+        hero_a = 1.25 if att.hero_atk_boost else 1.0
+        awake_a = 1.0 + att.soul_awake_boost
+        res_atk_bonus = 0.40 if ("元素共鸣" in att.flags and not weak) else 0.0
+        boost = min(att.get_total_atk_boost() + el_atk + res_atk_bonus, 1.50)
+        cut = min(att.get_total_atk_cut(), 0.60)
+        self_mult = vig_mult * hero_a * awake_a * (1.0 + boost) * (1.0 - cut)
+        d_pre_target = math.floor(base_zone * self_mult)
+
+        if is_crit:
+            d_pre_target = math.floor(d_pre_target * eff_crit_mult)
+            res.log.append(f"暴击×{eff_crit_mult}")
+        if countered:
+            d_pre_target = math.floor(d_pre_target * 1.5)
+            res.log.append("属性克制×1.5")
+        elif weak and "no_reverse_counter_penalty" not in att.flags:
+            d_pre_target = math.floor(d_pre_target * 0.5)
+            res.log.append("属性弱效×0.5")
+        base_d = float(d_pre_target)
+    else:
+        base_d = att.atk * mult_ratio
+        if M["amplify"]:
+            res_atk_bonus = 0.40 if ("元素共鸣" in att.flags and not weak) else 0.0
+            boost = min(att.get_total_atk_boost() + el_atk + res_atk_bonus, 1.50)
+            cut = min(att.get_total_atk_cut(), 0.60)
+            base_d *= (1.0 + boost) * (1.0 - cut)
+            if is_crit:
+                base_d *= eff_crit_mult
+                res.log.append(f"暴击×{eff_crit_mult}")
+            if countered:
+                base_d *= 1.5
+                res.log.append("属性克制×1.5")
+            elif weak and "no_reverse_counter_penalty" not in att.flags:
+                base_d *= 0.5
+                res.log.append("属性弱效×0.5")
+
+    extra_no_cg = 0.0
+    if M["rate"] and att.pierce_rate > 0:
+        # 幕布/V2.0 破击增伤：破击之力(pierce_rate * 1100) * 攻击伤害倍率(mult_pct)
+        extra_no_cg += att.pierce_rate * 1100.0 * mult_pct
+    if M["full_boost"]:
+        fb = att.get_total_full_boost()
+        if fb > 0:
+            # R40: 倍率数值 * N (如 100% 倍率 × 3000 = 300,000)
+            extra_no_cg += mult_pct * fb
+            res.log.append(f"全伤提升+{mult_pct * fb:,.0f}")
+    if M["amplify"]:
+        flat_b = att.get_total_flat_boost()
+        if flat_b > 0:
+            extra_no_cg += mult_pct * flat_b
+        if instant_kill_flat > 0:
+            extra_no_cg += instant_kill_flat
+
+    # Experimental SWF star effects. No RNG draws: distribution and sampling scope are unknown.
+    if kind == DamageKind.ATTACK and att.star_shilu_boost:
+        base_d = float(math.floor(base_d * (1.0 + att.star_shilu_boost)))
+        res.log.append(f"实验弑戮: 攻防伤害×{1.0 + att.star_shilu_boost}")
+    if (tgt.star_guard_mode == "pre_shield" or (tgt.star_guard_mode == "settled_before_shield" and kind != DamageKind.ATTACK)) and tgt.star_guard_rate:
+        factor = 1.0 - tgt.star_guard_rate
+        base_d *= factor
+        extra_no_cg *= factor
+        res.log.append(f"实验守护: 扣盾前主体及固伤×{factor}")
+    res.raw = (base_d + extra_no_cg) * seg
+    total_to_hp = 0.0
+    # BWIKI 词条百科：终湮灵力跳过四种防护，且不消耗其效果。
+    # 只作用于自身攻击，不扩展为DOT/反射等间接伤害无视防护。
+    terminal_power = kind == DamageKind.ATTACK and (
+        "终湮灵力" in att.flags or att.has_status("终湮灵力")
+    )
+
+    for i in range(seg):
+        if tgt.hp <= 0:
+            break
+
+        # ② 闪避判定（含 [战略闪避] 与 [闪避灵力]）
+        if M["dodge"] and not terminal_power:
+            dodge_bonus = 0.0
+            if tgt.has_status("战略闪避") and defending_side is not None and defending_side.dodge_spirit > 0:
+                dodge_bonus = 5.0
+                for idx_s, st in enumerate(tgt.statuses):
+                    if st.name == "战略闪避":
+                        tgt.statuses.pop(idx_s)
+                        break
+            dodged = force_dodge if force_dodge is not None else _roll(max(0.0, tgt.dodge_rate + dodge_bonus - att.hit_rate), rng)
+            if dodged:
+                if defending_side is not None and defending_side.dodge_spirit > 0:
+                    defending_side.dodge_spirit = max(0.0, defending_side.dodge_spirit - mult_pct)
+                res.dodged = True
+                res.log.append(f"第{i+1}段闪避")
+                break
+
+        # 免疫 / 免伤（攻击类；BWIKI: [免伤] 受到的攻击伤害降为0）
+        if M["immunity"] and not terminal_power and tgt.immunity > 0:
+            tgt.immunity -= 1
+            res.immune = True
+            res.log.append(f"免疫(剩{tgt.immunity})")
+            continue
+        if M["immunity"] and not terminal_power and tgt.no_damage > 0:
+            tgt.no_damage -= 1
+            res.immune = True
+            res.log.append("免伤")
+            continue
+
+        # [噬神灵界]：受到攻击前获得100万点噬神护盾（每大回合限5次）
+        if M["att"] and tgt.has_status("噬神灵界") and tgt.skill_budgets.get("shishen_br_cnt", 0) < 5:
+            tgt.skill_budgets["shishen_br_cnt"] = tgt.skill_budgets.get("shishen_br_cnt", 0) + 1
+            tgt.shield_att += 1_000_000.0
+            res.log.append("触发[噬神灵界]获得100万护盾")
+
+        # ③ 格挡判定（与暴击完全独立，可同次触发）
+        blocked = False
+        if M["dodge"] and not terminal_power and not att.has_status("无视格挡"):
+            cost = mult_pct
+            if force_block is not None:
+                blocked = force_block
+                if blocked and tgt.block_point >= cost:
+                    tgt.block_point -= cost
+                    res.block_cost += cost
+            elif tgt.block_point >= cost and cost > 0:
+                blocked = True
+                tgt.block_point -= cost
+                res.block_cost += cost
+            elif tgt.block_rate > 0:
+                block_prob = max(0.0, tgt.block_rate - att.pierce_rate)
+                blocked = _roll(block_prob, rng)
+
+            if blocked:
+                res.is_block = True
+                res.log.append("格挡×0.5")
+
+        # ④ & ⑤ 目标区 + 护盾 + 固伤区
+        settled_before_shield = kind == DamageKind.ATTACK and tgt.star_guard_mode == "settled_before_shield"
+        if settled_before_shield:
+            # Experimental ordering: target multipliers and fixed zone before all shields.
+            block_m = 0.5 if blocked else 1.0
+            hero_d = 0.80 if tgt.hero_dmg_red else 1.0
+            res_def_bonus = 0.30 if ("元素共鸣" in tgt.flags and not countered) else 0.0
+            red = min(tgt.get_total_dmg_red() + el_red + res_def_bonus, 0.60)
+            amp = min(tgt.get_total_dmg_amp(), 1.50)
+            badge_body = 1.0
+            badge_total = 1.0
+            for owner, factor in ((att, 1.0+att.badge_attack_rate), (tgt, 1.0-tgt.badge_defense_rate)):
+                if owner.badge_experiment_mode == "body":
+                    badge_body *= factor
+                elif owner.badge_experiment_mode == "total":
+                    badge_total *= factor
+            body = math.floor(base_d * block_m * hero_d * (1.0-red) * (1.0+amp) * badge_body)
+            fixed = extra_no_cg - mult_pct * tgt.get_total_flat_reduce() - tgt.get_solid_defense()
+            d = max(0.0, body + round(fixed)) * badge_total * (1.0-tgt.star_guard_rate)
+            if badge_body != 1.0 or badge_total != 1.0:
+                res.log.append(f"实验元魂: 攻防区×{badge_body},含破击总区×{badge_total}")
+            for field, absorbed, enabled in (("shield_bb", "absorbed_bb", M["bb"]),
+                                             ("shield_att", "absorbed_att", M["att"] and not ignore_att_shield)):
+                if enabled and d > 0:
+                    got = min(getattr(tgt,field),d)
+                    setattr(tgt,field,getattr(tgt,field)-got)
+                    setattr(res,absorbed,getattr(res,absorbed)+got)
+                    d -= got
+            if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
+                tgt.focus = None
+            res.log.append("实验: 格挡/英雄减伤/固伤/守护后扣盾")
+        elif kind == DamageKind.ATTACK:
+            d_body = base_d
+            if M["bb"] and d_body > 0 and tgt.shield_bb > 0:
+                got_bb = min(tgt.shield_bb, d_body)
+                tgt.shield_bb -= got_bb
+                d_body -= got_bb
+                res.absorbed_bb += got_bb
+            if M["att"] and not ignore_att_shield and d_body > 0 and tgt.shield_att > 0:
+                got_att = min(tgt.shield_att, d_body)
+                tgt.shield_att -= got_att
+                d_body -= got_att
+                res.absorbed_att += got_att
+                if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
+                    tgt.focus = None
+
+            if d_body > 0:
+                block_m = 0.5 if blocked else 1.0
+                hero_d = 0.80 if tgt.hero_dmg_red else 1.0
+                res_def_bonus = 0.30 if ("元素共鸣" in tgt.flags and not countered) else 0.0
+                red = min(tgt.get_total_dmg_red() + el_red + res_def_bonus, 0.60)
+                amp = min(tgt.get_total_dmg_amp(), 1.50)
+                tgt_mult = block_m * hero_d * (1.0 - red) * (1.0 + amp)
+                d_body = float(math.floor(d_body * tgt_mult))
+
+            fixed_zone = extra_no_cg
+            if M["flat"]:
+                fr = tgt.get_total_flat_reduce()
+                if fr > 0:
+                    fixed_zone -= mult_pct * fr
+                solid_def = tgt.get_solid_defense()
+                if solid_def > 0:
+                    fixed_zone -= solid_def
+            if fixed_zone > 0 and d_body == 0:
+                # 乘区被盾吃光后，固伤区继续扣剩余护盾
+                if M["bb"] and tgt.shield_bb > 0:
+                    got_bb = min(tgt.shield_bb, fixed_zone)
+                    tgt.shield_bb -= got_bb
+                    fixed_zone -= got_bb
+                    res.absorbed_bb += got_bb
+                if M["att"] and not ignore_att_shield and fixed_zone > 0 and tgt.shield_att > 0:
+                    got_att = min(tgt.shield_att, fixed_zone)
+                    tgt.shield_att -= got_att
+                    fixed_zone -= got_att
+                    res.absorbed_att += got_att
+                    if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
+                        tgt.focus = None
+            d = max(0.0, d_body + float(round(fixed_zone)))
+        else:
+            seg_body = base_d * (0.5 if blocked else 1.0)
+            d = seg_body + extra_no_cg
+
+            if M["bb"] and d > 0 and tgt.shield_bb > 0:
+                got_bb = min(tgt.shield_bb, d)
+                tgt.shield_bb -= got_bb
+                d -= got_bb
+                res.absorbed_bb += got_bb
+            if M["att"] and not ignore_att_shield and d > 0 and tgt.shield_att > 0:
+                got_att = min(tgt.shield_att, d)
+                tgt.shield_att -= got_att
+                d -= got_att
+                res.absorbed_att += got_att
+                if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
+                    tgt.focus = None
+
+            if d > 0:
+                if M["reduce"]:
+                    red = min(tgt.get_total_dmg_red() + el_red, 0.60)
+                    amp = min(tgt.get_total_dmg_amp(), 1.50)
+                    d *= (1.0 - red) * (1.0 + amp)
+                elif kind == DamageKind.DESTROY and tgt.enhanced_dmg_red:
+                    red = min(tgt.get_total_dmg_red() + el_red, 0.60)
+                    d *= (1.0 - red)
+
+                if M["flat"]:
+                    fr = tgt.get_total_flat_reduce()
+                    if fr > 0:
+                        d = max(0.0, d - mult_pct * fr)
+                    solid_def = tgt.get_solid_defense()
+                    if solid_def > 0:
+                        d = max(0.0, d - solid_def)
+
+        if tgt.star_guard_mode == "hp_only" and tgt.star_guard_rate:
+            d *= 1.0 - tgt.star_guard_rate
+            res.log.append(f"实验守护: 扣盾后扣血伤害×{1.0 - tgt.star_guard_rate}")
+
+        # ⑥ 扣血与死亡复生
+        d_int = max(0.0, float(round(d)))
+        if tgt.pr_damage_cap > 0 and d_int > 0:
+            rem_cap = max(0.0, tgt.pr_damage_cap - tgt.pr_damage_taken)
+            d_int = min(d_int, rem_cap)
+            tgt.pr_damage_taken += d_int
+        # [虚构灵力]：受到致命伤害前，获得200万点灵盾值抵消本次伤害
+        if d_int >= tgt.hp and tgt.has_status("虚构灵力") and tgt.skill_budgets.get("xugou_br_cnt", 0) < 5:
+            tgt.skill_budgets["xugou_br_cnt"] = tgt.skill_budgets.get("xugou_br_cnt", 0) + 1
+            got_xg = min(2_000_000.0, d_int)
+            d_int -= got_xg
+            tgt.shield_att += (2_000_000.0 - got_xg)
+            res.absorbed_att += got_xg
+            res.log.append("触发[虚构灵力]获得200万灵盾")
+        total_to_hp += d_int
+        if d_int > 0:
+            tgt.hp = max(0.0, tgt.hp - d_int)
+            if tgt.hp <= 0:
+                revived_ok = False
+                while tgt.hp <= 0 and tgt.death_revives:
+                    charge: ReviveCharge = tgt.death_revives.pop(0)
+                    src_hp = charge.source_base_hp if charge.source_base_hp > 0 else tgt.base_hp_max
+                    healed = tgt.apply_heal(
+                        src_hp * charge.pct,
+                        is_revive=True,
+                        revive_tier=charge.tier,
+                        cleanses_no_heal=charge.cleanses_no_heal,
+                    )
+                    if healed > 0:
+                        tgt.flags.add(f"revived:{charge.name}")
+                        res.revived = True
+                        res.revive_heal += healed
+                        res.log.append(f"触发[{charge.name}]恢复{healed}")
+                        revived_ok = True
+                        break
+                    res.log.append(f"[{charge.name}]被疗愈衰减压制失效")
+                if revived_ok:
+                    continue
+                res.died = True
+                tgt.on_true_death()
+                break
+
+    # R31: [星辉予愿] 分开计算剩余受击次数，4次受击内真死亡令攻击者获[回气储备]
+    if not res.dodged:
+        had_xinghui = any(
+            s.name == "星辉予愿" and s.timing_unit == "hits" and (s.remaining_turns or 0) > 0
+            for s in tgt.statuses
+        )
+        if had_xinghui:
+            kept_statuses = []
+            for s in tgt.statuses:
+                if s.name == "星辉予愿" and s.timing_unit == "hits":
+                    s.remaining_turns = (s.remaining_turns or 0) - 1
+                    if s.remaining_turns > 0:
+                        kept_statuses.append(s)
+                else:
+                    kept_statuses.append(s)
+            tgt.statuses = kept_statuses
+            if res.died:
+                att.vigour_reserve += 100
+                res.log.append(f"{att.name}触发[星辉予愿]获得回气储备100%")
+
+    res.to_hp = total_to_hp
+    res.hp_left = tgt.hp
+    return res
+
+
+def apply_splash_damage(
+    att: Unit,
+    tgt: Unit,
+    attack_damage: float,
+    mult_pct: float,
+    splash_pct: float,
+    *,
+    rng: Optional[random.Random] = None,
+) -> HitResult:
+    """BWIKI [溅射伤害·{X}%]: max(attack_damage * splash_pct, mult_pct * splash_pct * 10000) 毁灭伤"""
+    res = HitResult(attacker=att.name, target=tgt.name, target_uid=tgt.uid, target_team=tgt.team_id, mult_pct=mult_pct, kind=DamageKind.DESTROY, segments=1)
+    if tgt.is_contract and not tgt.summoned_entered:
+        res.hp_left = tgt.hp
+        return res
+
+    raw = max(attack_damage * splash_pct, mult_pct * splash_pct * 10_000.0)
+    res.raw = raw
+    d = raw
+    if tgt.star_guard_mode in ("pre_shield", "settled_before_shield"):
+        d *= 1.0 - tgt.star_guard_rate
+    if d > 0 and tgt.shield_att > 0:
+        got_att = min(tgt.shield_att, d)
+        tgt.shield_att -= got_att
+        d -= got_att
+        res.absorbed_att += got_att
+        if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
+            tgt.focus = None
+    if d > 0 and tgt.enhanced_dmg_red:
+        _, el_red = tgt.get_elemental_activation()
+        red = min(tgt.get_total_dmg_red() + el_red, 0.60)
+        d *= (1.0 - red)
+    if tgt.star_guard_mode == "hp_only":
+        d *= 1.0 - tgt.star_guard_rate
+    d_int = max(0.0, float(round(d)))
+    if tgt.pr_damage_cap > 0 and d_int > 0:
+        rem_cap = max(0.0, tgt.pr_damage_cap - tgt.pr_damage_taken)
+        d_int = min(d_int, rem_cap)
+        tgt.pr_damage_taken += d_int
+    res.to_hp = d_int
+    if d_int > 0:
+        tgt.hp = max(0.0, tgt.hp - d_int)
+        if tgt.hp <= 0:
+            revived_ok = False
+            while tgt.hp <= 0 and tgt.death_revives:
+                charge: ReviveCharge = tgt.death_revives.pop(0)
+                src_hp = charge.source_base_hp if charge.source_base_hp > 0 else tgt.base_hp_max
+                healed = tgt.apply_heal(
+                    src_hp * charge.pct,
+                    is_revive=True,
+                    revive_tier=charge.tier,
+                    cleanses_no_heal=charge.cleanses_no_heal,
+                )
+                if healed > 0:
+                    tgt.flags.add(f"revived:{charge.name}")
+                    res.revived = True
+                    res.revive_heal += healed
+                    revived_ok = True
+                    break
+            if not revived_ok:
+                res.died = True
+                tgt.on_true_death()
+    res.hp_left = tgt.hp
+    return res

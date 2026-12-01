@@ -1,0 +1,12 @@
+{
+  "label": "诊断假设：本地历史哆啦条款；双方8级气贯未确认",
+  "duola_rules": "local_legacy",
+  "equipment": {
+    "0:3392": {
+      "qiguan_level": 8
+    },
+    "1:3215": {
+      "qiguan_level": 8
+    }
+  }
+}

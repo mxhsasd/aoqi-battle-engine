@@ -1,0 +1,5 @@
+{
+  "label": "SWF超完美默认配置：正义/哆啦，生命、速度及哆啦50%盾值独立交叉验证；局内装备效果尚未全部实现",
+  "duola_rules": "local_legacy",
+  "stats_source": "swf_trial_set3"
+}

@@ -1,0 +1,363 @@
+from __future__ import annotations
+
+import json
+import os
+import re
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Tuple
+
+from .challenge import ChallengeRule, make_standard_elite_challenge
+from .models import Unit
+from .soul import SoulState, get_resonance_rule
+
+from .config import data_path
+SKILL_TEXT_PATH = data_path("skill_text_path", "data/skill_text.json")
+PET_STATS_PATH = data_path("pet_stats_path", "data/pet_stats_lingchu169.json")
+BWIKI_SKILLS_PATH = data_path("bwiki_skills_path", "data/bwiki_pets_skills.json")
+_SKILL_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
+_PET_STATS_CACHE: Optional[Dict[str, Any]] = None
+_MAX_FP_CACHE: Optional[Dict[str, float]] = None
+
+_LEI_FALLBACK_STATS: Dict[str, Any] = {
+    "role": "神攻",
+    "hp": 3_212_526.0,
+    "atk": 1_220_000.0,
+    "patk": 1_220_000.0,
+    "matk": 250_000.0,
+    "def_val": 390_000.0,
+    "pdef": 390_000.0,
+    "mdef": 390_000.0,
+    "speed": 1200.0,
+    "crit_rate": 0.45,
+    "anti_crit_rate": 0.05,
+    "block_rate": 0.10,
+    "hit_rate": 0.20,
+    "dodge_rate": 0.05,
+    "pierce_rate": 0.20,
+    "enhance_point": 400.0,
+    "resist_point": 264.0,
+    "is_low_build": False,
+}
+
+
+def _norm_pet_name(name: str) -> str:
+    return re.sub(r"^\[[^\]]+\]", "", (name or "").strip()).strip()
+
+
+def load_pet_stats() -> Dict[str, Any]:
+    global _PET_STATS_CACHE
+    if _PET_STATS_CACHE is None:
+        if os.path.exists(PET_STATS_PATH):
+            with open(PET_STATS_PATH, "r", encoding="utf-8") as f:
+                _PET_STATS_CACHE = json.load(f)
+        else:
+            _PET_STATS_CACHE = {"pets": {}, "by_race_id": {}, "alias_to_canonical": {}}
+        override = data_path("stats_override_path", "data/pet_stats_overrides.json")
+        if override.exists():
+            extra = json.loads(override.read_text(encoding="utf-8-sig"))
+            for key in ("pets", "by_race_id", "alias_to_canonical"):
+                _PET_STATS_CACHE.setdefault(key, {}).update(extra.get(key, {}))
+    return _PET_STATS_CACHE
+
+
+def lookup_pet_stats(race_id: int, name: str) -> Optional[Dict[str, Any]]:
+    """按 race_id -> 去前缀本体名 -> 皮肤别名 优先级查找实测面板"""
+    db = load_pet_stats()
+    pets = db.get("pets", {})
+    by_rid = db.get("by_race_id", {})
+    aliases = db.get("alias_to_canonical", {})
+
+    cname = by_rid.get(str(race_id))
+    if cname and cname in pets:
+        return pets[cname]
+
+    n = _norm_pet_name(name)
+    if n in pets:
+        return pets[n]
+
+    cname2 = aliases.get(n)
+    if cname2 and cname2 in pets:
+        return pets[cname2]
+
+    skin_fallback = {
+        6984: "殛灭战神·雷", 6985: "殛灭战神·雷", 6986: "殛灭战神·雷",
+        6987: "殛灭战神·雷", 7433: "殛灭战神·雷",
+    }
+    fb_name = skin_fallback.get(race_id) or (
+        "殛灭战神·雷" if ("殛战神女" in n or "殛灭战神" in n) else None
+    )
+    if fb_name and fb_name in pets:
+        return pets[fb_name]
+    if fb_name == "殛灭战神·雷":
+        return dict(_LEI_FALLBACK_STATS)
+    return None
+
+
+def _load_bwiki_max_fp() -> Dict[str, float]:
+    global _MAX_FP_CACHE
+    if _MAX_FP_CACHE is None:
+        _MAX_FP_CACHE = {}
+        if os.path.exists(BWIKI_SKILLS_PATH):
+            with open(BWIKI_SKILLS_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            pets = data.get("pets", data) if isinstance(data, dict) else {}
+            if isinstance(pets, dict):
+                for pet_name, entry in pets.items():
+                    if not isinstance(entry, dict):
+                        continue
+                    raw_fp = (entry.get("info") or {}).get("极限战斗力")
+                    if raw_fp is not None:
+                        m = re.search(r"\d+(?:\.\d+)?", str(raw_fp))
+                        if m:
+                            val = float(m.group(0))
+                            _MAX_FP_CACHE[pet_name] = val
+                            _MAX_FP_CACHE[_norm_pet_name(pet_name)] = val
+    return _MAX_FP_CACHE
+
+
+def lookup_max_fp(race_id: int, name: str) -> Optional[float]:
+    """按皮肤 race_id/别名 -> 去前缀本体名 查找官方极限战斗力"""
+    fp_map = _load_bwiki_max_fp()
+    if not fp_map:
+        return None
+    n = _norm_pet_name(name)
+    rid_alias = {
+        7680: "至高王者·龙尊",
+        6984: "殛灭战神·雷", 6985: "殛灭战神·雷", 6986: "殛灭战神·雷", 6987: "殛灭战神·雷", 7433: "殛灭战神·雷",
+        6582: "无尽天命·我自不休", 6583: "无尽天命·我自不休",
+        6847: "炎统焚寂·次元龙", 6848: "炎统焚寂·次元龙", 6849: "炎统焚寂·次元龙",
+        6850: "炎统焚寂·次元龙", 6851: "炎统焚寂·次元龙", 6852: "炎统焚寂·次元龙",
+        7606: "万血之冠·薇斯佩拉",
+        7629: "万始归终·极",
+        6877: "时朔天神·诺亚", 2947: "时朔天神·诺亚",
+    }
+    name_aliases = (
+        ("绅士密令", "至高王者·龙尊"),
+        ("殛战神女", "殛灭战神·雷"),
+        ("殛灭战神", "殛灭战神·雷"),
+        ("不休神女", "无尽天命·我自不休"),
+        ("火次元", "炎统焚寂·次元龙"),
+        ("月下玫瑰", "万血之冠·薇斯佩拉"),
+        ("问道无生", "万始归终·极"),
+        ("厨魂激燃", "时朔天神·诺亚"),
+    )
+    candidates: List[str] = []
+    if race_id in rid_alias:
+        candidates.append(rid_alias[race_id])
+    for kw, target in name_aliases:
+        if kw in n:
+            candidates.append(target)
+    candidates.extend([n, name])
+    for key in candidates:
+        if key in fp_map:
+            return fp_map[key]
+    return None
+
+
+def load_skill_texts() -> Dict[str, Dict[str, Any]]:
+    global _SKILL_CACHE
+    if _SKILL_CACHE is None:
+        if os.path.exists(SKILL_TEXT_PATH):
+            with open(SKILL_TEXT_PATH, "r", encoding="utf-8") as f:
+                _SKILL_CACHE = json.load(f).get("skills", {})
+        else:
+            _SKILL_CACHE = {}
+    return _SKILL_CACHE
+
+
+@dataclass
+class ReplayBundle:
+    path: str
+    scene: str
+    winner: int
+    team0_units: List[Unit]
+    team1_units: List[Unit]
+    soul0: Optional[SoulState]
+    soul1: Optional[SoulState]
+    team0_speed: float
+    team1_speed: float
+    raw_br: Dict[str, Any]
+    challenge: Optional[ChallengeRule] = None
+
+
+def _estimate_base_hp(raw_unit: Dict[str, Any], hero_count: int) -> float:
+    """
+    根据战报初始 maxHp 扣除已知超级英雄固定 +50000 血量加成，估算纯背包基础生命上限。
+    实机战报已验证：昆吾/阿瑞斯/暗黑每有1个超级英雄技加 50000。
+    """
+    max_hp = float(raw_unit.get("maxHp", 1_000_000))
+    deduct = hero_count * 50_000.0
+    return max(1.0, max_hp - deduct)
+
+
+def _parse_initial_buff_ids(value: Any) -> List[int]:
+    """Preserve cts[].bfs IDs without assigning mechanics to undocumented entries."""
+    if isinstance(value, str):
+        parts = value.split(",")
+    elif isinstance(value, (list, tuple)):
+        parts = value
+    elif value is None:
+        return []
+    else:
+        parts = [value]
+    out: List[int] = []
+    for part in parts:
+        text = str(part).strip()
+        if text.isdigit():
+            out.append(int(text))
+    return out
+
+
+def extract_reports(data: Any) -> List[Dict[str, Any]]:
+    """Accept a raw report, response wrapper, replay export or export collection."""
+    if isinstance(data, dict):
+        if "or" in data and "fr" in data:
+            return [data]
+        if "br" in data:
+            return extract_reports(data["br"])
+        for key in ("reports", "records"):
+            if key in data:
+                return [r for item in data[key] for r in extract_reports(item)]
+    raise ValueError("不支持的战报结构：需要 br、or/fr、reports 或 records")
+
+
+def load_battle_from_replay(txt_path: str, report_index: int = 0) -> ReplayBundle:
+    with open(txt_path, "r", encoding="utf-8-sig") as f:
+        reports = extract_reports(json.load(f))
+    br = reports[report_index]
+    teams_units: Dict[int, List[Unit]] = {0: [], 1: []}
+    souls: Dict[int, Optional[SoulState]] = {0: None, 1: None}
+    speeds: Dict[int, float] = {0: 0.0, 1: 0.0}
+
+    skills_db = load_skill_texts()
+
+    for team in br["or"]["team"]:
+        tid = int(team["id"])
+        player = team["players"][0]
+        speeds[tid] = float(player.get("sp", 0))
+
+        # 统计超级英雄技数量（raceId在技能库里含英雄技30xxxx的）
+        hero_cnt = 0
+        for c in player.get("cts", []):
+            rid = int(c.get("raceId", 0))
+            if f"30{rid}" in skills_db:
+                hero_cnt += 1
+
+        # BOSS（如乐蒂 id=1）通常不吃英雄技5w
+        for c in player.get("cts", []):
+            rid = int(c.get("raceId", 0))
+            raw_name = c.get("name", f"pet_{rid}")
+            max_hp = float(c.get("maxHp", 1_000_000))
+            base_hp = max_hp if c.get("id") == 1 else _estimate_base_hp(c, hero_cnt)
+
+            stats = lookup_pet_stats(rid, raw_name)
+            flags: set[str] = set()
+            if stats is not None:
+                flags.add("stats_loaded")
+                est_atk = float(stats["atk"])
+                est_def = float(stats["def_val"])
+                if stats.get("is_low_build") and base_hp > float(stats["hp"]) * 2.0:
+                    scale = min(100.0, base_hp / max(1.0, float(stats["hp"])))
+                    est_atk *= scale
+                    est_def *= scale
+                    flags.add("stats_scaled")
+                unit_kw: Dict[str, Any] = {
+                    "atk": est_atk,
+                    "def_val": est_def,
+                    "role": str(stats.get("role", "")),
+                    "patk": float(stats.get("patk", 0.0)) * (est_atk / max(1.0, float(stats["atk"]))),
+                    "pdef": float(stats.get("pdef", 0.0)) * (est_def / max(1.0, float(stats["def_val"]))),
+                    "matk": float(stats.get("matk", 0.0)) * (est_atk / max(1.0, float(stats["atk"]))),
+                    "mdef": float(stats.get("mdef", 0.0)) * (est_def / max(1.0, float(stats["def_val"]))),
+                    "speed": float(stats["speed"]),
+                    "crit_rate": float(stats["crit_rate"]),
+                    "anti_crit_rate": float(stats["anti_crit_rate"]),
+                    "base_crit_rate": float(stats["crit_rate"]),
+                    "base_anti_crit_rate": float(stats["anti_crit_rate"]),
+                    "base_block_rate": float(stats["block_rate"]),
+                    "hit_rate": float(stats["hit_rate"]),
+                    "dodge_rate": float(stats["dodge_rate"]),
+                    "pierce_rate": float(stats["pierce_rate"]),
+                    "block_rate": float(stats["block_rate"]),
+                    "hero_atk_boost": hero_cnt > 0,
+                    "hero_dmg_red": hero_cnt > 0,
+                    "from_replay": True,
+                    "flags": flags,
+                }
+                if rid == 7356:
+                    unit_kw["role"] = ""
+                if stats.get("enhance_point") is not None:
+                    unit_kw["enhance_point"] = float(stats["enhance_point"])
+                if stats.get("resist_point") is not None:
+                    rp = float(stats["resist_point"])
+                    if "[灵初]" in raw_name or rid >= 6400:
+                        rp = max(rp, 264.0)
+                    unit_kw["resist_point"] = rp
+                    unit_kw["resist_base"] = rp
+            else:
+                # 未命中面板表时回退粗估
+                unit_kw = {"atk": max(150_000.0, base_hp * 0.25), "from_replay": True, "flags": {"stats_missing"}}
+
+            u = Unit(
+                uid=int(c["id"]),
+                race_id=rid,
+                name=raw_name,
+                team_id=tid,
+                # 官方战报坐标 x=横排(0上/1中/2下), y=纵列(0前/1中/2后)，与引擎 (x=列, y=行) 转置对齐
+                x=int(c.get("y", 0)),
+                y=int(c.get("x", 0)),
+                attr=str(c.get("attr", "27")),
+                fight_power=lookup_max_fp(rid, raw_name) or (float(player.get("fp", 0)) / max(1, len(player.get("cts", [])))),
+                is_contract=bool(c.get("ics", False)),
+                is_phantom=bool(c.get("ias", False)),
+                base_hp_max=base_hp,
+                hp_max=max_hp,
+                hp=float(c.get("hp", max_hp)),
+                # cts.shp is a lineup snapshot value, not the combat-entry state.
+                # Official round records show the runtime shield as ashp; replay
+                # snapshots with nonzero shp commonly enter combat at ashp=0.
+                shield_att=0.0,
+                vigour=int(c.get("vigour", 130)),
+                skill_ids={key: int(value) for key, value in (
+                    ("normal", c.get("nskill")),
+                    ("super", str(c.get("uskills", "")).split(",")[0]))
+                    if value is not None and str(value).isdigit() and int(value) > 0},
+                initial_buff_ids=_parse_initial_buff_ids(c.get("bfs")),
+                **unit_kw,
+            )
+            teams_units[tid].append(u)
+
+        ppbf = player.get("ppbf") or {}
+        if ppbf:
+            pbid = int(ppbf.get("pbid", 0))
+            mp = int(ppbf.get("mp", 12))
+            cp = int(ppbf.get("cp", 0))
+            rule = get_resonance_rule(pbid, threshold=mp)
+            # 查找通灵师实体 uid（按 pbid 对应 raceId 或队中通灵师）
+            owner_uid = None
+            for u in teams_units[tid]:
+                if f"80{u.race_id}" in skills_db or (pbid % 10000 == u.race_id):
+                    owner_uid = u.uid
+                    break
+            souls[tid] = SoulState(team_id=tid, rule=rule, points=cp, owner_uid=owner_uid)
+
+    scene = br["or"].get("sn", "")
+    challenge: Optional[ChallengeRule] = None
+    if scene == "superbaihuround":
+        has_big_elite = any(u.uid == 1 and u.hp_max >= 100_000_000 for u in teams_units[1])
+        if has_big_elite:
+            challenge = make_standard_elite_challenge("superbaihuround_elite", max_big_rounds=3)
+
+    return ReplayBundle(
+        path=txt_path,
+        scene=scene,
+        winner=int(br.get("win", 0)),
+        team0_units=teams_units[0],
+        team1_units=teams_units[1],
+        soul0=souls[0],
+        soul1=souls[1],
+        team0_speed=speeds[0],
+        team1_speed=speeds[1],
+        raw_br=br,
+        challenge=challenge,
+    )

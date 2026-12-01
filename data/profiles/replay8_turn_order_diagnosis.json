@@ -1,0 +1,15 @@
+{
+  "label": "回放8行动顺序诊断+哆啦2026年6月重做规则；镜像列目标候选；小路因抵抗小于264边界候选263；正义排除弑戮；元魂body候选",
+  "stats_source": "swf_lingchu_set3",
+  "duola_rules": "june_2026",
+  "target_rule": "mirror_column",
+  "star_experiment": {
+    "shilu_fixed": 0.12,
+    "guard_mode": "settled_before_shield",
+    "shilu_excluded_units": ["0:3392"]
+  },
+  "badge_experiment": "body",
+  "resist_overrides": {
+    "0:3383": 263
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "label": "全队SWF默认星神固定边界0.12; 结算顺序候选非已证实规则",
+  "stats_source": "swf_lingchu_set3",
+  "duola_rules": "local_legacy",
+  "star_experiment": {
+    "shilu_fixed": 0.12,
+    "guard_mode": "settled_before_shield"
+  }
+}

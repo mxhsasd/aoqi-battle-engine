@@ -1,0 +1,1829 @@
+{
+  "source": "SWF PetBadgeConfig XML; explicitly unconditional damage +/- percentages only",
+  "effects": {
+    "23": {
+      "name": "女帝觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "25": {
+      "name": "希望觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "27": {
+      "name": "究觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "29": {
+      "name": "阿瑞斯觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "33": {
+      "name": "王者龙炎觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "35": {
+      "name": "记忆觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "37": {
+      "name": "帝释天觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "41": {
+      "name": "弥娅觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "47": {
+      "name": "正理觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "49": {
+      "name": "哆啦觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "51": {
+      "name": "暗黑觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "57": {
+      "name": "爱心觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "59": {
+      "name": "炼金觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "62": {
+      "name": "超能觉醒1",
+      "description": "伤害+3%，速度+10",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "65": {
+      "name": "修尔觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "67": {
+      "name": "诺雅觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "68": {
+      "name": "双生觉醒1",
+      "description": "伤害+3%，速度+10",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "69": {
+      "name": "双生觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "71": {
+      "name": "伊桑觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "73": {
+      "name": "伏妖觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "77": {
+      "name": "召唤希望觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "81": {
+      "name": "冰灵王觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "83": {
+      "name": "龙主觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "84": {
+      "name": "龙脉龙炎觉醒1",
+      "description": "伤害+3%，速度+10",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "87": {
+      "name": "吞天觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "88": {
+      "name": "王天觉醒1",
+      "description": "伤害+3%，速度+10",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "90": {
+      "name": "星绛觉醒1",
+      "description": "伤害+3%，速度+10",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "93": {
+      "name": "年轻秩序觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "95": {
+      "name": "昆仑觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "97": {
+      "name": "龙脉帝释天觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "98": {
+      "name": "天蛮王觉醒1",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "99": {
+      "name": "天蛮王觉醒2",
+      "description": "伤害+3%，生命+3000",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "103": {
+      "name": "终湮觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "105": {
+      "name": "王瑞觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "107": {
+      "name": "毁灭觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "113": {
+      "name": "龙脉修尔觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "115": {
+      "name": "极觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "116": {
+      "name": "秩序觉醒1",
+      "description": "伤害+3%，速度+10",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "117": {
+      "name": "秩序觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "119": {
+      "name": "爱灵觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "120": {
+      "name": "多洛莉丝觉醒1",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "121": {
+      "name": "多洛莉丝觉醒2",
+      "description": "伤害+3%，生命+3000",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "123": {
+      "name": "王者极觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "125": {
+      "name": "莉莉丝觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "127": {
+      "name": "帝一鸣觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "128": {
+      "name": "秩序阿瑞斯觉醒1",
+      "description": "伤害+3%，速度+10",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "129": {
+      "name": "秩序阿瑞斯觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "131": {
+      "name": "龙脉诺雅觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "133": {
+      "name": "艾希觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "135": {
+      "name": "无限未来觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "137": {
+      "name": "维蕾塔觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "139": {
+      "name": "王者诺雅觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "141": {
+      "name": "蜜蕊可觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "143": {
+      "name": "龙脉诺亚觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "147": {
+      "name": "神幻正理觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "148": {
+      "name": "光明王觉醒1",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "149": {
+      "name": "光明王觉醒2",
+      "description": "伤害+3%，生命+3000",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "151": {
+      "name": "星迹时空觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "153": {
+      "name": "雷女觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "156": {
+      "name": "王者次元觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "158": {
+      "name": "圣光飞龙觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "160": {
+      "name": "菲娜娜觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "162": {
+      "name": "伊西多觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "164": {
+      "name": "王者以撒觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "166": {
+      "name": "星迹超神龙觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "168": {
+      "name": "以撒觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "170": {
+      "name": "安觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "172": {
+      "name": "正义觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "174": {
+      "name": "龙梵觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "176": {
+      "name": "阿洛伊斯觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "178": {
+      "name": "正义觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "180": {
+      "name": "图鲁斯觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "182": {
+      "name": "玻丽娅觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "184": {
+      "name": "噬神觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "186": {
+      "name": "神暗超神龙觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "188": {
+      "name": "反心人觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "190": {
+      "name": "王者路因加德觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "192": {
+      "name": "神幻诺雅觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "194": {
+      "name": "鳏夫觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "196": {
+      "name": "卡雅觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "198": {
+      "name": "盖西瑞觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "200": {
+      "name": "星迹昆仑觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "202": {
+      "name": "坎德尔觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "204": {
+      "name": "黛安娜觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "206": {
+      "name": "白骑士觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "208": {
+      "name": "王者秩序觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "210": {
+      "name": "璨金之王觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "212": {
+      "name": "黄金觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "214": {
+      "name": "神暗黄金龙觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "216": {
+      "name": "黑骑士觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "218": {
+      "name": "筑梦师诺亚觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "220": {
+      "name": "赤骑士觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "222": {
+      "name": "终湮觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "224": {
+      "name": "启觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "226": {
+      "name": "黄金阿瑞斯觉醒2",
+      "description": "减伤+3%，生命+3000",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "228": {
+      "name": "但丁觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "230": {
+      "name": "埃及特2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "232": {
+      "name": "温觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "234": {
+      "name": "巴兰觉醒2",
+      "description": "减伤+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0,
+      "defense_rate": 0.03
+    },
+    "236": {
+      "name": "伊桑觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "238": {
+      "name": "梅尔觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "240": {
+      "name": "王者时空觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "242": {
+      "name": "梅丽觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "244": {
+      "name": "阿特拉斯觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "246": {
+      "name": "无序觉醒2",
+      "description": "伤害+3%，超物攻、超魔攻+1500",
+      "attack_rate": 0.03,
+      "defense_rate": 0
+    },
+    "255": {
+      "name": "神运诺亚觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "257": {
+      "name": "神运无敌觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "259": {
+      "name": "神运王者龙觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "261": {
+      "name": "神运光明王觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "263": {
+      "name": "神运财富运觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "265": {
+      "name": "神运王者次元觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "267": {
+      "name": "不休觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "269": {
+      "name": "神运王者以撒觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "271": {
+      "name": "神运女帝觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "273": {
+      "name": "神运药郎觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "275": {
+      "name": "神运帝一鸣觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "277": {
+      "name": "神运以世觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "279": {
+      "name": "神运音织觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "281": {
+      "name": "神运时空龙觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "283": {
+      "name": "神运以撒觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "285": {
+      "name": "伊西多觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "287": {
+      "name": "菲娜娜觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "289": {
+      "name": "神运究觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "291": {
+      "name": "神运姻缘运觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "293": {
+      "name": "神运王者薄伽丘觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "295": {
+      "name": "神运命神觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "297": {
+      "name": "神运龙炎觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "299": {
+      "name": "神运昆吾觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "301": {
+      "name": "神运事业觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "303": {
+      "name": "神运蜜西西觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "305": {
+      "name": "神运火末炎觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "307": {
+      "name": "神运火次觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "309": {
+      "name": "神运王者龙炎觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "311": {
+      "name": "神运弥梦离觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "313": {
+      "name": "神运尼莫妮觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "315": {
+      "name": "神运王者无烬觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "317": {
+      "name": "神运安觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "319": {
+      "name": "神运希罗德觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "321": {
+      "name": "神运召唤希望觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "323": {
+      "name": "神运赋能王者龙觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "325": {
+      "name": "神运天蛮王觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "327": {
+      "name": "神运帝释天觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "329": {
+      "name": "神运昆仑觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "331": {
+      "name": "神运光次觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "333": {
+      "name": "神运卡雅觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "335": {
+      "name": "神运女娲觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "337": {
+      "name": "神运阿瑞斯觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "339": {
+      "name": "神运暗黑觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "341": {
+      "name": "神运炼金觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "343": {
+      "name": "神运梵天觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "345": {
+      "name": "神运哆啦觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "347": {
+      "name": "神运热血觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "349": {
+      "name": "神运王梦觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "351": {
+      "name": "神运超能觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "353": {
+      "name": "神运爱心觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "355": {
+      "name": "神运诺雅觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "357": {
+      "name": "神运超神龙觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "359": {
+      "name": "神运坎德尔觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "361": {
+      "name": "神运龙主觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "363": {
+      "name": "神运圣光飞龙觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "365": {
+      "name": "神运维蕾塔觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "367": {
+      "name": "神运噬神觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "369": {
+      "name": "神运阿特拉斯觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "371": {
+      "name": "神运未来觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "373": {
+      "name": "神运暗末炎觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "375": {
+      "name": "神运双生觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "377": {
+      "name": "神运莉莉丝觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "379": {
+      "name": "神运小亚咪觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "381": {
+      "name": "神运盖西瑞觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "383": {
+      "name": "神运王者诺雅觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "385": {
+      "name": "神运伊桑觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "387": {
+      "name": "神运无烬觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "389": {
+      "name": "神运梅尔觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "391": {
+      "name": "神运艾希觉醒1",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "393": {
+      "name": "神运启觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "395": {
+      "name": "神运夕觉醒1",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "397": {
+      "name": "山寨觉醒觉醒",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "399": {
+      "name": "山寨觉醒觉醒",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "401": {
+      "name": "通灵师元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "403": {
+      "name": "通灵师元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "405": {
+      "name": "希望之神元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "407": {
+      "name": "希望之神元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "409": {
+      "name": "阿瑞斯元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "411": {
+      "name": "阿瑞斯元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "413": {
+      "name": "召唤师元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "415": {
+      "name": "召唤师元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "417": {
+      "name": "龙炎元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "419": {
+      "name": "龙炎元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "421": {
+      "name": "记忆元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "423": {
+      "name": "记忆元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "425": {
+      "name": "小天元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "427": {
+      "name": "小天元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "429": {
+      "name": "小诺元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "431": {
+      "name": "小诺元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "433": {
+      "name": "王者龙元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "435": {
+      "name": "王者龙元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "437": {
+      "name": "次元元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "439": {
+      "name": "次元元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "441": {
+      "name": "正理元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "443": {
+      "name": "正理元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "445": {
+      "name": "梦梦元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "447": {
+      "name": "梦梦元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "449": {
+      "name": "阿修元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "451": {
+      "name": "阿修元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "453": {
+      "name": "双生元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "455": {
+      "name": "双生元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "457": {
+      "name": "无烬龙元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "459": {
+      "name": "无烬龙元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "461": {
+      "name": "秩序元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "463": {
+      "name": "秩序元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "465": {
+      "name": "超神龙元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "467": {
+      "name": "超神龙元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "469": {
+      "name": "终湮神元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "471": {
+      "name": "终湮神元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "473": {
+      "name": "时空龙元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "475": {
+      "name": "时空龙元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "477": {
+      "name": "极元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "479": {
+      "name": "极元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "481": {
+      "name": "莉莉丝元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "483": {
+      "name": "莉莉丝元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "485": {
+      "name": "艾希元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "487": {
+      "name": "艾希元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "489": {
+      "name": "诺雅元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "491": {
+      "name": "诺雅元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "493": {
+      "name": "蜜蕊可元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "495": {
+      "name": "蜜蕊可元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "497": {
+      "name": "雷女元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "499": {
+      "name": "雷女元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "501": {
+      "name": "圣光飞龙元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "503": {
+      "name": "圣光飞龙元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "505": {
+      "name": "伊西多元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "507": {
+      "name": "伊西多元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "509": {
+      "name": "以撒元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "511": {
+      "name": "以撒元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "513": {
+      "name": "安元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "515": {
+      "name": "安元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "517": {
+      "name": "阿洛伊斯元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "519": {
+      "name": "阿洛伊斯元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "521": {
+      "name": "异形族元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "523": {
+      "name": "异形族元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "525": {
+      "name": "归墟噬神元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "527": {
+      "name": "归墟噬神元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "529": {
+      "name": "卡雅元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "531": {
+      "name": "卡雅元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "533": {
+      "name": "盖西瑞元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "535": {
+      "name": "盖西瑞元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "537": {
+      "name": "黛安娜元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "539": {
+      "name": "黛安娜元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "541": {
+      "name": "璨金之王元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "543": {
+      "name": "璨金之王元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "545": {
+      "name": "黄金龙元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "547": {
+      "name": "黄金龙元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "549": {
+      "name": "但丁元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "551": {
+      "name": "但丁元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "553": {
+      "name": "巴兰元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "555": {
+      "name": "巴兰元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "557": {
+      "name": "梅丽元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "559": {
+      "name": "梅丽元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "561": {
+      "name": "运势元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "563": {
+      "name": "运势元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "565": {
+      "name": "命运神元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "567": {
+      "name": "命运神元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "569": {
+      "name": "乐律之神元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "571": {
+      "name": "乐律之神元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "573": {
+      "name": "尼莫妮元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "575": {
+      "name": "尼莫妮元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "577": {
+      "name": "希罗德元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "579": {
+      "name": "希罗德元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "581": {
+      "name": "小梵元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "583": {
+      "name": "小梵元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "585": {
+      "name": "小亚咪元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "587": {
+      "name": "小亚咪元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "589": {
+      "name": "虚构之神元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "591": {
+      "name": "虚构之神元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "593": {
+      "name": "勇者小队元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "595": {
+      "name": "勇者小队元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "597": {
+      "name": "不灭末日元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "599": {
+      "name": "不灭末日元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "601": {
+      "name": "光耀元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "603": {
+      "name": "光耀元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "605": {
+      "name": "死令元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "607": {
+      "name": "死令元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "617": {
+      "name": "瑟柏娜元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "619": {
+      "name": "瑟柏娜元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "621": {
+      "name": "战神元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "623": {
+      "name": "战神元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "625": {
+      "name": "戒神元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "627": {
+      "name": "戒神元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "629": {
+      "name": "铠甲勇士元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "631": {
+      "name": "铠甲勇士元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "633": {
+      "name": "乐蒂元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "635": {
+      "name": "乐蒂元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "637": {
+      "name": "七虹御龙元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "639": {
+      "name": "七虹御龙元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "641": {
+      "name": "斐希司元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "643": {
+      "name": "斐希司元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "645": {
+      "name": "解神元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "647": {
+      "name": "解神元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "649": {
+      "name": "薇斯佩拉元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "651": {
+      "name": "薇斯佩拉元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "653": {
+      "name": "果宝特攻元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "655": {
+      "name": "果宝特攻元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    },
+    "657": {
+      "name": "敖九元魂-增伤速度",
+      "description": "伤害+5%，速度+10",
+      "attack_rate": 0.05,
+      "defense_rate": 0
+    },
+    "659": {
+      "name": "敖九元魂-减伤速度",
+      "description": "减伤+5%，速度+10",
+      "attack_rate": 0,
+      "defense_rate": 0.05
+    }
+  }
+}
