@@ -743,6 +743,26 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertNotIn("龙尊权能", ol.flags)
         self.assertEqual(ol.skill_budgets.get("order_soul", 0), 0)
 
+        # 薄伽丘仅在获得龙尊权能时，才有额外30%减伤、100%入场灵盾与噬神灵界。
+        plain_bgq = make_unit(30, "[灵初]终骸噬神·薄伽丘", team=0, race_id=6764,
+                              hp=1_000_000, hp_max=1_000_000)
+        stronger_a = make_unit(34, "[灵初]殛灭战神·雷", team=0, race_id=6984)
+        stronger_b = make_unit(35, "[灵初]虚构神权·奈非利塔", team=0, race_id=7403)
+        plain_engine = BattleEngine([plain_bgq, stronger_a, stronger_b], [make_unit(31, "敌", team=1)])
+        plain_engine._phase_battle_enter()
+        self.assertEqual(plain_bgq.dmg_red, 0.30)
+        self.assertEqual(plain_bgq.shield_att, 0)
+        self.assertFalse(plain_bgq.has_status("噬神灵界"))
+
+        empowered_bgq = make_unit(32, "[灵初]终骸噬神·薄伽丘", team=0, race_id=6764,
+                                  hp=1_000_000, hp_max=1_000_000)
+        empowered_bgq.flags.add("龙尊权能")
+        empowered_engine = BattleEngine([empowered_bgq], [make_unit(33, "敌", team=1)])
+        empowered_engine._phase_battle_enter()
+        self.assertEqual(empowered_bgq.dmg_red, 0.60)
+        self.assertEqual(empowered_bgq.shield_att, 1_000_000)
+        self.assertTrue(empowered_bgq.has_status("噬神灵界"))
+
     def test_44_contract_speed_and_weisipeila_revive(self):
         # 1. 契约兽不计入开局抢先手速度
         p1 = make_unit(1, "主1", team=0, speed=1500.0)
@@ -1266,7 +1286,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
     def test_55_ji_origin_contract_split(self):
         # 1. 携至元御寰·极（非五王）仅获200%灵盾，不连携也不回气
         ji1 = make_unit(1, "[灵初]万始归终·极", team=0, race_id=7532, hp=1_000_000, hp_max=1_000_000, vigour=130, atk=100_000)
-        z1 = make_unit(2, "[灵初]至元御寰·极", team=0, race_id=7396, hp=1_000_000, hp_max=1_000_000)
+        z1 = make_unit(2, "[灵初]至元御寰·极", team=0, race_id=7396, hp=1_000_000, hp_max=1_000_000, is_contract=True)
         tgt1 = make_unit(3, "靶", team=1, hp=50_000_000, hp_max=50_000_000)
         e1 = BattleEngine([ji1, z1], [tgt1])
         e1._phase_battle_enter()
@@ -1275,6 +1295,17 @@ class TestAoqiBattleEngine(unittest.TestCase):
         e1._run_full_turn(0, ji1)
         self.assertEqual(len(e1.log.steps), 1)
         self.assertEqual(int(ji1.shield_att), 2_000_000)
+
+        # 同阵精灵仅在实际标记为契约精灵时才满足契约条件。
+        ji_roster = make_unit(20, "[灵初]万始归终·极", team=0, race_id=7532,
+                              hp=1_000_000, hp_max=1_000_000, vigour=130, atk=100_000)
+        roster_ji = make_unit(21, "[灵初]至元御寰·极", team=0, race_id=7396)
+        tgt_roster = make_unit(22, "靶", team=1, hp=50_000_000, hp_max=50_000_000)
+        e_roster = BattleEngine([ji_roster, roster_ji], [tgt_roster])
+        e_roster._phase_battle_enter()
+        self.assertNotIn("ji_yuansushi_contract", ji_roster.flags)
+        e_roster._run_full_turn(0, ji_roster)
+        self.assertEqual(ji_roster.shield_att, 0)
 
         # 2. 携灵初五王契约每次完整出手只触发1次连携（共2步，不会连放4次超杀）
         ji2 = make_unit(10, "[灵初]万始归终·极", team=0, race_id=7532, hp=1_000_000, hp_max=1_000_000, vigour=130, atk=100_000)

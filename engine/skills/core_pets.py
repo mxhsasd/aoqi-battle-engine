@@ -66,12 +66,14 @@ _DREAM_KW = ("哆啦", "梦梦", "热血", "炼金", "爱心", "暗黑", "超能
 
 def _has_wuwang_contract(engine: "BattleEngine", unit: Unit) -> bool:
     kw = ("时朔天神·诺亚", "厨魂激燃·诺亚", "炽狱狂神·龙炎", "星冕圣王·帝释天", "苍芜灵王·阿瑞斯", "弑灭魔神·修尔", "撼空龙皇·修尔", "辉金龙皇·阿瑞斯")
-    return any(u.uid != unit.uid and any(k in u.name for k in kw) for u in engine.sides[unit.team_id].units)
+    return any(u.uid != unit.uid and u.is_contract and any(k in u.name for k in kw)
+               for u in engine.sides[unit.team_id].units)
 
 
 def _has_ji_contract(engine: "BattleEngine", unit: Unit) -> bool:
     kw = ("至元御寰·极", "元素师·极", "王者·极")
-    return any(u.uid != unit.uid and any(k in u.name for k in kw) for u in engine.sides[unit.team_id].units)
+    return any(u.uid != unit.uid and u.is_contract and any(k in u.name for k in kw)
+               for u in engine.sides[unit.team_id].units)
 
 
 @register_race(7683)
@@ -901,8 +903,7 @@ class BogaqiuHandler(SkillHandler):
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
-        unit.dmg_red = min(0.60, unit.dmg_red + 0.60)
-        _grant_lingdun(unit, 1.0)
+        unit.dmg_red = min(0.60, unit.dmg_red + 0.30)
         bs = self._get_book_spirit(unit)
         if bs == "atelas":
             unit.anti_crit_rate += 0.50
@@ -920,6 +921,8 @@ class BogaqiuHandler(SkillHandler):
                 )
             )
         if "龙尊权能" in unit.flags:
+            unit.dmg_red = min(0.60, unit.dmg_red + 0.30)
+            _grant_lingdun(unit, 1.0)
             if bs is not None:
                 unit.no_damage += 3
             unit.add_status(
