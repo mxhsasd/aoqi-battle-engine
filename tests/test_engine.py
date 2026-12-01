@@ -683,6 +683,26 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(tgt.shield_att, 500_000)
         self.assertEqual(tgt.skill_budgets["tunshi_lingli"], 1)
 
+    def test_huangyao_longzun_super_shares_destroy_damage_across_target_row(self):
+        attacker = make_unit(1, "[灵初]煌耀璨金·龙尊", team=0, race_id=7213,
+                             atk=100_000, patk=100_000, matk=90_000, vigour=130,
+                             crit_rate=0.0)
+        first = make_unit(2, "首目标", team=1, x=0, y=0, hp=10_000_000,
+                          hp_max=10_000_000, block_point=400.0, block_rate=0.0)
+        second = make_unit(3, "同横排", team=1, x=1, y=0, hp=10_000_000,
+                           hp_max=10_000_000, block_rate=0.0)
+        other_row = make_unit(4, "另一横排", team=1, x=0, y=1, hp=10_000_000,
+                              hp_max=10_000_000, block_rate=0.0)
+        engine = BattleEngine([attacker], [first, second, other_row], rng=random.Random(42))
+        engine._phase_battle_enter()
+
+        engine._run_full_turn(0, attacker)
+
+        self.assertEqual(first.hp, 9_460_000)
+        self.assertEqual(second.hp, 9_850_000)
+        self.assertEqual(other_row.hp, 10_000_000)
+        self.assertEqual(first.block_point, 0)
+
     def test_41_all_lingchu_coverage_and_preconditions(self):
         import json, os
         from engine.skills.registry import DEFAULT_HANDLER, get_handler_for_unit

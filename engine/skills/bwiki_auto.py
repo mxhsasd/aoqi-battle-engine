@@ -5,7 +5,7 @@ import os
 import re
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
-from ..models import EffectTier, ReviveCharge, StatusInstance, Unit
+from ..models import DamageKind, EffectTier, ReviveCharge, StatusInstance, Unit
 from .registry import SkillHandler, SkillSpec
 
 if TYPE_CHECKING:
@@ -346,6 +346,8 @@ class BwikiAutoHandler(SkillHandler):
     def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
         if not is_super:
             return
+        if self.cname == "煌耀璨金·龙尊" and targets:
+            targets[0].block_point = max(0.0, targets[0].block_point - 400.0)
         if self.super_crit_up > 0:
             unit.crit_rate += self.super_crit_up
         if self.super_battle_intent > 0:
@@ -501,6 +503,21 @@ class BwikiAutoHandler(SkillHandler):
             engine.enqueue_extra_hit(unit)
         elif self.super_combo and unit.alive:
             engine.grant_combo(unit, source_id=unit.uid)
+
+        if self.cname == "煌耀璨金·龙尊" and results:
+            target = next(
+                (u for u in engine.sides[1 - unit.team_id].units if u.uid == results[0].target_uid),
+                None,
+            )
+            if target is not None:
+                row = [u for u in engine.sides[1 - unit.team_id].alive_units() if u.y == target.y]
+                if row:
+                    from ..damage import strike
+                    per_target_mult = 300.0 / len(row)
+                    for row_target in row:
+                        hit = strike(unit, row_target, per_target_mult, kind=DamageKind.DESTROY, rng=engine.rng)
+                        if hit.died:
+                            engine._handle_true_deaths([row_target])
 
 
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
