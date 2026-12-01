@@ -8,7 +8,7 @@ D = Path(__file__).parent
 
 def load(n):
     d = json.loads((D / f"{n}.json").read_text(encoding="utf-8"))
-    return {Path(r["path"]).name: r for r in d["results"]}
+    return {f"{Path(r['path']).name}#{r.get('report_index', 0)}": r for r in d["results"]}
 
 
 def pos(r):

@@ -3,5 +3,7 @@
   "replay_dir": "data/replays",
   "stats_xlsx": "data/pet_stats.xlsx",
   "index_xlsx": "data/pet_index.xlsx",
-  "stats_override_path": "data/pet_stats_overrides.json"
+  "stats_override_path": "data/pet_stats_overrides.json",
+  "compare_dir": "data/compare",
+  "compare_glob": "*.json"
 }

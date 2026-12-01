@@ -1,12 +1,13 @@
 from __future__ import annotations
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from engine.config import data_path
+from engine.config import CONFIG, data_path
 from engine.data_loader import extract_reports, load_battle_from_replay
 from engine.replay_compare import compare_bundle
 
@@ -14,7 +15,8 @@ from engine.replay_compare import compare_bundle
 def main():
     ap = argparse.ArgumentParser(description='逐行动比较战报；固定 seed 不等于复现服务器随机数。')
     ap.add_argument('paths', nargs='*', help='战报文件或目录，支持 txt/json 及 reports/records 导出')
-    ap.add_argument('--all', action='store_true', help='检查配置 replay_dir 的所有 txt/json')
+    ap.add_argument('--all', action='store_true',
+                    help='检查精度对比集：配置 compare_dir 下匹配 compare_glob 的文件（未配置时回退 replay_dir 的所有 txt/json）')
     ap.add_argument('--profile', type=Path, help='显式规则/装备假设JSON；在报告中保留依据标签')
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--json-out', type=Path)
@@ -29,7 +31,11 @@ def main():
             ap.error(str(e))
     inputs = [Path(p) for p in args.paths]
     if args.all:
-        inputs.append(data_path('replay_dir', 'data/replays'))
+        if CONFIG.get('compare_dir') or os.environ.get('AOQI_COMPARE_DIR'):
+            pattern = os.environ.get('AOQI_COMPARE_GLOB', CONFIG.get('compare_glob', '*.json'))
+            inputs.extend(sorted(data_path('compare_dir', 'data/replays').glob(pattern)))
+        else:
+            inputs.append(data_path('replay_dir', 'data/replays'))
     if not inputs:
         inputs = [data_path('replay_dir', 'data/replays') / n for n in ('20261119160448-0-win.txt', '20261122203625-12-win.txt')]
     paths = sorted({f for p in inputs for f in (list(p.glob('*.txt')) + list(p.glob('*.json')) if p.is_dir() else [p])})
