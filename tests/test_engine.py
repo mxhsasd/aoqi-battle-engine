@@ -622,7 +622,9 @@ class TestAoqiBattleEngine(unittest.TestCase):
         bo = make_unit(3, "薄伽丘", team=0, race_id=6764, hp=5_000_000, hp_max=5_000_000, base_hp_max=1_000_000)
         bo.add_status(StatusInstance(name="噬神灵界", tier=EffectTier.LINGCHU, polarity="lingchu_pos"))
         r_bo = strike(att, bo, 200.0, force_crit=False, force_block=False, force_dodge=False)
-        self.assertGreater(r_bo.absorbed_att, 0)
+        self.assertEqual(r_bo.absorbed_att, 0)
+        self.assertEqual(bo.skill_budgets["shishen_br_cnt"], 1)
+        self.assertEqual(bo.skill_budgets.get("tunshi_lingli", 0), 0)
 
         # 3. [虚构灵力] 受到致命伤前获200万灵盾免死
         naifei = make_unit(4, "奈非", team=0, hp=500_000, hp_max=5_000_000)
@@ -631,6 +633,39 @@ class TestAoqiBattleEngine(unittest.TestCase):
         r_xg = strike(mega_att, naifei, 100.0, force_crit=False, force_block=False, force_dodge=False)
         self.assertFalse(r_xg.died)
         self.assertTrue(naifei.alive)
+
+    def test_shishen_shield_is_one_hit_and_not_reported_as_regular_shield(self):
+        from engine.models import EffectTier, StatusInstance
+
+        att = make_unit(1, "attack", team=1, atk=100_000)
+        tgt = make_unit(2, "shishen", team=0, hp=10_000_000, hp_max=10_000_000,
+                        shield_att=50_000)
+        tgt.add_status(StatusInstance(name="噬神灵界", tier=EffectTier.LINGCHU,
+                                      polarity="lingchu_pos"))
+
+        hit = strike(att, tgt, 100.0, segments=3, force_crit=False,
+                     force_block=False, force_dodge=False)
+
+        self.assertEqual(tgt.skill_budgets["shishen_br_cnt"], 1)
+        self.assertEqual(tgt.skill_budgets["tunshi_lingli"], 1)
+        self.assertEqual(hit.absorbed_att, 50_000)
+        self.assertEqual(tgt.shield_att, 0)
+
+    def test_shishen_leftover_preserves_existing_shield(self):
+        from engine.models import EffectTier, StatusInstance
+
+        att = make_unit(1, "attack", team=1, atk=100_000)
+        tgt = make_unit(2, "shishen", team=0, hp=10_000_000, hp_max=10_000_000,
+                        shield_att=250_000)
+        tgt.add_status(StatusInstance(name="噬神灵界", tier=EffectTier.LINGCHU,
+                                      polarity="lingchu_pos"))
+
+        hit = strike(att, tgt, 100.0, force_crit=False,
+                     force_block=False, force_dodge=False)
+
+        self.assertEqual(hit.absorbed_att, 0)
+        self.assertEqual(tgt.shield_att, 250_000)
+        self.assertEqual(tgt.skill_budgets["tunshi_lingli"], 1)
 
     def test_41_all_lingchu_coverage_and_preconditions(self):
         import json, os

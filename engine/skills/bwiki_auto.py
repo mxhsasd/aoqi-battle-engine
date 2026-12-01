@@ -124,6 +124,22 @@ def _strip_conditional_clauses(text: str) -> str:
     return "；".join(kept)
 
 
+def _self_effect_values(text: str, pattern: str) -> List[float]:
+    """只取“作用于自身”的面板效果数值。
+    BWIKI 文本会把“获得自身X灵盾值，并令身后最前1位神攻精灵获得[全伤提升·4000]”写在同一分句里，
+    按分句整体取数会把别人的加成记到自己身上（战斗回放20 的夕因此多 200%×4000=800,000 固伤）。
+    判断方式：从效果词往前找最近的“令”，若其后到效果词之间没有“自身”，则这条是给别人的。"""
+    out: List[float] = []
+    for m in re.finditer(pattern, text):
+        start = max(text.rfind(ch, 0, m.start()) for ch in "；;。\n")
+        prefix = text[start + 1:m.start()]
+        i = prefix.rfind("令")
+        if i >= 0 and "自身" not in prefix[i:]:
+            continue
+        out.append(float(m.group(1)))
+    return out
+
+
 def _extract_authority_clauses(text: str) -> str:
     """提取依赖[龙尊权能]触发的条件分句"""
     kept: List[str] = []
@@ -160,18 +176,18 @@ class BwikiAutoHandler(SkillHandler):
 
         # 预解析无条件入场被动
         self.is_lingchu = "[灵初被动]" in self.passive_raw or "灵初" in self.passive_raw
-        self.dmg_red = sum(float(x) / 100.0 for x in re.findall(r"\[受伤降低·(\d+)%\]", self.passive_safe))
-        self.atk_boost = sum(float(x) / 100.0 for x in re.findall(r"\[伤害提升·(\d+)%\]", self.passive_safe))
-        self.flat_boost = sum(float(x) for x in re.findall(r"\[固伤提升·(\d+)\]", self.passive_safe))
-        self.flat_reduce = sum(float(x) for x in re.findall(r"\[固伤降低·(\d+)\]", self.passive_safe))
-        self.full_boost = sum(float(x) for x in re.findall(r"\[全伤提升·(\d+)\]", self.passive_safe))
-        self.solid_def = sum(float(x) for x in re.findall(r"\[坚固防御·(\d+)\]", self.passive_safe))
+        self.dmg_red = sum(x / 100.0 for x in _self_effect_values(self.passive_safe, r"\[受伤降低·(\d+)%\]"))
+        self.atk_boost = sum(x / 100.0 for x in _self_effect_values(self.passive_safe, r"\[伤害提升·(\d+)%\]"))
+        self.flat_boost = sum(_self_effect_values(self.passive_safe, r"\[固伤提升·(\d+)\]"))
+        self.flat_reduce = sum(_self_effect_values(self.passive_safe, r"\[固伤降低·(\d+)\]"))
+        self.full_boost = sum(_self_effect_values(self.passive_safe, r"\[全伤提升·(\d+)\]"))
+        self.solid_def = sum(_self_effect_values(self.passive_safe, r"\[坚固防御·(\d+)\]"))
 
         self.enter_block_point = sum(float(x) for x in re.findall(r"(\d+)点\[格挡之力\]", self.passive_safe))
         self.enter_immunity = 1 if ("拥有[免疫]" in self.passive_safe or "获得[免疫]" in self.passive_safe) else 0
         self.enter_no_damage = 1 if ("拥有[免伤]" in self.passive_safe or "获得[免伤]" in self.passive_safe) else 0
         self.enter_elemental_act = "[元素活化]" in self.passive_safe
-        self.enter_crit_mult = sum(float(x) / 100.0 for x in re.findall(r"\[暴伤提升·(\d+)%\]", self.passive_safe))
+        self.enter_crit_mult = sum(x / 100.0 for x in _self_effect_values(self.passive_safe, r"\[暴伤提升·(\d+)%\]"))
         m_sup = re.search(r"\[生命补给·(\d+)%\]", self.passive_safe)
         self.enter_hp_supply_pct = float(m_sup.group(1)) / 100.0 if m_sup else 0.0
 

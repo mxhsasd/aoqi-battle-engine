@@ -189,6 +189,7 @@ def strike(
         "终湮灵力" in att.flags or att.has_status("终湮灵力")
     )
 
+    shishen_triggered = False
     for i in range(seg):
         if tgt.hp <= 0:
             break
@@ -222,10 +223,17 @@ def strike(
             res.log.append("免伤")
             continue
 
-        # [噬神灵界]：受到攻击前获得100万点噬神护盾（每大回合限5次）
-        if M["att"] and tgt.has_status("噬神灵界") and tgt.skill_budgets.get("shishen_br_cnt", 0) < 5:
+        # [噬神灵界]：受到攻击前获得100万点噬神护盾（每大回合限5次），受到攻击后剩余部分转为
+        # 1点[吞噬灵力]。噬神护盾只在本次受击内有效、先于灵盾抵扣；官方战报 att_shps 不含它
+        # （战斗回放15/18：薄伽丘首次受击 att_hps=0、att_shps=0）。
+        shishen_left = 0.0
+        if (not shishen_triggered and M["att"] and tgt.has_status("噬神灵界")
+                and tgt.skill_budgets.get("shishen_br_cnt", 0) < 5):
+            shishen_triggered = True
             tgt.skill_budgets["shishen_br_cnt"] = tgt.skill_budgets.get("shishen_br_cnt", 0) + 1
-            tgt.shield_att += 1_000_000.0
+            shishen_left = 1_000_000.0
+            shishen_abs_before = res.absorbed_att
+            tgt.shield_att += shishen_left
             res.log.append("触发[噬神灵界]获得100万护盾")
 
         # ③ 格挡判定（与暴击完全独立，可同次触发）
@@ -360,6 +368,15 @@ def strike(
                     solid_def = tgt.get_solid_defense()
                     if solid_def > 0:
                         d = max(0.0, d - solid_def)
+
+        if shishen_left > 0:
+            used = min(shishen_left, res.absorbed_att - shishen_abs_before)
+            res.absorbed_att -= used
+            remain = shishen_left - used
+            tgt.shield_att = max(0.0, tgt.shield_att - remain)
+            if remain > 0:
+                tgt.skill_budgets["tunshi_lingli"] = tgt.skill_budgets.get("tunshi_lingli", 0) + 1
+            res.log.append(f"噬神护盾抵扣{used:,.0f}，剩余{remain:,.0f}转化")
 
         if tgt.star_guard_mode == "hp_only" and tgt.star_guard_rate:
             d *= 1.0 - tgt.star_guard_rate
