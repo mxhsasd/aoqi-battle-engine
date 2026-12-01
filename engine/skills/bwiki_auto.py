@@ -16,7 +16,31 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 _BWIKI_PATH = os.path.join(_ROOT, "data", "bwiki_pets_skills.json")
 _CLIENT_OVERRIDES_PATH = os.path.join(_ROOT, "data", "client_skill_overrides.json")
 
+_CONTRACTS_PATH = os.path.join(_ROOT, "data", "bwiki_summon_contracts.json")
+
 _BWIKI_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
+_CONTRACTS_CACHE: Optional[Dict[str, set]] = None
+
+
+def _strip_prefix(name: str) -> str:
+    return re.sub(r"^\[[^\]]+\]", "", name or "").strip()
+
+
+def own_contract_units(engine: "BattleEngine", summoner: Unit) -> List[Unit]:
+    """己阵中属于该召唤者的契约精灵（按 bwiki_summon_contracts 的可召唤列表）。
+    召唤者不在数据中时退回为己阵全部契约精灵。"""
+    global _CONTRACTS_CACHE
+    if _CONTRACTS_CACHE is None:
+        _CONTRACTS_CACHE = {}
+        if os.path.exists(_CONTRACTS_PATH):
+            with open(_CONTRACTS_PATH, "r", encoding="utf-8") as f:
+                for k, v in json.load(f).get("summoners", {}).items():
+                    _CONTRACTS_CACHE[k] = {c["name"] for c in v.get("contracts", [])}
+    team = [c for c in engine.sides[summoner.team_id].units if c.is_contract and c.uid != summoner.uid]
+    allowed = _CONTRACTS_CACHE.get(_strip_prefix(summoner.name))
+    if allowed is None:
+        return team
+    return [c for c in team if _strip_prefix(c.name) in allowed]
 _AUTO_HANDLER_CACHE: Dict[str, "BwikiAutoHandler"] = {}
 
 # 严禁无条件白嫖的条件句关键字（龙尊权能由 _extract_authority_clauses 单独处理）
@@ -201,6 +225,9 @@ class BwikiAutoHandler(SkillHandler):
         self.super_double_hit = "[二段连击]" in self.super_safe
         self.super_extra_hit = (not self.super_double_hit) and ("获得1次[连击]" in self.super_safe or "获得[连击]" in self.super_safe)
         self.super_combo = "获得1次[连携]" in self.super_safe or "获得[连携]" in self.super_safe
+        # 煌耀璨金·龙尊：若携带契约精灵，则在前3个大回合开始时，令自身获得1次[连携]
+        m_crc = re.search(r"若携带契约精灵，则在前(\d+)个大回合开始时，令自身获得1次\[连携\]", self.passive_raw)
+        self.contract_round_combo = int(m_crc.group(1)) if m_crc else 0
         self.super_vigour_res = "[回气储备]" in self.super_safe
         self.super_lock = "[灵力枷锁]" in self.super_safe
 
@@ -290,6 +317,10 @@ class BwikiAutoHandler(SkillHandler):
 
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         unit.skill_budgets["bwiki_auth_br_cm"] = 0
+        if (unit.alive and big_round <= self.contract_round_combo
+                and own_contract_units(engine, unit)):
+            # _run_full_turn 开头会清空连携队列，先挂起，到己阵下个完整回合开始时再入队
+            unit.skill_budgets["round_start_combo_pending"] = 1
         if unit.alive and big_round >= 2 and self.enter_hp_supply_pct > 0:
             unit.apply_heal(unit.base_hp_max * self.enter_hp_supply_pct)
 

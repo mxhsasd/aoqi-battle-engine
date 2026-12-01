@@ -12,7 +12,7 @@ from engine.runner import BattleEngine
 
 name = sys.argv[1]
 n = int(sys.argv[2]) if len(sys.argv) > 2 else 6
-p = data_path('replay_dir', 'data/replays') / name
+p = Path(name) if Path(name).exists() else data_path('replay_dir', 'data/replays') / name
 b = load_battle_from_replay(str(p), 0)
 print('hero_skills', b.hero_skills)
 for u in b.team0_units + b.team1_units:

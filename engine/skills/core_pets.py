@@ -1805,6 +1805,10 @@ class OrderLongzunHandler(SkillHandler):
             return
         if unit.race_id != 7356:
             return
+        # 战斗回放21：昆吾超杀后，先结算回合开始前已持有的[连携]（煌耀璨金），
+        # 协战跟在该连携的超杀之后；对照战斗回放22（无此连携）昆吾超杀后立即协战。
+        if any(tok.pre_turn for _, tok in engine._combo_queue):
+            return
         body = next((u for u in engine.sides[unit.team_id].units if u.race_id == 7355), None)
         if (
             body is None
@@ -2056,10 +2060,15 @@ class XiuerShixiuHandler(SkillHandler):
 
 @register_race(7495, 7788)
 class QiHandler(SkillHandler):
-    """[灵初]辰光星钥·启：前3大回合开始75%灵盾，超杀600%+75%灵盾(3次)+[集中·全体](2敌阵完整回合)"""
+    """[灵初]辰光星钥·启：前3大回合开始75%灵盾，超杀600%+75%灵盾(3次)+[集中·全体](2敌阵完整回合)；
+    进入战斗时令自身的契约精灵获得[抢占先机]"""
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
+        from .bwiki_auto import own_contract_units
+        for c in own_contract_units(engine, unit):
+            if c.summoned_entered and not c.has_status("抢占先机"):
+                c.add_status(StatusInstance("抢占先机", tier=EffectTier.LINGCHU))
 
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         if unit.alive and big_round <= 3:

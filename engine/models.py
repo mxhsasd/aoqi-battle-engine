@@ -101,6 +101,7 @@ class ComboToken:
     generation: str = "lingchu"  # lingchu | legacy
     mode: str = "conditional"    # direct | conditional | chain
     triggered_by_action: int = 0
+    pre_turn: bool = False       # 完整回合开始前就已持有（如大回合开始获得的[连携]）
 
 
 @dataclass

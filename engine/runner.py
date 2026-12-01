@@ -663,6 +663,9 @@ class BattleEngine:
         for u in self.sides[team_id].alive_units():
             if u.skill_budgets.pop("chaoneng_dream_combo_pending", 0):
                 self.grant_combo(u, source_id=u.uid, mode="direct")
+            if u.skill_budgets.pop("round_start_combo_pending", 0):
+                if self.grant_combo(u, source_id=u.uid, mode="direct"):
+                    u.combo_ready[-1].pre_turn = True
 
         for tid in (0, 1):
             for u in self.sides[tid].units:
