@@ -30,6 +30,41 @@ def _grant_lingdun(unit: Unit, pct_of_base: float) -> float:
     return val
 
 
+def _gain_wuji_lingli(engine: "BattleEngine", unit: Unit) -> None:
+    layers = unit.skill_budgets.get("wuji_lingli_layers", 0) + 1
+    unit.skill_budgets["wuji_lingli_layers"] = layers
+    unit.add_status(
+        StatusInstance(
+            name="无极灵力",
+            value=float(layers),
+            tier=EffectTier.LINGCHU,
+            polarity="lingchu_pos",
+            remaining_turns=None,
+        )
+    )
+    if layers == 3:
+        unit.add_status(
+            StatusInstance(
+                name="瞬杀",
+                tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos",
+            )
+        )
+    elif layers == 6:
+        enemies = engine.sides[1 - unit.team_id].action_sequence()
+        if enemies:
+            enemies[0].add_status(
+                StatusInstance(
+                    name="灵力枷锁",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_neg",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                ),
+                resist_cost=264.0,
+            )
+
+
 _ATTR_NORM = {
     "21": "神草", "22": "神水", "23": "神火", "24": "神暗",
     "25": "神光", "26": "神灵", "27": "神无极", "28": "神幻",
@@ -1010,7 +1045,7 @@ class NuoyaChefHandler(SkillHandler):
 
 @register_race(7396)
 class JiZhiyuanHandler(SkillHandler):
-    """[灵初]至元御寰·极：30%减伤+元素活化，超杀50%灵盾+[灵力枷锁]，完整回合末+25%灵盾与残血回血"""
+    """[灵初]至元御寰·极：30%减伤+元素活化，超杀50%灵盾+[灵力枷锁]，队友回合末积累[无极灵力]"""
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
@@ -1029,11 +1064,19 @@ class JiZhiyuanHandler(SkillHandler):
 
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         unit.skill_budgets["jizhiyuan_end_cnt"] = 0
+        for ally in engine.sides[unit.team_id].units:
+            if ally.race_id == 7396:
+                ally.skill_budgets["wuji_lingli_layers"] = 0
+                ally.cleanse_by_tier(("无极灵力",))
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         return SkillSpec(mult_pct=200.0)
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if (unit.has_status("至元御寰")
+                and unit.skill_budgets.get("zhi_yuan_wuji_round") != engine.current_big_round):
+            unit.skill_budgets["zhi_yuan_wuji_round"] = engine.current_big_round
+            _gain_wuji_lingli(engine, unit)
         if is_super and unit.skill_budgets.get("jizhiyuan_super", 0) < 3:
             unit.skill_budgets["jizhiyuan_super"] = unit.skill_budgets.get("jizhiyuan_super", 0) + 1
             _grant_lingdun(unit, 0.50)
@@ -1058,10 +1101,11 @@ class JiZhiyuanHandler(SkillHandler):
             and unit.skill_budgets.get("jizhiyuan_end_cnt", 0) < 3
         ):
             unit.skill_budgets["jizhiyuan_end_cnt"] = unit.skill_budgets.get("jizhiyuan_end_cnt", 0) + 1
-            _grant_lingdun(unit, 0.25)
-            lows = engine.sides[unit.team_id].min_hp_targets(1)
-            if lows:
-                lows[0].apply_heal(lows[0].base_hp_max * 0.50)
+            for elemental_extreme in engine.sides[unit.team_id].alive_units():
+                if elemental_extreme.race_id != 7396:
+                    continue
+                _grant_lingdun(elemental_extreme, 0.25)
+                _gain_wuji_lingli(engine, elemental_extreme)
 
 
 @register_race(7605, 7606, 7631)

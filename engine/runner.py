@@ -370,6 +370,7 @@ class BattleEngine:
                     notes=["被控制跳过行动"],
                 )
             )
+            unit.statuses = [s for s in unit.statuses if s.timing_unit != "casts"]
             # R15: 被控跳过攻击时，若仍有出手后自身连携类机制仍可继续（这里保留队列检查）
             return
 
@@ -397,11 +398,14 @@ class BattleEngine:
         unit.full_turn_casts += 1
 
         from .skills.registry import SkillSpec
+        wuji_instant_kill = unit.has_status("瞬杀")
         if unit.is_elite and self.challenge and self.challenge.elite_profile:
             ep = self.challenge.elite_profile
             spec = SkillSpec(mult_pct=ep.attack_mult_pct, target_mode="multi", target_count=ep.attack_target_count)
         else:
             spec = handler.get_skill_spec(self, unit, is_super)
+        if spec.kind == DamageKind.ATTACK and wuji_instant_kill:
+            spec.instant_kill_flat = max(spec.instant_kill_flat, 3_999_999.0)
         # [广域打击·{X}]: 群体攻击时攻击目标数量增加 {X}
         wide_bonus = unit.get_wide_strike_bonus()
         if wide_bonus > 0 and spec.target_mode in ("multi", "adjacent"):
@@ -509,6 +513,12 @@ class BattleEngine:
 
         if newly_dead:
             self._handle_true_deaths(newly_dead)
+
+        if actual_targets and wuji_instant_kill and spec.kind == DamageKind.ATTACK:
+            for index, status in enumerate(unit.statuses):
+                if status.name == "瞬杀":
+                    unit.statuses.pop(index)
+                    break
 
         handler.on_after_cast(self, unit, is_super, hits)
         if unit.is_elite and unit.transformed_from is not None:

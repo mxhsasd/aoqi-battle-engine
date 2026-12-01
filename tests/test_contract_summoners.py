@@ -1,7 +1,9 @@
 import os
+import random
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -12,8 +14,9 @@ from engine.data_loader import load_battle_from_replay
 from engine.models import Unit
 from engine.replay_compare import compare_bundle
 from engine.runner import BattleEngine
+from engine.skills.core_pets import OrderLongzunHandler
 from engine.skills.bwiki_auto import own_contract_units
-from engine.skills.registry import get_handler_for_unit
+from engine.skills.registry import SkillHandler, SkillSpec, get_handler_for_unit
 
 
 def unit(uid, team, race_id=9000, name='U', x=0, y=0, **kw):
@@ -78,6 +81,47 @@ class TestContractReplayFirstActors(unittest.TestCase):
         r = self._result('战斗回放21.json')
         off, eng = r['official_trace'], r['engine_trace']
         self.assertEqual([a['actor'] for a in eng[:3]], [a['actor'] for a in off[:3]])
+
+    def test_order_assist_runs_after_teammates_after_cast_effects(self):
+        events = []
+
+        class TeammateHandler(SkillHandler):
+            def get_skill_spec(self, engine, actor, is_super):
+                return SkillSpec(mult_pct=200.0)
+
+            def on_after_cast(self, engine, actor, is_super, results):
+                events.append("teammate_after_cast")
+
+        class ObservedOrderHandler(OrderLongzunHandler):
+            def on_ally_after_cast(self, engine, spirit, actor, is_super, results):
+                if actor.uid == 1 and is_super:
+                    events.append("order_assist")
+                super().on_ally_after_cast(engine, spirit, actor, is_super, results)
+
+        teammate = unit(1, 0, 9991, "队友", atk=100_000, vigour=130,
+                        crit_rate=0.0, block_rate=0.0)
+        body = unit(2, 0, 7355, "[灵初]恒规秩序·龙尊", atk=100_000, vigour=130,
+                    crit_rate=0.0, block_rate=0.0)
+        body.skill_budgets["order_soul"] = 1
+        spirit = unit(3, 0, 7356, "异灵", atk=100_000, vigour=100,
+                      crit_rate=0.0, block_rate=0.0)
+        enemy = unit(9, 1, crit_rate=0.0, block_rate=0.0)
+        engine = BattleEngine([teammate, body, spirit], [enemy], rng=random.Random(42))
+        order_handler = ObservedOrderHandler()
+        teammate_handler = TeammateHandler()
+
+        def handler_for(race_id, name=""):
+            if race_id == 9991:
+                return teammate_handler
+            if race_id == 7356:
+                return order_handler
+            return SkillHandler()
+
+        with patch("engine.runner.get_handler_for_unit", side_effect=handler_for):
+            engine._execute_cast(teammate)
+
+        self.assertEqual(events, ["teammate_after_cast", "order_assist"])
+        self.assertEqual([step.actor_uid for step in engine.log.steps], [1, 3])
 
 
 if __name__ == '__main__':

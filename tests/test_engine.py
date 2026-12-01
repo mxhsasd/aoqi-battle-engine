@@ -683,6 +683,55 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(tgt.shield_att, 500_000)
         self.assertEqual(tgt.skill_budgets["tunshi_lingli"], 1)
 
+    def test_wuji_lingli_thresholds_and_big_round_reset(self):
+        from engine.skills.core_pets import JiZhiyuanHandler
+
+        first = make_unit(1, "[灵初]至元御寰·极", team=0, race_id=7396,
+                          hp=1_000_000, hp_max=1_000_000, atk=100_000,
+                          block_rate=0.0, crit_rate=0.0)
+        second = make_unit(2, "[灵初]至元御寰·极", team=0, race_id=7396,
+                           hp=1_000_000, hp_max=1_000_000, atk=100_000,
+                           block_rate=0.0, crit_rate=0.0)
+        enemy = make_unit(3, "敌", team=1, hp=20_000_000, hp_max=20_000_000,
+                          resist_point=0.0, block_rate=0.0, crit_rate=0.0)
+        engine = BattleEngine([first, second], [enemy], rng=random.Random(42))
+        engine.current_big_round = 1
+        handler = JiZhiyuanHandler()
+        handler.on_big_round_start(engine, first, 1)
+
+        for _ in range(3):
+            handler.on_full_turn_end(engine, first, 0)
+            handler.on_full_turn_end(engine, second, 0)
+
+        self.assertEqual(first.skill_budgets["wuji_lingli_layers"], 6)
+        self.assertEqual(second.skill_budgets["wuji_lingli_layers"], 6)
+        self.assertEqual(first.shield_att, 1_500_000)
+        self.assertTrue(first.has_status("瞬杀"))
+        self.assertTrue(enemy.is_action_locked())
+        self.assertEqual(enemy.resist_point, 0)
+
+        engine._execute_cast(first, force_normal=True)
+        self.assertFalse(first.has_status("瞬杀"))
+        self.assertTrue(any(hit.to_hp > 3_999_999 for hit in engine.log.steps[-1].hits))
+
+        engine._phase_big_round_start(2)
+        self.assertEqual(first.skill_budgets["wuji_lingli_layers"], 0)
+        self.assertFalse(first.has_status("无极灵力"))
+
+    def test_one_cast_lock_expires_when_action_is_skipped(self):
+        from engine.models import EffectTier, StatusInstance
+
+        locked = make_unit(1, "被锁定", team=0)
+        locked.add_status(StatusInstance(name="灵力枷锁", tier=EffectTier.LINGCHU,
+                                        polarity="lingchu_neg", remaining_turns=1,
+                                        timing_unit="casts"))
+        engine = BattleEngine([locked], [make_unit(2, "对手", team=1)])
+
+        engine._execute_cast(locked)
+
+        self.assertFalse(locked.is_action_locked())
+        self.assertIn("被控制跳过行动", engine.log.steps[-1].notes)
+
     def test_huangyao_longzun_super_shares_destroy_damage_across_target_row(self):
         attacker = make_unit(1, "[灵初]煌耀璨金·龙尊", team=0, race_id=7213,
                              atk=100_000, patk=100_000, matk=90_000, vigour=130,
