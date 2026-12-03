@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import weakref
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 from typing import Any, Dict, List, Optional
@@ -293,6 +294,9 @@ class Unit:
     def get_total_dmg_amp(self) -> float:
         return self.dmg_amp + sum(s.value * s.stacks for s in self.statuses if s.name == "受伤提升")
 
+    def get_anti_crit_boost(self) -> float:
+        return sum(s.value * s.stacks for s in self.statuses if s.name == "防暴提升")
+
     def get_crit_mult_bonus(self) -> float:
         """[暴伤提升·{X}%]：造成的暴击伤害倍率提升"""
         return sum(s.value * s.stacks for s in self.statuses if s.name == "暴伤提升")
@@ -367,6 +371,7 @@ class Unit:
                 if status.remaining_turns is not None:
                     existing.remaining_turns = status.remaining_turns
                 existing.just_applied_this_turn = True
+                self._notify_battle_engine("status_gained", status.name)
                 return True
 
         if status.independent:
@@ -379,7 +384,14 @@ class Unit:
                     existing.remaining_turns = status.remaining_turns
             else:
                 self.statuses.append(status)
+        self._notify_battle_engine("status_gained", status.name)
         return True
+
+    def _notify_battle_engine(self, event: str, *args: Any) -> None:
+        engine_ref = getattr(self, "_battle_engine_ref", None)
+        engine = engine_ref() if engine_ref is not None else None
+        if engine is not None:
+            engine._on_unit_event(self, event, *args)
 
     def cleanse_by_tier(self, target_names: tuple[str, ...], max_tier: EffectTier = EffectTier.LINGCHU) -> int:
         removed = 0
@@ -406,6 +418,7 @@ class Unit:
         revive_tier: EffectTier = EffectTier.HIGH,
         cleanses_no_heal: bool = False,
         floor_mode: bool = False,
+        revive_source: Optional[str] = None,
     ) -> int:
         """
         统一治疗与复活结算（R03/R04/R05/R06/R51）：
@@ -450,10 +463,16 @@ class Unit:
 
         if is_revive:
             self.hp = min(self.hp_max, float(net_heal))
-            return int(self.hp)
+            healed = int(round(self.hp))
+            if healed > 0:
+                self._notify_battle_engine("healed", healed, True, revive_source)
+            return healed
 
         if self.hp <= 0:
             return 0
         old_hp = self.hp
         self.hp = min(self.hp_max, self.hp + float(net_heal))
-        return int(round(self.hp - old_hp))
+        healed = int(round(self.hp - old_hp))
+        if healed > 0:
+            self._notify_battle_engine("healed", healed, False, revive_source)
+        return healed

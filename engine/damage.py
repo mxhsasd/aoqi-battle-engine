@@ -104,7 +104,7 @@ def strike(
         if force_crit is not None:
             is_crit = force_crit
         else:
-            crit_prob = att.crit_rate + att.get_crit_charge() - att.get_crit_fatigue() - max(0.0, tgt.anti_crit_rate - anti_crit_penalty(tgt))
+            crit_prob = att.crit_rate + att.get_crit_charge() - att.get_crit_fatigue() - max(0.0, tgt.anti_crit_rate + tgt.get_anti_crit_boost() - anti_crit_penalty(tgt))
             is_crit = _roll(crit_prob, rng)
     else:
         is_crit = False
@@ -220,6 +220,26 @@ def strike(
             res.immune = True
             res.log.append(f"免疫(剩{tgt.immunity})")
             continue
+        if M["immunity"] and not terminal_power and defending_side is not None and defending_side.team_immunity > 0:
+            defending_side.team_immunity -= 1
+            res.immune = True
+            res.log.append(f"圣魔护佑免疫(剩{defending_side.team_immunity})")
+            continue
+        if M["immunity"] and not terminal_power and tgt.has_status("免疫之力"):
+            shenming_layers = sum(s.stacks for s in tgt.statuses if s.name == "神命启示")
+            cost = max(100.0, mult_pct - shenming_layers * 100.0)
+            if tgt.block_point >= cost:
+                tgt.block_point -= cost
+                res.immune = True
+                res.log.append(f"免疫之力(-{cost:.0f}格挡之力,剩{tgt.block_point:.0f})")
+                if mult_pct >= 600.0 and shenming_layers > 0:
+                    for idx_sm, st_sm in enumerate(tgt.statuses):
+                        if st_sm.name == "神命启示":
+                            st_sm.stacks -= 1
+                            if st_sm.stacks <= 0:
+                                tgt.statuses.pop(idx_sm)
+                            break
+                continue
         if M["immunity"] and not terminal_power and tgt.no_damage > 0:
             tgt.no_damage -= 1
             res.immune = True
@@ -440,6 +460,7 @@ def strike(
                         is_revive=True,
                         revive_tier=charge.tier,
                         cleanses_no_heal=charge.cleanses_no_heal,
+                        revive_source=charge.name,
                     )
                     if healed > 0:
                         tgt.flags.add(f"revived:{charge.name}")
@@ -533,6 +554,7 @@ def apply_splash_damage(
                     is_revive=True,
                     revive_tier=charge.tier,
                     cleanses_no_heal=charge.cleanses_no_heal,
+                    revive_source=charge.name,
                 )
                 if healed > 0:
                     tgt.flags.add(f"revived:{charge.name}")

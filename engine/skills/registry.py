@@ -22,6 +22,7 @@ class SkillSpec:
     ignore_focus: bool = False
     instant_kill_flat: float = 0.0
     attack_type: Optional[str] = None
+    support_only: bool = False       # 纯辅助施法：不选择敌方目标、不结算伤害
 
 
 class SkillHandler:
@@ -99,6 +100,16 @@ class SkillHandler:
     ) -> None:
         pass
 
+    def on_being_hit(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        attacker: Unit,
+        hit_res: "HitResult",
+        is_super: bool,
+    ) -> None:
+        pass
+
     def on_after_cast(
         self,
         engine: "BattleEngine",
@@ -106,6 +117,20 @@ class SkillHandler:
         is_super: bool,
         results: List["HitResult"],
     ) -> None:
+        pass
+
+    def on_heal(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        amount: int,
+        *,
+        is_revive: bool = False,
+        revive_source: Optional[str] = None,
+    ) -> None:
+        pass
+
+    def on_status_gained(self, engine: "BattleEngine", unit: Unit, status_name: str) -> None:
         pass
 
     def on_ally_after_cast(
@@ -125,6 +150,9 @@ class SkillHandler:
         pass
 
     def on_resonance(self, engine: "BattleEngine", unit: Unit) -> None:
+        pass
+
+    def on_ally_resonance(self, engine: "BattleEngine", unit: Unit, owner: Unit) -> None:
         pass
 
 

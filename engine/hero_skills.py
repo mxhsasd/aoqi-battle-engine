@@ -29,13 +29,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Iterable, List, Optional
 
-from .models import DamageKind, EffectTier, StatusInstance, Unit, normalize_attr
+from .models import DamageKind, EffectTier, ReviveCharge, StatusInstance, Unit, normalize_attr
 
 if TYPE_CHECKING:
     from .runner import BattleEngine
 
 NOAH_HERO_SKILL = 307517
-NOAH_RACE_IDS = frozenset({7517})
+NOAH_RACE_IDS = frozenset({7517, 7518, 7519, 7520, 7521, 7522})
 NOAH_ATTRS = frozenset({"神光", "神暗", "神灵", "神无极"})
 MARK = "凰临印记"
 MARK_SPREAD = "凰临印记·扩散"
@@ -50,6 +50,67 @@ BIQIONG_TURNS = 6
 LIEKONG_HERO_SKILL = 306553
 LIEKONG = "裂空炎狱"
 LIEKONG_ROLE = "神平衡"
+
+SHENGMO_HERO_SKILL = 306853
+SHENGMO_ATTRS = frozenset({"神光", "神无极"})
+
+LONGSHEN_HERO_SKILL = 307434
+LONGSHEN_RACE_ID = 7434
+
+YISA_HERO_SKILL = 307006
+YISA_ATTRS = frozenset({"神灵", "神无极"})
+
+
+def yisa_condition_met(units: Iterable[Unit]) -> bool:
+    return sum(1 for u in _used_units(units) if normalize_attr(u.attr) in YISA_ATTRS) >= 5
+
+
+def on_heal(engine: "BattleEngine", healed_unit: Unit, amount: float) -> None:
+    if amount <= 0:
+        return
+    tid = healed_unit.team_id
+    if engine.hero_skills.get(tid) != YISA_HERO_SKILL:
+        return
+    side = engine.sides[tid]
+    if not yisa_condition_met(side.units):
+        return
+    st = _state(engine)
+    cnt_map = st.setdefault("yisa_heal_cnt", {})
+    key = (tid, engine.current_big_round)
+    if cnt_map.get(key, 0) >= 2:
+        return
+    soul = engine.souls.get(tid)
+    owner_uid = soul.owner_uid if soul is not None else None
+    target_soul = next((u for u in side.alive_units() if u.uid == owner_uid), None)
+    if target_soul is None:
+        target_soul = next((u for u in side.alive_units() if "神通灵师" in u.role), None)
+    if target_soul is not None:
+        cnt_map[key] = cnt_map.get(key, 0) + 1
+        target_soul.block_point += 400.0
+        engine.log.events.append(f"法则重构: T{tid} uid={target_soul.uid} +400格挡之力")
+
+
+def shengmo_condition_met(units: Iterable[Unit]) -> bool:
+    return sum(1 for u in _used_units(units) if normalize_attr(u.attr) in SHENGMO_ATTRS) >= 4
+
+
+def grant_shengmo_protection(engine: "BattleEngine", team_id: int, charges: int = 3) -> None:
+    st = _state(engine)
+    if st.setdefault("shengmo_granted", {}).get(team_id):
+        return
+    st["shengmo_granted"][team_id] = True
+    st.setdefault("shengmo_charges", {})[team_id] = charges
+    engine.sides[team_id].team_immunity += charges
+    engine.log.events.append(f"圣魔护佑: T{team_id} 获得{charges}次团队免疫")
+
+
+def consume_shengmo_protection(engine: "BattleEngine", team_id: int) -> bool:
+    st = _state(engine)
+    charges = st.get("shengmo_charges", {}).get(team_id, 0)
+    if charges > 0:
+        st["shengmo_charges"][team_id] = charges - 1
+        return True
+    return False
 
 
 def _is_noah(u: Unit) -> bool:
@@ -108,6 +169,42 @@ def on_big_round_start(engine: "BattleEngine", team_id: int) -> None:
         for u in cands[:3]:
             u.add_status(StatusInstance(LIEKONG, stacks=1, tier=EffectTier.LINGCHU,
                                         polarity="lingchu_pos", independent=False))
+    elif hs == SHENGMO_HERO_SKILL and engine.current_big_round <= 1:
+        if shengmo_condition_met(side.units):
+            grant_shengmo_protection(engine, team_id, 3)
+    elif hs == LONGSHEN_HERO_SKILL and engine.current_big_round <= 1:
+        st = _state(engine)
+        granted = st.setdefault("longshen_granted", {})
+        if not granted.get(team_id):
+            granted[team_id] = True
+            ls = next((u for u in side.alive_units() if u.race_id == LONGSHEN_RACE_ID), None)
+            if ls is not None:
+                front_ally = next(
+                    (u for u in side.alive_units() if u.y == ls.y and u.x == ls.x - 1),
+                    None,
+                )
+                if front_ally is not None:
+                    front_ally.death_revives.append(
+                        ReviveCharge(
+                            name="死亡复生·40%",
+                            pct=0.40,
+                            source_base_hp=front_ally.base_hp_max,
+                            tier=EffectTier.HIGH,
+                            cleanses_no_heal=True,
+                            is_death_revive=True,
+                        )
+                    )
+                    front_ally.add_status(
+                        StatusInstance(
+                            name="暴击蓄力",
+                            value=1.0,
+                            tier=EffectTier.LINGCHU,
+                            polarity="lingchu_pos",
+                            remaining_turns=1,
+                            timing_unit="casts",
+                        )
+                    )
+                    engine.log.events.append(f"剑纵星澜: T{team_id} uid={front_ally.uid} 获得死亡复生40%+暴击蓄力100%")
 
 
 def on_before_cast(engine: "BattleEngine", unit: Unit, targets: Iterable[Unit]) -> None:

@@ -46,11 +46,47 @@ def official_actions(br):
 
 
 def simulated_actions(log):
-    return [{"actor": [s.team_id, s.actor_uid], "is_super": s.is_super, "race_id": s.actor_race_id, "attack_type": s.attack_type, "skill_id": s.skill_id,
-             "round": s.big_round, "pr": s.pr, "notes": s.notes,
-             "targets": [{"key": f"{h.target_team}:{h.target_uid}", "hp_damage": h.to_hp,
-                          "shield_damage": h.absorbed_att, "effect_log": h.log, "crit": h.is_crit, "block": h.is_block, "hit": not h.dodged} for h in s.hits],
-             "state_after": s.state_after} for s in log.steps if s.hits]
+    actions = []
+    for s in log.steps:
+        if not s.hits and not getattr(s, 'support_only', False):
+            continue
+        merged_targets = []
+        by_key = {}
+        for h in s.hits:
+            key = f"{h.target_team}:{h.target_uid}"
+            item = by_key.get(key)
+            if item is None:
+                item = {
+                    "key": key,
+                    "hp_damage": h.to_hp,
+                    "shield_damage": h.absorbed_att,
+                    "effect_log": list(h.log),
+                    "crit": h.is_crit,
+                    "block": h.is_block,
+                    "hit": not h.dodged,
+                }
+                by_key[key] = item
+                merged_targets.append(item)
+            else:
+                item["hp_damage"] += h.to_hp
+                item["shield_damage"] += h.absorbed_att
+                item["effect_log"].extend(h.log)
+                item["crit"] = bool(item["crit"] or h.is_crit)
+                item["block"] = bool(item["block"] or h.is_block)
+                item["hit"] = bool(item["hit"] or (not h.dodged))
+        actions.append({
+            "actor": [s.team_id, s.actor_uid],
+            "is_super": s.is_super,
+            "race_id": s.actor_race_id,
+            "attack_type": s.attack_type,
+            "skill_id": s.skill_id,
+            "round": s.big_round,
+            "pr": s.pr,
+            "notes": s.notes,
+            "targets": merged_targets,
+            "state_after": s.state_after,
+        })
+    return actions
 
 
 def first_divergence(expected, actual, tolerance=1.0):

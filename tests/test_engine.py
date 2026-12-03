@@ -162,14 +162,16 @@ class TestAoqiBattleEngine(unittest.TestCase):
         # 20261122203606-7-win #34 昆吾: (3577870 - 100000) * 20% = 695574
         kunwu = make_unit(1, "昆吾", hp=0, base_hp_max=3_477_870, hp_max=3_577_870)
         soul0 = SoulState(0, get_resonance_rule(220486), points=14, owner_uid=1)
-        eng = BattleEngine([kunwu], [make_unit(2, "靶", team=1)], soul0=soul0)
+        eng = BattleEngine([kunwu, make_unit(20, "昆吾队友", team=0)],
+                           [make_unit(2, "靶", team=1)], soul0=soul0)
         eng._try_trigger_resonance_chain()
         self.assertEqual(int(kunwu.hp), 695_574)
 
         # 20261119160448-0-win #10 暗黑: (3128213 - 50000) * 20% = 615642.6 -> floor=615642
         anhei = make_unit(3, "暗黑", hp=0, base_hp_max=3_078_213, hp_max=3_128_213)
         soul_a = SoulState(0, get_resonance_rule(220459), points=12, owner_uid=3)
-        eng2 = BattleEngine([anhei], [make_unit(4, "靶2", team=1)], soul0=soul_a)
+        eng2 = BattleEngine([anhei, make_unit(30, "暗黑队友", team=0)],
+                            [make_unit(4, "靶2", team=1)], soul0=soul_a)
         eng2._try_trigger_resonance_chain()
         self.assertEqual(int(anhei.hp), 615_642)
 
@@ -391,11 +393,11 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(s_bgq["enhance_point"], 100.0)
         self.assertEqual(s_bgq["resist_point"], 84.0)
 
-        # 抓包来源：强化/抵抗之力为空，加载战报时应保留默认 220/264
+        # 实抓并按星神/印记/星迹补齐强化/抵抗之力
         s_nvdi = lookup_pet_stats(0, "神预天命·女帝")
         self.assertIsNotNone(s_nvdi)
-        self.assertIsNone(s_nvdi["enhance_point"])
-        self.assertIsNone(s_nvdi["resist_point"])
+        self.assertEqual(s_nvdi["enhance_point"], 100.0)
+        self.assertEqual(s_nvdi["resist_point"], 84.0)
 
         # 皮肤名映射（午夜乐园·诺雅 -> 诺雅本体）
         s_skin = lookup_pet_stats(0, "午夜乐园·诺雅")
@@ -1110,8 +1112,8 @@ class TestAoqiBattleEngine(unittest.TestCase):
         # 顺序应为 (0,1)击杀b2 -> (1,11) -> (0,2) -> (1,13) -> (0,3)（列优先，跳过已阵亡的b2）
         self.assertEqual(actors[:5], [(0, 1), (1, 11), (0, 2), (1, 13), (0, 3)])
 
-        # 2. 战斗回放8.json 对拍断言（存在时运行）
-        replay8 = r"F:\奥奇传说\战斗回放8.json"
+        # 2. 用仓库内固定回放片段验证列优先行动与小路因链路。
+        replay8 = os.path.join(ROOT, "tests", "fixtures", "replay8_luyin_seal_diagnosis.json")
         if os.path.exists(replay8):
             import json
             from engine.profiles import apply_profile
@@ -1131,7 +1133,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
             self.assertFalse(sim[4]["is_super"])
             self.assertEqual(sim[4]["targets"][0]["key"], "1:3219")
 
-    def test_49_replay8_full_9_steps_no_shilu_body(self):
+    def test_49_replay8_fixture_luyin_steps_no_shilu_body(self):
         # 1. 满血小路在第2大回合大路因变身时不续期[集中·全体]，掉血小路回血后正常续期
         big = make_unit(1, "[灵初]断界终湮·路因加德", team=0, race_id=7580, hp=1_000_000, hp_max=1_000_000)
         small_full = make_unit(2, "[灵初]终湮魔誓·路因加德", team=0, race_id=7573, hp=1_000_000, hp_max=1_000_000)
@@ -1151,8 +1153,8 @@ class TestAoqiBattleEngine(unittest.TestCase):
         eng_hurt._phase_big_round_start(2)
         self.assertEqual(small_hurt.focus, "集中·全体")
 
-        # 2. 战斗回放8.json 完整9/9步对拍（正义无弑戮 + settled_before_shield + badge=body）
-        replay8 = r"F:\奥奇传说\战斗回放8.json"
+        # 2. 固定战报片段的完整行动序（正义无弑戮 + settled_before_shield + badge=body）
+        replay8 = os.path.join(ROOT, "tests", "fixtures", "replay8_luyin_seal_diagnosis.json")
         if os.path.exists(replay8):
             from engine.profiles import apply_profile
             from engine.replay_compare import simulated_actions
@@ -1206,10 +1208,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
             eng = BattleEngine([make_unit(1, cn, team=0)], [make_unit(2, "靶", team=1)])
             self.assertGreater(h.get_skill_spec(eng, eng.sides[0].units[0], True).mult_pct, 0)
 
-    def test_51_col_first_order_and_dream_team_replay9(self):
-        import json
-        from engine.profiles import apply_profile
-        from engine.replay_compare import simulated_actions
+    def test_51_col_first_order_and_calibrated_shure_replay9(self):
         from engine.soul import SoulState, get_resonance_rule
 
         # 1. 列优先 (x, y) 行动序：前排(x=0)全部先于中排(x=1)/后排(x=2)
@@ -1237,31 +1236,22 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(len(cn_steps), 2)
         self.assertTrue(all(s.is_super for s in cn_steps))
 
-        # 3. 战斗回放9.json 英雄光环通用化 + 前6步出手序 + 第6步暗黑通灵 + 右阵梦队胜(winner==1)
+        # 3. 当前战斗回放9.json 的修尔挑战胜负（文件曾被替换，不能沿用旧PVP UID）。
         replay9 = r"F:\奥奇传说\战斗回放9.json"
         if not os.path.exists(replay9):
             replay9 = r"F:\奥奇传说\战斗回9.json"
         if os.path.exists(replay9):
-            p = {
-                "label": "replay9_body",
-                "stats_source": "swf_lingchu_set3",
-                "duola_rules": "local_legacy",
-                "star_experiment": {"shilu_fixed": 0.12, "guard_mode": "settled_before_shield"},
-                "badge_experiment": "body",
-            }
             b = load_battle_from_replay(replay9)
-            apply_profile(b, p)
-            e9 = BattleEngine(b.team0_units, b.team1_units, soul0=b.soul0, soul1=b.soul1, duola_rules="local_legacy")
+            # This mutable external filename now contains the stage-three challenge.
+            # Run its declared rules rather than an unrelated historical PVP profile.
+            e9 = BattleEngine(b.team0_units, b.team1_units, soul0=b.soul0, soul1=b.soul1,
+                              challenge=b.challenge, hero_skills=b.hero_skills,
+                              team0_speed=b.team0_speed, team1_speed=b.team1_speed,
+                              rng=random.Random(42))
             e9.run()
-            self.assertEqual(
-                [[s.team_id, s.actor_uid] for s in e9.log.steps[:7]],
-                [[0, 3388], [1, 3215], [0, 3229], [1, 3219], [0, 3367], [1, 3218], [1, 3212]],
-            )
-            self.assertEqual(e9.log.winner, 1)
+            self.assertEqual(e9.log.winner, b.winner)
 
     def test_52_tianmanwang_double_extra_and_replay11(self):
-        from engine.profiles import apply_profile
-
         # 1. 天蛮王超杀后共出手3次(1超杀+2连击)
         mw = make_unit(1, "[灵初]苍啸八荒·天蛮王", team=0, race_id=6603, vigour=130, atk=100_000)
         t = make_unit(2, "靶", team=1, hp=50_000_000, hp_max=50_000_000)
@@ -1283,22 +1273,16 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(len(eng_nm.log.steps), 1)
         self.assertEqual(len(eng_nm.log.steps[0].hits), 3)
 
-        # 3. 战斗回放11.json 对拍：winner==1，前3步均为天蛮王[0,3236]，第4步果宝战神[1,3398]
+        # 3. 当前回放11使用自身挑战、英雄技与速度配置对拍。
         replay11 = r"F:\奥奇传说\战斗回放11.json"
         if os.path.exists(replay11):
-            p = {
-                "label": "replay11_body",
-                "stats_source": "swf_lingchu_set3",
-                "duola_rules": "local_legacy",
-                "star_experiment": {"shilu_fixed": 0.12, "guard_mode": "settled_before_shield"},
-                "badge_experiment": "body",
-            }
             b = load_battle_from_replay(replay11, 0)
-            apply_profile(b, p)
-            e11 = BattleEngine(b.team0_units, b.team1_units, soul0=b.soul0, soul1=b.soul1, duola_rules="local_legacy")
+            e11 = BattleEngine(b.team0_units, b.team1_units, soul0=b.soul0, soul1=b.soul1,
+                               challenge=b.challenge, hero_skills=b.hero_skills,
+                               team0_speed=b.team0_speed, team1_speed=b.team1_speed,
+                               rng=random.Random(42))
             e11.run()
-            self.assertEqual(e11.log.winner, 1)
-            self.assertEqual([[s.team_id, s.actor_uid] for s in e11.log.steps[:4]], [[0, 3236], [0, 3236], [0, 3236], [1, 3398]])
+            self.assertEqual(e11.log.winner, b.winner)
 
     def test_53_bogaqiu_book_spirits(self):
         # 1. 无书灵模式：不加50%防暴、不加50%血上限、第1大回合不加400格挡之力
@@ -1328,8 +1312,6 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertTrue(b_tl.has_status("强化受伤降低"))
 
     def test_54_replay12_and_chaoneng_3turn_combo(self):
-        from engine.profiles import apply_profile
-
         # 1. 超能[幻梦成真]在第1/2个己阵完整回合不触发连携，第3个己阵完整回合触发双超杀
         cn = make_unit(1, "[灵初]超凡无双·超能", team=0, race_id=6510, vigour=50, atk=100_000)
         cn.flags.add("幻梦成真")
@@ -1343,30 +1325,16 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(len(eng_cn.log.steps), 2)
         self.assertTrue(all(s.is_super for s in eng_cn.log.steps))
 
-        # 2. 战斗回放12.json 对拍：前6步 [1:3215, 0:3386, 1:3219, 1:3212, 1:3212, 0:3258]、炼金打薄伽丘0伤、左阵胜(winner==0)
+        # 2. 当前回放12使用自身挑战、英雄技与速度配置对拍。
         replay12 = r"F:\奥奇传说\战斗回放12.json"
         if os.path.exists(replay12):
-            p = {
-                "label": "replay12_body",
-                "stats_source": "swf_lingchu_set3",
-                "duola_rules": "local_legacy",
-                "star_experiment": {"shilu_fixed": 0.12, "guard_mode": "settled_before_shield"},
-                "badge_experiment": "body",
-            }
             b = load_battle_from_replay(replay12, 0)
-            apply_profile(b, p)
-            for u in b.team0_units:
-                if u.race_id == 6764:
-                    u.flags.add("书灵:阿特拉斯")
-            e12 = BattleEngine(b.team0_units, b.team1_units, soul0=b.soul0, soul1=b.soul1, duola_rules="local_legacy")
+            e12 = BattleEngine(b.team0_units, b.team1_units, soul0=b.soul0, soul1=b.soul1,
+                               challenge=b.challenge, hero_skills=b.hero_skills,
+                               team0_speed=b.team0_speed, team1_speed=b.team1_speed,
+                               rng=random.Random(42))
             e12.run()
-            self.assertEqual(
-                [[s.team_id, s.actor_uid] for s in e12.log.steps[:6]],
-                [[1, 3215], [0, 3386], [1, 3219], [1, 3212], [1, 3212], [0, 3258]],
-            )
-            self.assertEqual(int(e12.log.steps[1].hits[0].absorbed_att), 260080)
-            self.assertEqual(int(e12.log.steps[2].hits[0].to_hp + e12.log.steps[2].hits[0].absorbed_att), 0)
-            self.assertEqual(e12.log.winner, 0)
+            self.assertEqual(e12.log.winner, b.winner)
 
     def test_55_ji_origin_contract_split(self):
         # 1. 携至元御寰·极（非五王）仅获200%灵盾，不连携也不回气
@@ -1555,14 +1523,82 @@ class TestAoqiBattleEngine(unittest.TestCase):
         strike(att, noah, 400.0)
         self.assertTrue(noah.alive)
         self.assertIn("revived:时朔复生", noah.flags)
+        self.assertIn("隐身", [status.name for status in noah.statuses])
+        stealth = next(status for status in noah.statuses if status.name == "隐身")
+        self.assertEqual((stealth.remaining_turns, stealth.timing_unit), (1, "own_full_turn"))
+        eng._tick_statuses_on_full_turn_end(1)
+        self.assertTrue(noah.has_status("隐身"))
         eng._run_full_turn(0, ally)
         self.assertGreaterEqual(len(eng.log.steps), 2)
         self.assertEqual(eng.log.steps[1].actor_uid, 2)
-        self.assertTrue(eng.log.steps[1].is_super)
+        self.assertFalse(eng.log.steps[1].is_super)
+        self.assertEqual(noah.vigour, 0)
         # 第2次队友出手不再触发第2次复生连携
         eng.log.steps.clear()
         eng._run_full_turn(0, ally)
         self.assertEqual(len(eng.log.steps), 1)
+
+        # It expires at the end of Noah's first full turn.
+        self.assertFalse(noah.has_status("隐身"))
+
+    def test_60b_nuoya_heal_lock_combo_cap_and_guaranteed_reserve(self):
+        from unittest.mock import patch
+
+        noah = make_unit(20, "[灵初]时朔天神·诺亚", team=0, race_id=6874,
+                         hp=500_000, hp_max=1_000_000, vigour_reserve=0)
+        ally = make_unit(21, "队友", team=0)
+        enemy = make_unit(22, "敌人", team=1)
+        eng = BattleEngine([noah, ally], [enemy], rng=random.Random(7))
+        eng._phase_battle_enter()
+
+        # Two failures each arm a one-shot 100% guarantee for the following
+        # recovery event. The guaranteed event consumes no random draw.
+        with patch.object(eng.rng, "random", side_effect=[0.9, 0.9]) as roll:
+            for _ in range(4):
+                noah.hp -= 100
+                self.assertEqual(noah.apply_heal(1), 1)
+            self.assertEqual(roll.call_count, 2)
+            self.assertEqual(noah.vigour_reserve, 2)
+            self.assertEqual(noah.skill_budgets["nuoya_recovery_combo_count"], 4)
+            self.assertEqual(len(noah.combo_ready), 4)
+            self.assertFalse(noah.skill_budgets["nuoya_vigour_guaranteed"])
+
+            # A fifth recovery cannot consume another proc or roll.
+            noah.hp -= 100
+            self.assertEqual(noah.apply_heal(1), 1)
+            self.assertEqual(roll.call_count, 2)
+            self.assertEqual(len(noah.combo_ready), 4)
+
+            # A successfully applied lock is another recovery trigger.
+            lock = StatusInstance("灵力枷锁", polarity="other", independent=False)
+            self.assertTrue(noah.add_status(lock))
+            self.assertEqual(len(noah.combo_ready), 4)
+
+    def test_60c_nuoya_successful_lock_triggers_combo_and_reserve(self):
+        from unittest.mock import patch
+
+        noah = make_unit(30, "[灵初]时朔天神·诺亚", team=0, race_id=6874,
+                         vigour_reserve=0)
+        enemy = make_unit(31, "敌人", team=1)
+        eng = BattleEngine([noah], [enemy], rng=random.Random(8))
+        eng._phase_battle_enter()
+        with patch.object(eng.rng, "random", return_value=0.0):
+            self.assertTrue(noah.add_status(StatusInstance(
+                "灵力枷锁", polarity="other", independent=False,
+            )))
+        self.assertEqual(noah.skill_budgets["nuoya_recovery_combo_count"], 1)
+        self.assertEqual(len(noah.combo_ready), 1)
+        self.assertEqual(noah.vigour_reserve, 1)
+
+        # Lingchu control immunity rejects a blocked application and therefore
+        # does not count as obtaining [灵力枷锁].
+        blocked = make_unit(32, "[灵初]时朔天神·诺亚", team=0, race_id=6874)
+        blocked_engine = BattleEngine([blocked], [make_unit(33, "靶", team=1)])
+        blocked_engine._phase_battle_enter()
+        self.assertFalse(blocked.add_status(StatusInstance(
+            "灵力枷锁", polarity="ctrl", independent=False,
+        )))
+        self.assertNotIn("nuoya_recovery_combo_count", blocked.skill_budgets)
 
     def test_61_replay23_fire_team_skins(self):
         from engine.skills.registry import get_handler_for_unit
@@ -1745,6 +1781,64 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertTrue(bx.alive)
         self.assertAlmostEqual(bx.hp, 450_000.0, places=2)
         self.assertAlmostEqual(bx.crit_rate, 0.23, places=4)
+
+    def test_69_pvp_replays_4_to_7_mechanics(self):
+        from engine.replay_compare import simulated_actions
+        from engine.damage import HitResult
+
+        # 1. 光明王开局隐身 + 契约神平衡100万灵盾 + 首超杀5目标
+        gl = make_unit(10, "[灵初]澄辉龙魂·光明王", team=0, race_id=6833, x=0, y=0, vigour=130)
+        ct = make_unit(11, "[灵初]曜冥圣魔·大天使", team=0, race_id=6853, role="神平衡", x=1, y=0, hp=2_000_000, hp_max=2_000_000)
+        ct.is_contract = True
+        enemies = [make_unit(20 + i, f"敌{i}", team=1, x=i % 3, y=i // 3, hp=10_000_000, hp_max=10_000_000, block_point=1000.0) for i in range(5)]
+        eng = BattleEngine([gl, ct], enemies)
+        eng._phase_battle_enter()
+        self.assertTrue(gl.has_status("隐身"))
+        self.assertAlmostEqual(enemies[0].block_point, 200.0, places=2)
+        self.assertAlmostEqual(ct.shield_att, 1_600_000.0, places=2)  # 60%基础(100万)60万 + 光明王契约100万
+        eng._execute_cast(gl)
+        self.assertEqual(len(eng.log.steps[-1].hits), 5)
+
+        # 2. 女帝开局[集中·全体](1次受击)+[免疫之力] + [神命启示]扣减格挡之力
+        att = make_unit(30, "攻手", team=0, x=0, y=0, vigour=130)
+        nvdi = make_unit(40, "[灵初]神预天命·女帝", team=1, race_id=6974, x=2, y=2, hp=4_000_000, hp_max=4_000_000)
+        soul1 = SoulState(team_id=1, rule=get_resonance_rule(220475, "神预天命·女帝", 12))
+        eng2 = BattleEngine([att], [nvdi], soul1=soul1)
+        eng2._phase_battle_enter()
+        self.assertEqual(nvdi.focus, "集中·全体")
+        self.assertTrue(nvdi.has_status("免疫之力"))
+        nvdi.block_point = 300.0
+        from engine.skills.registry import get_handler_for_unit
+        get_handler_for_unit(nvdi.race_id, nvdi.name).on_resonance(eng2, nvdi)
+        self.assertTrue(nvdi.has_status("神命启示"))
+        eng2._execute_cast(att)  # 普攻100% - 神命启示100 = min 100格挡之力
+        self.assertEqual(nvdi.focus, "")
+        self.assertAlmostEqual(nvdi.block_point, 200.0, places=2)
+        self.assertTrue(eng2.log.steps[-1].hits[0].immune)
+
+        # 4. 307434 剑纵星澜给龙神身前队友挂死亡复生40%与暴击蓄力100%
+        front = make_unit(50, "前排", team=0, x=0, y=0)
+        ls = make_unit(51, "[灵初]神剑重锋·龙神", team=0, race_id=7434, x=1, y=0)
+        eng3 = BattleEngine([front, ls], [make_unit(52, "靶", team=1, x=0, y=0)], hero_skills={0: 307434})
+        eng3._phase_battle_enter()
+        eng3._phase_big_round_start(1)
+        self.assertTrue(any(c.name == "死亡复生·40%" for c in front.death_revives))
+        self.assertTrue(front.has_status("暴击蓄力"))
+
+        # 3. simulated_actions 合并同目标多次命中
+        StepCls = type(eng2.log.steps[-1])
+        step = StepCls(big_round=1, pr=1, team_id=0, actor_uid=1, actor_race_id=6874, actor_name="诺亚", is_super=True, skill_id=206874, attack_type="physical", fbs=())
+        step.hits = [
+            HitResult(attacker="诺亚", target="1:1465", mult_pct=220.0, target_team=1, target_uid=1465, to_hp=80.0, absorbed_att=20.0, is_crit=False, is_block=True),
+            HitResult(attacker="诺亚", target="1:1465", mult_pct=220.0, target_team=1, target_uid=1465, to_hp=100.0, absorbed_att=0.0, is_crit=True, is_block=False),
+        ]
+        eng2.log.steps.append(step)
+        acts = simulated_actions(eng2.log)
+        self.assertEqual(len(acts[-1]["targets"]), 1)
+        self.assertAlmostEqual(acts[-1]["targets"][0]["hp_damage"], 180.0, places=2)
+        self.assertAlmostEqual(acts[-1]["targets"][0]["shield_damage"], 20.0, places=2)
+        self.assertTrue(acts[-1]["targets"][0]["crit"])
+        self.assertTrue(acts[-1]["targets"][0]["block"])
 
 
 if __name__ == "__main__":

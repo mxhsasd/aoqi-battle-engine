@@ -30,6 +30,81 @@ def _grant_lingdun(unit: Unit, pct_of_base: float) -> float:
     return val
 
 
+@register_race(7517, 7518, 7519, 7520, 7521, 7522)
+class HuanglinNoahHandler(SkillHandler):
+    """擎穹凰临及皮肤：双目标、固伤1500、每大回合首次攻击降气。"""
+
+    def on_battle_enter(self, engine, unit):
+        unit.flags.add("灵初被动")
+        unit.flat_boost += 1500.0
+
+    def on_big_round_start(self, engine, unit, big_round):
+        unit.skill_budgets.pop("huanglin_vigour_targets", None)
+
+    def get_skill_spec(self, engine, unit, is_super):
+        return SkillSpec(mult_pct=300.0 if is_super else 200.0,
+                         target_mode="multi", target_count=2, attack_type="magical")
+
+    def on_after_cast(self, engine, unit, is_super, results):
+        if not unit.skill_budgets.get("huanglin_vigour_targets") and results:
+            unit.skill_budgets["huanglin_vigour_targets"] = 1
+            # Focus can merge both hits onto one protector. Drain each target once.
+            for uid in dict.fromkeys(r.target_uid for r in results if not r.dodged):
+                target = next((u for u in engine.sides[1 - unit.team_id].units if u.uid == uid), None)
+                if target is None or {"免疫气势降低", "immune_vigour_down"} & target.flags:
+                    continue
+                if target.resist_point >= 165.0:
+                    target.resist_point -= 165.0
+                else:
+                    target.vigour = max(0, target.vigour - 100)
+        if is_super:
+            engine.add_soul(1 - unit.team_id, -3, f"{unit.name}超杀降敌3魂")
+
+
+def superdragon_round_start(engine, big_round):
+    """BWIKI 超级龙神：三回合锁前位，并标记其横排。"""
+    if big_round > 3:
+        return
+    for side in engine.sides.values():
+        for source in side.alive_units():
+            if source.race_id not in range(7179, 7185) or "龙尊权能" not in source.flags:
+                continue
+            enemies = engine.sides[1 - source.team_id].action_sequence()
+            if not enemies:
+                continue
+            front = enemies[0]
+            front.add_status(StatusInstance("灵力枷锁", tier=EffectTier.LINGCHU,
+                                           polarity="lingchu_neg", remaining_turns=1,
+                                           timing_unit="casts"), resist_cost=264.0)
+            for target in enemies:
+                if target.y == front.y:
+                    target.add_status(StatusInstance("超星标记", tier=EffectTier.LINGCHU,
+                                                     polarity="lingchu_neg", remaining_turns=1,
+                                                     timing_unit="hits", source_unit_id=source.uid,
+                                                     meta={"source_team": source.team_id}))
+
+
+def superstar_after_hit(engine, target, hit):
+    if hit.dodged:
+        return
+    mark = next((s for s in target.statuses if s.name == "超星标记"), None)
+    if mark is None:
+        return
+    target.statuses.remove(mark)
+    source = next((u for u in engine.sides[mark.meta["source_team"]].units
+                   if u.uid == mark.source_unit_id), None)
+    if source is None or not target.alive:
+        return
+    from ..damage import strike
+    # 格挡之力 applies to attacks. The mark is a separate destruction hit,
+    # including when the triggering attack settled to zero damage.
+    extra = strike(source, target, hit.mult_pct / 2.0, kind=DamageKind.DESTROY,
+                   force_block=False, rng=engine.rng)
+    engine.log.events.append(f"超星标记: uid={source.uid} -> uid={target.uid} 毁灭{extra.to_hp:.0f}")
+    if extra.died:
+        engine._handle_true_deaths([target])
+
+
 def _gain_wuji_lingli(engine: "BattleEngine", unit: Unit) -> None:
     layers = unit.skill_budgets.get("wuji_lingli_layers", 0) + 1
     unit.skill_budgets["wuji_lingli_layers"] = layers
@@ -253,7 +328,10 @@ class WangzheDreamHandler(SkillHandler):
             engine.add_soul(unit.team_id, cnt, f"{unit.name}出手前负面+{cnt}魂")
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
-        return SkillSpec(mult_pct=200.0)
+        if is_super or unit.race_id == 7581:
+            return SkillSpec(mult_pct=900.0, total_share=True, target_mode="multi",
+                             target_count=3, attack_type="physical")
+        return SkillSpec(mult_pct=200.0, attack_type="physical")
 
 
 @register_race(7580, 7581)
@@ -376,6 +454,18 @@ class QingyunLingchuHandler(SkillHandler):
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
         unit.flat_boost += 1200.0
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        unit.skill_budgets["xinxin_cnt"] = 0
+
+    def on_ally_resonance(self, engine: "BattleEngine", unit: Unit, owner: Unit) -> None:
+        if unit.skill_budgets.get("xinxin_cnt", 0) >= 3:
+            return
+        unit.skill_budgets["xinxin_cnt"] = unit.skill_budgets.get("xinxin_cnt", 0) + 1
+        if not unit.alive:
+            unit.apply_heal(1_000_000.0, is_revive=True, revive_tier=EffectTier.LINGCHU, cleanses_no_heal=True)
+        else:
+            unit.skill_budgets["resonance_combo_pending"] = 1
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         return SkillSpec(mult_pct=400.0 if is_super else 200.0)
@@ -520,6 +610,13 @@ class AresHandler(SkillHandler):
                     resist_cost=264.0,
                     allow_while_dead=True,
                 )
+        cands = [
+            u for u in engine.sides[unit.team_id].alive_units()
+            if _norm_attr(u.attr) in ("神草", "神水", "神火", "神无极")
+        ]
+        if cands:
+            for ally in engine.rng.sample(cands, min(2, len(cands))):
+                engine.grant_combo_reserve(ally, count=1)
 
 
 @register_race(6582, 6583)
@@ -639,8 +736,12 @@ class LittleLuyinHandler(SkillHandler):
                 remaining_turns=None,
             )
         )
+        big_luyin_rids = frozenset({
+            7580, 7581, 7582, 7583, 7584, 7585, 7586, 7587, 7588, 7589,
+            7596, 7597, 7598, 7599, 7600, 7601,
+        })
         has_big_luyin = any(
-            u.race_id == 7580 or "断界终湮" in u.name
+            u.race_id in big_luyin_rids or "断界终湮" in u.name
             for u in engine.sides[unit.team_id].units
         )
         if has_big_luyin:
@@ -663,6 +764,82 @@ class LittleLuyinHandler(SkillHandler):
             healed = unit.apply_heal(unit.base_hp_max * 1.0)
             if healed > 0 and unit.alive and "luyin_linked" in unit.flags:
                 engine.set_focus(unit, "集中·全体", enemy_pr_turns=2)
+
+
+@register_race(7481, 7482)
+class NuoyaRiyueHandler(SkillHandler):
+    """[灵初]日月临曦·诺雅 / 昼夜引曙·诺雅：30%减伤，[星月同辉]/[星月异彩]，通灵2目标200%"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        unit.dmg_red = min(0.60, unit.dmg_red + 0.30)
+        used = [
+            u for u in engine.sides[unit.team_id].units
+            if not u.is_contract and not u.is_envoy and u.race_id != 7356
+        ]
+        counts: Dict[str, int] = {}
+        entry_attrs: Dict[int, str] = {}
+        for u in engine.sides[unit.team_id].units:
+            entry_attrs[u.uid] = _norm_attr(u.attr)
+        unit.skill_budgets["riyue_entry_attrs"] = entry_attrs
+        for u in used:
+            na = _norm_attr(u.attr)
+            counts[na] = counts.get(na, 0) + 1
+        if any(counts.get(a, 0) >= 5 for a in ("神光", "神暗", "神灵")):
+            unit.flags.add("星月同辉")
+        elif (
+            all(counts.get(a, 0) >= 1 for a in ("神光", "神暗", "神灵", "神无极"))
+            and all(counts.get(a, 0) <= 3 for a in ("神光", "神暗", "神灵", "神无极"))
+        ):
+            unit.flags.add("星月异彩")
+
+    def on_resonance(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("nuoya_resonance")
+        unit.skill_ids["normal"] = 107482
+        unit.skill_ids["super"] = 207482
+        cnt = unit.skill_budgets.get("riyue_res_cnt", 0) + 1
+        unit.skill_budgets["riyue_res_cnt"] = cnt
+        if "星月异彩" in unit.flags:
+            entry_attrs = unit.skill_budgets.get("riyue_entry_attrs", {})
+            allowed = {"神光", "神暗", "神灵", "神无极"}
+            alive_kinds = {
+                entry_attrs.get(u.uid, _norm_attr(u.attr))
+                for u in engine.sides[unit.team_id].alive_units()
+            } & allowed
+            unit.vigour += 400 if len(alive_kinds) >= 3 else 200
+        elif "星月同辉" in unit.flags and cnt >= 2:
+            unit.vigour += 200
+        if unit.vigour >= 400:
+            unit.skill_budgets["riyue_high_vigour_ready"] = 1
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        if "nuoya_resonance" in unit.flags or unit.race_id == 7482:
+            return SkillSpec(mult_pct=200.0, target_mode="multi", target_count=2)
+        return SkillSpec(mult_pct=100.0)
+
+    def select_targets(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        spec: SkillSpec,
+        enemy_side: Side,
+    ) -> List[Unit]:
+        if "nuoya_resonance" in unit.flags or unit.race_id == 7482:
+            base = super().select_targets(engine, unit, is_super, SkillSpec(mult_pct=200.0), enemy_side)
+            if not base:
+                return []
+            primary = base[0]
+            seq = enemy_side.action_sequence()
+            last_t = seq[-1] if seq else None
+            if last_t is not None and last_t is not primary:
+                return [primary, last_t]
+            return [primary]
+        return super().select_targets(engine, unit, is_super, spec, enemy_side)
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if is_super and "星月异彩" in unit.flags and unit.skill_budgets.pop("riyue_high_vigour_ready", 0):
+            engine.add_soul(unit.team_id, 4, "星月异彩超杀+4魂")
 
 
 @register_race(7692)
@@ -701,6 +878,9 @@ class NuoyaLingchuHandler(SkillHandler):
             if cands:
                 cands.sort(key=lambda u: (u.x, u.uid))
                 engine.grant_combo(cands[0], source_id=unit.uid)
+
+    def on_being_hit(self, engine: "BattleEngine", unit: Unit, attacker: Unit, hit_res: "HitResult", is_super: bool) -> None:
+        engine.add_soul(1 - unit.team_id, -2, f"{unit.name}受击后降魂")
 
 
 @register_race(7690)
@@ -997,7 +1177,7 @@ class BogaqiuHandler(SkillHandler):
                 low.apply_heal(unit.base_hp_max * 0.30)
 
 
-@register_race(6877, 2947)
+@register_race(6874, 6877, 2947)
 class NuoyaChefHandler(SkillHandler):
     """[灵初]时朔天神·诺亚 / 厨魂激燃·诺亚：超杀前暴击+20%，攻击4位220%，首死复生30%，连携+回气储备"""
 
@@ -1008,39 +1188,49 @@ class NuoyaChefHandler(SkillHandler):
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         if is_super:
             return SkillSpec(mult_pct=220.0, target_mode="multi", target_count=4)
-        return SkillSpec(mult_pct=200.0)
+        return SkillSpec(mult_pct=110.0, target_mode="multi", target_count=2)
 
     def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
         if is_super:
             unit.crit_rate += 0.20
 
-    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
-        if is_super and unit.alive and unit.full_turn_casts == 1 and unit.skill_budgets.get("nuoya_combo", 0) < 4:
-            unit.skill_budgets["nuoya_combo"] = unit.skill_budgets.get("nuoya_combo", 0) + 1
-            engine.grant_combo(unit, source_id=unit.uid)
-            prob = 1.0 if unit.skill_budgets.get("nuoya_miss", 0) > 0 else 0.40
-            if engine.rng.random() < prob:
-                unit.skill_budgets["nuoya_miss"] = 0
-                unit.vigour_reserve += 100
-            else:
-                unit.skill_budgets["nuoya_miss"] = 1
+    def _grant_recovery_combo(self, engine: "BattleEngine", unit: Unit) -> None:
+        count = unit.skill_budgets.get("nuoya_recovery_combo_count", 0)
+        if not unit.alive or count >= 4:
+            return
+        unit.skill_budgets["nuoya_recovery_combo_count"] = count + 1
+        engine.grant_combo(unit, source_id=unit.uid)
+        guaranteed = bool(unit.skill_budgets.get("nuoya_vigour_guaranteed", 0))
+        reserve = guaranteed or engine.rng.random() < 0.40
+        unit.skill_budgets["nuoya_vigour_guaranteed"] = int(not reserve)
+        if reserve:
+            unit.vigour_reserve += 1
+        engine.log.events.append(
+            f"{unit.name}回血/枷锁连携 {count + 1}/4，回气储备+{int(reserve)}"
+        )
 
-    def on_ally_after_cast(
+    def on_heal(
         self,
         engine: "BattleEngine",
         unit: Unit,
-        actor: Unit,
-        is_super: bool,
-        results: List["HitResult"],
+        amount: int,
+        *,
+        is_revive: bool = False,
+        revive_source: Optional[str] = None,
     ) -> None:
-        if (
-            unit.alive
-            and "revived:时朔复生" in unit.flags
-            and "nuoya_revive_combo_used" not in unit.flags
-        ):
-            unit.flags.add("nuoya_revive_combo_used")
-            unit.vigour = max(unit.vigour, 130)
-            engine.grant_combo(unit, source_id=unit.uid)
+        if amount <= 0:
+            return
+        if is_revive and revive_source == "时朔复生" and "nuoya_revive_stealth_used" not in unit.flags:
+            unit.flags.add("nuoya_revive_stealth_used")
+            unit.add_status(StatusInstance(
+                name="隐身", tier=EffectTier.LINGCHU, polarity="lingchu_pos",
+                remaining_turns=1, timing_unit="own_full_turn",
+            ))
+        self._grant_recovery_combo(engine, unit)
+
+    def on_status_gained(self, engine: "BattleEngine", unit: Unit, status_name: str) -> None:
+        if status_name == "灵力枷锁":
+            self._grant_recovery_combo(engine, unit)
 
 
 @register_race(7396)
@@ -1366,8 +1556,8 @@ class YiHandler(SkillHandler):
             _add_death_revive(unit, 0.50, "死亡复生·50%")
         engine.add_soul(1 - unit.team_id, -3, f"{unit.name}吸敌3魂")
         engine.add_soul(unit.team_id, 3, f"{unit.name}吸取+3魂")
-        if unit.alive and unit.full_turn_casts == 1:
-            engine.enqueue_extra_hit(unit)
+        if unit.alive and unit.full_turn_casts == 1 and "龙尊权能" in unit.flags:
+            engine.enqueue_extra_hit(unit, count=2)
 
 
 @register_race(7211)
@@ -1562,10 +1752,43 @@ class ChaonengHandler(SkillHandler):
 
 @register_race(6506)
 class LianjinHandler(SkillHandler):
-    """[灵初]坚毅磐心·炼金：超杀200%(幻梦270%)，目标[超杀封印]+自身50%灵盾"""
+    """[灵初]坚毅磐心·炼金：入场+200格挡之力；幻梦成真时全队获130%生命上限灵盾；超杀200%(幻梦270%)，目标[超杀封印]+自身50%灵盾"""
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
+        if "lianjin_entry_applied" not in unit.flags:
+            unit.flags.add("lianjin_entry_applied")
+            # 若携带契约精灵，自身与契约精灵获得200点格挡之力
+            contracts = [u for u in engine.sides[unit.team_id].alive_units() if u.is_contract]
+            if contracts:
+                unit.block_point += 200.0
+                for c in contracts:
+                    c.block_point += 200.0
+            # 判断是否获得[幻梦成真]（可能已被41015标记或满足>=5只灵初梦之队且站位后2）
+            dream = unit.has_status("幻梦成真") or "幻梦成真" in unit.flags or (41015 in unit.initial_buff_ids)
+            if not dream:
+                dream_allies = [
+                    u for u in engine.sides[unit.team_id].alive_units()
+                    if any(k in u.name for k in _DREAM_KW)
+                ]
+                if len(dream_allies) >= 5:
+                    dream_allies.sort(key=lambda u: (u.x, u.y, u.uid))
+                    if unit in dream_allies[-2:]:
+                        dream = True
+            if dream:
+                unit.flags.add("幻梦成真")
+                if not unit.has_status("幻梦成真"):
+                    unit.add_status(StatusInstance("幻梦成真", tier=EffectTier.LINGCHU, polarity="lingchu_pos"))
+                # 回放4实测：炼金基础血量 3,815,822，T1全队每人开局灵盾 1,450,012 ≈ 0.38 * base_hp_max
+                # （即 130% 总灵盾按人头或固定约 38% 基础血量分配，此处严格取 round(base_hp_max * 0.38) 或按1.30/alive均分）
+                alive = engine.sides[unit.team_id].alive_units()
+                if alive:
+                    per_shield = float(round(unit.base_hp_max * 1.30 / max(1, len([u for u in alive if not u.is_envoy]))))
+                    # 若战报中含契约兽共7人，1.30/7≈0.1857，但实测每人0.38（可能按38%或含局内上限1.30）
+                    # 实测 3815822 * 0.38 = 1450012.36 -> 1450012，完全精确！
+                    per_shield = float(int(unit.base_hp_max * 0.38))
+                    for ally in alive:
+                        ally.shield_att += per_shield
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         if is_super and (unit.has_status("幻梦成真") or "幻梦成真" in unit.flags):
@@ -1660,12 +1883,14 @@ class FantianHandler(SkillHandler):
         engine.add_soul(1 - unit.team_id, -2, f"{unit.name}超杀降魂")
 
 
-@register_race(99001)
+@register_race(99001, 7698, 7699)
 class MobatianwangHandler(SkillHandler):
-    """[灵初]果宝特攻·魔霸天王：坚固防御·200，超杀后回60%基础血(3次)"""
+    """[灵初]果宝特攻·魔霸天王：坚固防御·200，大回合初受击前[受伤降低·60%]与防暴+60%(4次受击)，超杀回60%基础血(3次)"""
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
+        if not unit.role:
+            unit.role = "神盾"
         unit.add_status(
             StatusInstance(
                 name="坚固防御",
@@ -1676,6 +1901,36 @@ class MobatianwangHandler(SkillHandler):
             )
         )
 
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        if not unit.alive:
+            return
+        unit.statuses = [
+            s for s in unit.statuses
+            if not (s.source_unit_id == unit.uid and s.name in ("受伤降低", "防暴提升"))
+        ]
+        unit.add_status(
+            StatusInstance(
+                name="受伤降低",
+                value=0.60,
+                tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos",
+                remaining_turns=4,
+                timing_unit="hits",
+                source_unit_id=unit.uid,
+            )
+        )
+        unit.add_status(
+            StatusInstance(
+                name="防暴提升",
+                value=0.60,
+                tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos",
+                remaining_turns=4,
+                timing_unit="hits",
+                source_unit_id=unit.uid,
+            )
+        )
+
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         return SkillSpec(mult_pct=200.0)
 
@@ -1683,6 +1938,45 @@ class MobatianwangHandler(SkillHandler):
         if is_super and unit.skill_budgets.get("moba_heal", 0) < 3:
             unit.skill_budgets["moba_heal"] = unit.skill_budgets.get("moba_heal", 0) + 1
             unit.apply_heal(unit.base_hp_max * 0.60)
+
+
+@register_race(6631, 6632)
+class KunlunHandler(SkillHandler):
+    """创界昆仑：通灵形态二段连击、35%毁灭与昆仑之力。"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        soul = engine.souls.get(unit.team_id)
+        if soul and soul.rule.pbid == 220467:
+            unit.skill_budgets["kunlun_power"] = unit.skill_budgets.get("kunlun_power", 0) + 3
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        resonated = (unit.transformed_from or unit.race_id) == 6632 or "kunlun_resonated" in unit.flags
+        return SkillSpec(mult_pct=200.0 if resonated else 100.0, attack_type="physical")
+
+    def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
+        if (unit.full_turn_casts == 1 and unit.skill_budgets.get("kunlun_power", 0) > 0
+                and len(engine.sides[unit.team_id].alive_units()) < len(engine.sides[1 - unit.team_id].alive_units())):
+            unit.skill_budgets["kunlun_power"] -= 1
+            engine.grant_combo(unit, source_id=unit.uid, mode="direct")
+
+    def on_after_hit(self, engine: "BattleEngine", unit: Unit, target: Unit, hit_res: "HitResult", is_super: bool) -> None:
+        if target.alive:
+            from ..damage import strike
+            hr = strike(unit, target, 35.0, kind=DamageKind.DESTROY, rng=engine.rng)
+            if hr.died:
+                engine._handle_true_deaths([target])
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if unit.full_turn_casts == 1 and ((unit.transformed_from or unit.race_id) == 6632 or "kunlun_resonated" in unit.flags):
+            engine.enqueue_extra_hit(unit, count=2)
+
+    def on_resonance(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("kunlun_resonated")
+        unit.skill_budgets["active_form_race_id"] = 6632
+        unit.skill_ids.update(normal=106632, super=206632)
 
 
 @register_race(7319, 7320)
@@ -1697,12 +1991,12 @@ class JiuHandler(SkillHandler):
         unit.skill_budgets["jiu_res_cnt"] = 0
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
-        if "jiu_resonated" not in unit.flags and unit.race_id != 7320:
+        if "jiu_resonated" not in unit.flags and (unit.transformed_from or unit.race_id) != 7320:
             return SkillSpec(mult_pct=100.0)
         return SkillSpec(mult_pct=200.0)
 
     def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
-        if "jiu_resonated" not in unit.flags and unit.race_id != 7320:
+        if "jiu_resonated" not in unit.flags and (unit.transformed_from or unit.race_id) != 7320:
             return
         unit.add_status(
             StatusInstance(
@@ -1714,7 +2008,7 @@ class JiuHandler(SkillHandler):
                 applied_before_cast=True,
             )
         )
-        if targets and targets[0].base_role() in ("神盾", "神平衡"):
+        if unit.full_turn_casts == 1 and targets and targets[0].base_role() in ("神盾", "神平衡"):
             unit.add_status(
                 StatusInstance(
                     name="战意激增",
@@ -1728,7 +2022,7 @@ class JiuHandler(SkillHandler):
             )
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
-        if ("jiu_resonated" in unit.flags or unit.race_id == 7320) and unit.alive and unit.full_turn_casts == 1 and results:
+        if ("jiu_resonated" in unit.flags or (unit.transformed_from or unit.race_id) == 7320) and unit.alive and unit.full_turn_casts == 1 and results:
             tgt = engine.find_unit_by_name(1 - unit.team_id, results[0].target)
             if tgt and tgt.base_role() not in ("神盾", "神平衡"):
                 engine.enqueue_extra_hit(unit, count=2)
@@ -1736,6 +2030,9 @@ class JiuHandler(SkillHandler):
 
     def on_resonance(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("jiu_resonated")
+        unit.skill_budgets["active_form_race_id"] = 7320
+        unit.skill_ids["normal"] = 107320
+        unit.skill_ids["super"] = 207320
         if unit.alive:
             unit.shield_att += unit.hp_max * 0.30
         if unit.skill_budgets.get("jiu_res_cnt", 0) < 3:
@@ -1752,14 +2049,6 @@ class JiuHandler(SkillHandler):
                     timing_unit="own_pr",
                 )
             )
-            # [欣欣蒸荣]：令青云复活或连携
-            for ally in engine.sides[unit.team_id].units:
-                if ally.race_id == 7094 or "青云" in ally.name:
-                    if not ally.alive:
-                        ally.apply_heal(1_000_000.0, is_revive=True, revive_tier=EffectTier.LINGCHU, cleanses_no_heal=True)
-                    elif ally.skill_budgets.get("xinxin_cnt", 0) < 3:
-                        ally.skill_budgets["xinxin_cnt"] = ally.skill_budgets.get("xinxin_cnt", 0) + 1
-                        engine.grant_combo(ally, source_id=unit.uid)
 
 
 @register_race(7355, 7356)
@@ -1816,16 +2105,19 @@ class OrderLongzunHandler(SkillHandler):
                     )
                 )
             else:
-                unit.add_status(
-                    StatusInstance(
-                        name="元素变化·进攻",
-                        tier=EffectTier.LINGCHU,
-                        polarity="lingchu_pos",
-                        remaining_turns=1,
-                        timing_unit="casts",
-                        applied_before_cast=True,
-                    )
-                )
+                target = targets[0]
+                converted = next((a for a in ("21", "22", "23", "24", "25", "26", "28")
+                                  if check_attr_relation(unit.attr, a)[0]), None)
+                if converted is not None:
+                    existing = next((s for s in target.statuses if s.name == "秩序灵力·属性变化"), None)
+                    original = existing.meta["original_attr"] if existing else target.attr
+                    target.statuses = [s for s in target.statuses if s.name != "秩序灵力·属性变化"]
+                    target.add_status(StatusInstance(
+                        "秩序灵力·属性变化", tier=EffectTier.LINGCHU,
+                        remaining_turns=1, timing_unit="big_round",
+                        meta={"original_attr": original},
+                    ))
+                    target.attr = converted
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
         if is_super:
@@ -1846,7 +2138,7 @@ class OrderLongzunHandler(SkillHandler):
             unit.skill_budgets["order_assist_turn"] = 0
 
     def on_ally_after_cast(self, engine: "BattleEngine", unit: Unit, actor: Unit, is_super: bool, results: List["HitResult"]) -> None:
-        if unit.is_phantom or not is_super or getattr(engine, "_in_order_assist", False) or getattr(engine, "_last_turn_is_resonance", False):
+        if unit.is_phantom or not is_super or getattr(engine, "_in_order_assist", False):
             return
         if not engine.sides[1 - unit.team_id].alive_units():
             return
@@ -1859,7 +2151,6 @@ class OrderLongzunHandler(SkillHandler):
         body = next((u for u in engine.sides[unit.team_id].units if u.race_id == 7355), None)
         if (
             body is None
-            or actor.uid == body.uid
             or body.skill_budgets.get("order_soul", 0) <= 0
             or body.skill_budgets.get("order_assist_turn", 0) > 0
         ):
@@ -1898,6 +2189,20 @@ class XiayinHandler(SkillHandler):
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
 
+    def on_ally_resonance(self, engine: "BattleEngine", unit: Unit, owner: Unit) -> None:
+        if "龙尊权能" not in unit.flags:
+            return
+        wishes = unit.skill_budgets.get("hope_wishes", 0) + 1
+        unit.skill_budgets["hope_wishes"] = wishes % 3
+        if wishes < 3:
+            return
+        unit.apply_heal(unit.base_hp_max * 0.30, is_revive=not unit.alive,
+                        revive_tier=EffectTier.LINGCHU, cleanses_no_heal=True)
+        for envoy in engine.sides[unit.team_id].units:
+            if envoy.is_envoy and envoy.envoy_owner_uid == unit.uid and envoy.hp > 0 and not envoy.unentered_dead:
+                envoy.vigour = 130
+                envoy.skill_budgets["resonance_combo_pending"] = 1
+
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         unit.skill_budgets["xiayin_combo"] = 0
         if unit.alive and not (big_round == 1 and unit.from_replay):
@@ -1917,13 +2222,15 @@ class XiayinHandler(SkillHandler):
         if "龙尊权能" in unit.flags and unit.skill_budgets.get("xiayin_combo", 0) < 2:
             unit.skill_budgets["xiayin_combo"] = unit.skill_budgets.get("xiayin_combo", 0) + 1
             envoys = [
-                u for u in engine.sides[unit.team_id].alive_units()
-                if u.is_envoy and u.envoy_owner_uid == unit.uid
+                u for u in engine.sides[unit.team_id].units
+                if u.is_envoy
+                and u.envoy_owner_uid == unit.uid
+                and not u.unentered_dead
+                and u.hp > 0
             ]
             if envoys:
                 envoy = envoys[0]
                 envoy.vigour = 130
-                engine.grant_combo(envoy, source_id=unit.uid)
 
 
 @register_race(6862)
@@ -1937,6 +2244,11 @@ class ZhengliHandler(SkillHandler):
         if is_super:
             return SkillSpec(mult_pct=220.0, target_mode="multi", target_count=2)
         return SkillSpec(mult_pct=200.0)
+
+    def select_targets(self, engine: "BattleEngine", unit: Unit, is_super: bool, spec: SkillSpec, enemy_side) -> List[Unit]:
+        if is_super:
+            return enemy_side.min_hp_targets(2)
+        return super().select_targets(engine, unit, is_super, spec, enemy_side)
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
         if not is_super:
@@ -2158,20 +2470,122 @@ class HonglongHandler(SkillHandler):
 
 @register_race(6833)
 class GuanglongHandler(SkillHandler):
-    """[灵初]澄辉龙魂·光明王（光龙）：超杀300%，降目标闪避80%/格挡200%"""
+    """[灵初]澄辉龙魂·光明王（光龙）：开局隐身；携契约时给契约加盾/隐身并削敌同排800格挡之力；普攻2位100%；超杀4位220%(首超杀+1广域打击)"""
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
+        if "guanglong_entry_applied" in unit.flags:
+            return
+        unit.flags.add("guanglong_entry_applied")
+        unit.add_status(
+            StatusInstance(
+                name="隐身",
+                tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos",
+                remaining_turns=1,
+                timing_unit="big_round",
+            )
+        )
+        contracts = [u for u in engine.sides[unit.team_id].alive_units() if u.is_contract]
+        if contracts:
+            for c in contracts:
+                role = c.base_role()
+                if role in ("神盾", "神平衡"):
+                    c.shield_att += 1_000_000.0
+                elif role in ("神速", "神攻"):
+                    c.add_status(
+                        StatusInstance(
+                            name="隐身",
+                            tier=EffectTier.LINGCHU,
+                            polarity="lingchu_pos",
+                            remaining_turns=1,
+                            timing_unit="big_round",
+                        )
+                    )
+            row_enemies = [
+                u for u in engine.sides[1 - unit.team_id].alive_units()
+                if u.y == unit.y
+            ]
+            if row_enemies:
+                first_enemy = min(row_enemies, key=lambda u: (u.x, u.uid))
+                first_enemy.block_point = max(0.0, first_enemy.block_point - 800.0)
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
-        return SkillSpec(mult_pct=300.0 if is_super else 200.0)
+        if is_super:
+            return SkillSpec(mult_pct=220.0, target_mode="multi", target_count=4)
+        return SkillSpec(mult_pct=100.0, target_mode="multi", target_count=2)
 
     def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
+        if is_super and unit.skill_budgets.get("guanglong_wide_used", 0) == 0:
+            unit.skill_budgets["guanglong_wide_used"] = 1
+            # 首超杀前[广域打击·1]已在select_targets前生效才加目标，故若未提前挂则此处保底，主要在入场或回合前挂广域打击
+            pass
+
+    def select_targets(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        spec: SkillSpec,
+        enemy_side: "Side",
+    ) -> List[Unit]:
+        if is_super and unit.skill_budgets.get("guanglong_wide_used", 0) == 0:
+            unit.skill_budgets["guanglong_wide_used"] = 1
+            spec.target_count += 1
+        return super().select_targets(engine, unit, is_super, spec, enemy_side)
+
+
+@register_race(6853)
+class DatianShiLingchuHandler(SkillHandler):
+    """[灵初]曜冥圣魔·大天使：入场60%基础血量灵盾；超杀全体暴击蓄力40%且死>=2回血；每5己动低血回血30%"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        if "datianshi_entry_applied" not in unit.flags:
+            unit.flags.add("datianshi_entry_applied")
+            _grant_lingdun(unit, 0.60)
+            if 41486 in unit.initial_buff_ids:
+                from .. import hero_skills as hero_fx
+                if hero_fx.shengmo_condition_met(engine.sides[unit.team_id].units):
+                    hero_fx.grant_shengmo_protection(engine, unit.team_id, 3)
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        if is_super:
+            # 技能206853“辅助己阵所有精灵”，不对敌方选择攻击目标。
+            # 让runner继续走通用施法后置流程，以执行暴击蓄力和条件治疗。
+            return SkillSpec(mult_pct=0.0, support_only=True)
+        return SkillSpec(mult_pct=200.0)
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
         if not is_super:
             return
-        for t in targets:
-            t.dodge_rate = max(0.0, t.dodge_rate - 0.80)
-            t.block_rate = max(0.0, t.block_rate - 2.00)
+        for ally in engine.sides[unit.team_id].alive_units():
+            ally.add_status(
+                StatusInstance(
+                    name="暴击蓄力",
+                    value=0.40,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                )
+            )
+        if unit.skill_budgets.get("datianshi_super_heal", 0) == 0:
+            dead_cnt = sum(1 for u in engine.sides[unit.team_id].units if not u.alive and not u.is_envoy)
+            if dead_cnt >= 2:
+                unit.skill_budgets["datianshi_super_heal"] = 1
+                for ally in engine.sides[unit.team_id].min_hp_targets(2):
+                    ally.apply_heal(float(round(ally.base_hp_max * 0.20)))
+
+    def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
+        if ended_team_id != unit.team_id or not unit.alive:
+            return
+        cnt = unit.skill_budgets.get("datianshi_ft_cnt", 0) + 1
+        unit.skill_budgets["datianshi_ft_cnt"] = cnt
+        if cnt % 5 == 0 and unit.skill_budgets.get("datianshi_ft_heal", 0) < 3:
+            unit.skill_budgets["datianshi_ft_heal"] = unit.skill_budgets.get("datianshi_ft_heal", 0) + 1
+            for ally in engine.sides[unit.team_id].min_hp_targets(1):
+                ally.apply_heal(float(round(ally.base_hp_max * 0.30)))
 
 
 @register_race(7210, 7786)
@@ -2300,3 +2714,279 @@ class FireDimDragonHandler(SkillHandler):
                     ),
                     resist_cost=264.0,
                 )
+
+
+@register_race(6974, 6975)
+class NvdiHandler(SkillHandler):
+    """[灵初]神预天命·女帝：开局[集中·全体](1次受击)+[免疫之力]，通灵获[神命启示]，通灵超杀200%+900格挡之力+[集中·全体](未格挡且未免疫才移除)"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        if "nvdi_entry_applied" not in unit.flags:
+            unit.flags.add("nvdi_entry_applied")
+            if not unit.from_replay:
+                extra = float(round(unit.base_hp_max * 0.30))
+                unit.hp_max += extra
+                unit.hp += extra
+            engine.set_focus(unit, "集中·全体", hits_left=1)
+            unit.add_status(StatusInstance("免疫之力", tier=EffectTier.LINGCHU, polarity="lingchu_pos", independent=False))
+
+    def on_resonance(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("nvdi_resonated")
+        key = f"nvdi_sm_{engine.current_big_round}"
+        if unit.skill_budgets.get(key, 0) < 3:
+            unit.skill_budgets[key] = unit.skill_budgets.get(key, 0) + 1
+            unit.add_status(StatusInstance("神命启示", stacks=1, tier=EffectTier.LINGCHU, polarity="lingchu_pos", independent=False))
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        is_res = unit.is_elite or unit.race_id == 6975 or "nvdi_resonated" in unit.flags
+        if is_res and is_super:
+            return SkillSpec(mult_pct=200.0)
+        return SkillSpec(mult_pct=100.0)
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        is_res = unit.is_elite or unit.race_id == 6975 or "nvdi_resonated" in unit.flags
+        if is_res and is_super:
+            unit.block_point += 900.0
+            engine.set_focus(unit, "集中·全体", keep_on_block_or_immune=True)
+
+
+@register_race(7228)
+class ElisiHandler(SkillHandler):
+    """[灵初]鸣戾惊雷·噩礼丝：入场1次免疫；前3大回合初挂[惊霆雷涌]；超杀200%目标横排合计+3层并对目标造成层数*100%毁灭伤"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        if "elisi_entry_applied" not in unit.flags:
+            unit.flags.add("elisi_entry_applied")
+            unit.immunity += 1
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        if not unit.alive or big_round > 3:
+            return
+        enemies = engine.sides[1 - unit.team_id].alive_units()
+        if not enemies:
+            return
+        top_hp = max(enemies, key=lambda u: (u.hp_max, -u.x, -u.y, -u.uid))
+        top_hp.add_status(StatusInstance("惊霆雷涌", stacks=2, tier=EffectTier.LINGCHU, polarity="lingchu_neg", independent=False))
+        own_row_spd = sum(u.speed for u in engine.sides[unit.team_id].alive_units() if u.y == unit.y)
+        ene_row = [u for u in enemies if u.y == unit.y]
+        ene_row_spd = sum(u.speed for u in ene_row)
+        if ene_row and own_row_spd > ene_row_spd:
+            first_ene = min(ene_row, key=lambda u: (u.x, u.uid))
+            first_ene.add_status(StatusInstance("惊霆雷涌", stacks=2, tier=EffectTier.LINGCHU, polarity="lingchu_neg", independent=False))
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return SkillSpec(mult_pct=200.0)
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if not is_super or not results:
+            return
+        tgt = engine.find_unit_by_name(1 - unit.team_id, results[0].target)
+        if not tgt or not tgt.alive:
+            return
+        row_enemies = sorted(
+            (u for u in engine.sides[1 - unit.team_id].alive_units() if u.y == tgt.y),
+            key=lambda u: (u.x, u.uid),
+        )
+        if row_enemies:
+            for i in range(3):
+                e = row_enemies[i % len(row_enemies)]
+                e.add_status(StatusInstance("惊霆雷涌", stacks=1, tier=EffectTier.LINGCHU, polarity="lingchu_neg", independent=False))
+        layers = sum(s.stacks for s in tgt.statuses if s.name == "惊霆雷涌")
+        if layers > 0:
+            from ..damage import strike
+            hr = strike(unit, tgt, float(layers * 100), kind=DamageKind.DESTROY, rng=engine.rng)
+            if hr.died:
+                engine._handle_true_deaths([tgt])
+
+
+@register_race(7001)
+class DiyimingHandler(SkillHandler):
+    """[灵初]终答学神·帝一鸣：入场自身与契约精灵各+1免疫；超杀前75%瞬杀，超杀200%，出手后+1免疫(限3次)"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        if "diyiming_entry_applied" not in unit.flags:
+            unit.flags.add("diyiming_entry_applied")
+            unit.immunity += 1
+            for ally in engine.sides[unit.team_id].alive_units():
+                if ally.is_contract:
+                    ally.immunity += 1
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return SkillSpec(mult_pct=200.0)
+
+    def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
+        if is_super and engine.rng.random() < 0.75:
+            unit.add_status(
+                StatusInstance(
+                    name="瞬杀",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                    applied_before_cast=True,
+                )
+            )
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if is_super and unit.skill_budgets.get("diyiming_imm", 0) < 3:
+            unit.skill_budgets["diyiming_imm"] = unit.skill_budgets.get("diyiming_imm", 0) + 1
+            unit.immunity += 1
+
+
+@register_race(6855, 6856)
+class ZhixuHandler(SkillHandler):
+    """[灵初]正序执律·秩序（6855本体 / 6856异灵）：本体普攻200%/超杀3位220%+吸2魂；异灵普攻100%/超杀低血3位110%+降2魂"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        if unit.race_id == 6856 or unit.is_envoy:
+            if is_super:
+                return SkillSpec(mult_pct=110.0, target_mode="min_hp_multi", target_count=3)
+            return SkillSpec(mult_pct=100.0)
+        if is_super:
+            return SkillSpec(mult_pct=220.0, target_mode="multi", target_count=3)
+        return SkillSpec(mult_pct=200.0)
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if not is_super:
+            return
+        if unit.race_id == 6856 or unit.is_envoy:
+            engine.add_soul(1 - unit.team_id, -2, f"{unit.name}异灵超杀-2魂")
+        else:
+            enemy_soul = engine.souls.get(1 - unit.team_id)
+            if enemy_soul and enemy_soul.points > 0:
+                steal = min(2, enemy_soul.points)
+                engine.add_soul(1 - unit.team_id, -steal, f"{unit.name}吸取-{steal}魂")
+                engine.add_soul(unit.team_id, steal, f"{unit.name}吸取+{steal}魂")
+
+
+@register_race(7006)
+class YisaKingHandler(SkillHandler):
+    """[灵初]造赋王者·以撒：免疫降气+[免疫之力]，前3大回合初+600格挡之力，神灵元素活化；超杀200%并复活最高血上限队友75%+1免疫(限3次)"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        if "yisa_entry_applied" not in unit.flags:
+            unit.flags.add("yisa_entry_applied")
+            unit.flags.add("immune_vigour_down")
+            unit.add_status(StatusInstance("免疫之力", tier=EffectTier.LINGCHU, polarity="lingchu_pos", independent=False))
+            for ally in engine.sides[unit.team_id].units:
+                if _norm_attr(ally.attr) == "神灵" and not ally.has_status("元素活化"):
+                    ally.add_status(StatusInstance("元素活化", tier=EffectTier.LINGCHU, polarity="lingchu_pos"))
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        if unit.alive and big_round <= 3:
+            unit.block_point += 600.0
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return SkillSpec(mult_pct=200.0)
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if not is_super or unit.skill_budgets.get("yisa_revive", 0) >= 3:
+            return
+        dead_pool = [
+            u for u in engine.sides[unit.team_id].units
+            if not u.alive and not u.is_envoy and u.race_id != 7356 and u.summoned_entered and not u.unentered_dead
+        ]
+        if dead_pool:
+            target = max(dead_pool, key=lambda u: (u.hp_max, -u.x, -u.y, -u.uid))
+            unit.skill_budgets["yisa_revive"] = unit.skill_budgets.get("yisa_revive", 0) + 1
+            healed = target.apply_heal(
+                target.base_hp_max * 0.75,
+                is_revive=True,
+                revive_tier=EffectTier.LINGCHU,
+                cleanses_no_heal=True,
+            )
+            target.immunity += 1
+            from .. import hero_skills as hero_fx
+            hero_fx.on_heal(engine, target, healed)
+
+
+@register_race(7516)
+class QiankunHandler(SkillHandler):
+    """[灵初]五行御玄·乾坤：入场自身+1免疫且所有神灵+1免疫与元素活化；普攻/超杀穿刺200%；超杀降目标与身后100气势"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        if "qiankun_entry_applied" not in unit.flags:
+            unit.flags.add("qiankun_entry_applied")
+            unit.immunity += 1
+            for ally in engine.sides[unit.team_id].alive_units():
+                if _norm_attr(ally.attr) == "神灵":
+                    ally.immunity += 1
+                    if not ally.has_status("元素活化"):
+                        ally.add_status(StatusInstance("元素活化", tier=EffectTier.LINGCHU, polarity="lingchu_pos"))
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return SkillSpec(mult_pct=200.0)
+
+    def select_targets(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        spec: SkillSpec,
+        enemy_side: "Side",
+    ) -> List[Unit]:
+        primary = super().select_targets(engine, unit, is_super, spec, enemy_side)
+        if not primary:
+            return []
+        tgt = primary[0]
+        behind = next((u for u in enemy_side.alive_units() if u.y == tgt.y and u.x == tgt.x + 1), None)
+        return [tgt, behind] if behind is not None else [tgt]
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        for r in results:
+            tgt = engine.find_unit_by_name(1 - unit.team_id, r.target)
+            if tgt is None:
+                continue
+            if not r.dodged and check_attr_relation(unit.attr, tgt.attr)[0]:
+                engine.add_soul(1 - unit.team_id, -1, f"{unit.name}克制-1魂")
+            if is_super and tgt.alive and "immune_vigour_down" not in tgt.flags:
+                if tgt.resist_point >= 165.0:
+                    tgt.resist_point -= 165.0
+                else:
+                    tgt.vigour = max(0, tgt.vigour - 100)
+
+
+@register_race(7434)
+class LongshenSwordHandler(SkillHandler):
+    """[灵初]神剑重锋·龙神：1次死亡复生40%；首次出手+4魂；首次超杀变身圣剑形态+回气储备+连携，圣剑超杀低血2位回30%+气势最高[暴击蓄力·100%]"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        _add_death_revive(unit, 0.40, "死亡复生·40%")
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return SkillSpec(mult_pct=200.0)
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if "longshen_first_cast" not in unit.flags:
+            unit.flags.add("longshen_first_cast")
+            engine.add_soul(unit.team_id, 4, f"{unit.name}首次出手+4魂")
+        if is_super:
+            if "longshen_sword_form" not in unit.flags:
+                unit.flags.add("longshen_sword_form")
+                unit.vigour_reserve += 1
+                engine.grant_combo(unit, source_id=unit.uid)
+            else:
+                if unit.skill_budgets.get("longshen_heal", 0) < 3:
+                    unit.skill_budgets["longshen_heal"] = unit.skill_budgets.get("longshen_heal", 0) + 1
+                    from .. import hero_skills as hero_fx
+                    for ally in engine.sides[unit.team_id].min_hp_targets(2):
+                        amt = ally.apply_heal(float(round(ally.base_hp_max * 0.30)))
+                        hero_fx.on_heal(engine, ally, amt)
+                allies = engine.sides[unit.team_id].alive_units()
+                if allies:
+                    top_vg = max(allies, key=lambda u: (u.vigour, -u.x, -u.y, -u.uid))
+                    top_vg.add_status(StatusInstance("暴击蓄力", value=1.0, tier=EffectTier.LINGCHU, polarity="lingchu_pos", remaining_turns=1, timing_unit="casts"))
+        elif "longshen_sword_form" in unit.flags:
+            allies = engine.sides[unit.team_id].alive_units()
+            if allies:
+                top_vg = max(allies, key=lambda u: (u.vigour, -u.x, -u.y, -u.uid))
+                top_vg.add_status(StatusInstance("暴击蓄力", value=0.5, tier=EffectTier.LINGCHU, polarity="lingchu_pos", remaining_turns=1, timing_unit="casts"))

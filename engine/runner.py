@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import math
+import copy
 import random
+import weakref
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Deque, Dict, List, Optional, Tuple
@@ -11,9 +13,11 @@ from . import hero_skills as hero_fx
 from .damage import HitResult, strike
 from .field import Side, redirect_targets
 from .models import ComboToken, DamageKind, EffectTier, StatusInstance, Unit, check_attr_relation
-from .skills.core_pets import jieshen_priority_target
-from .skills.registry import get_handler_for_unit, resolve_attack_type
+from .skills.core_pets import jieshen_priority_target, superdragon_round_start, superstar_after_hit
+from .skills.registry import DEFAULT_HANDLER, get_handler_for_unit, resolve_attack_type
 from .soul import SoulState
+
+PREEMPTIVE_STATUS = "\u62a2\u5360\u5148\u673a"
 
 # [龙尊觉醒] 全量 15 只灵初精灵及官方极限战斗力
 LONGZUN_AWAKENING_FP: Dict[str, int] = {
@@ -41,8 +45,10 @@ LONGZUN_AWAKENING_RID_FP: Dict[int, int] = {
     6764: 32388,
     7580: 32288, 7581: 32288,
     7078: 32188, 7079: 32188,
-    7546: 32088,
+    7238: 32088, 7250: 32088, 7546: 32088,
     7355: 31988, 7356: 31988,
+    7179: 31688, 7180: 31688, 7181: 31688, 7182: 31688, 7183: 31688, 7184: 31688,
+    7600: 32288,
     7666: 31888, 7680: 31888, 7682: 31888,
 }
 
@@ -70,6 +76,7 @@ class StepEvent:
     actor_race_id: Optional[int] = None
     skill_id: Optional[int] = None
     attack_type: Optional[str] = None
+    support_only: bool = False
 
 
 @dataclass
@@ -141,17 +148,47 @@ class BattleEngine:
         self._combo_queue: Deque[Tuple[Unit, ComboToken]] = deque()
         self._lingchu_combo_used_this_pr: int = 0
 
+        # Unit owns only a weak reference, so copied replay teams can be rebound
+        # without retaining an old battle or copying its queues and log.
+        for side in self.sides.values():
+            for unit in side.units:
+                unit._battle_engine_ref = weakref.ref(self)
+
+    def _on_unit_event(self, unit: Unit, event: str, *args: Any) -> None:
+        handler = get_handler_for_unit(unit.race_id, unit.name)
+        if event == "healed":
+            amount, is_revive, revive_source = args
+            handler.on_heal(self, unit, amount, is_revive=is_revive, revive_source=revive_source)
+        elif event == "status_gained":
+            handler.on_status_gained(self, unit, args[0])
+
     def find_unit_by_name(self, team_id: int, name: str) -> Optional[Unit]:
         for u in self.sides[team_id].units:
             if u.name == name:
                 return u
         return None
 
-    def set_focus(self, unit: Unit, focus_name: str, enemy_pr_turns: Optional[int] = None) -> None:
+    def set_focus(
+        self,
+        unit: Unit,
+        focus_name: str,
+        enemy_pr_turns: Optional[int] = None,
+        *,
+        hits_left: Optional[int] = None,
+        keep_on_block_or_immune: bool = False,
+    ) -> None:
         self.focus_seq += 1
         unit.focus = focus_name
         unit.focus_order = self.focus_seq
         unit.focus_enemy_pr_left = enemy_pr_turns
+        if hits_left is not None:
+            unit.skill_budgets["focus_hits_left"] = hits_left
+        else:
+            unit.skill_budgets.pop("focus_hits_left", None)
+        if keep_on_block_or_immune:
+            unit.skill_budgets["focus_keep_on_block_or_immune"] = 1
+        else:
+            unit.skill_budgets.pop("focus_keep_on_block_or_immune", None)
 
     def add_soul(self, team_id: int, delta: int, reason: str = "") -> None:
         s = self.souls.get(team_id)
@@ -223,6 +260,10 @@ class BattleEngine:
         R54: 开局召唤优先级最高，必须早于[抢占先机]与大回合开始。
         随后执行各精灵 on_battle_enter，并生成入场快照。
         """
+        if self.challenge and self.challenge.elite_profile and self.sides[1].units:
+            elite = next((u for u in self.sides[1].units if u.uid == self.challenge.elite_uid),
+                         max(self.sides[1].units, key=lambda u: u.hp_max))
+            elite.is_elite = True
         for tid in (0, 1):
             for u in self.sides[tid].units:
                 if u.is_contract and not u.has_summon_on_cast_starwheel:
@@ -240,6 +281,10 @@ class BattleEngine:
         for tid in (0, 1):
             for u in self.sides[tid].units:
                 if u.summoned_entered:
+                    if 40200 in u.initial_buff_ids:
+                        u.no_damage += 1
+                    if 31302 in u.initial_buff_ids:
+                        u.add_status(StatusInstance(PREEMPTIVE_STATUS, tier=EffectTier.LINGCHU))
                     # 灵初2.0 溯灵效果：用户截图规则：防暴>=200% 入场+25%生命；格挡率×600格挡之力
                     if u.is_lingchu():
                         b_anti = u.base_anti_crit_rate if u.base_anti_crit_rate is not None else u.anti_crit_rate
@@ -260,10 +305,15 @@ class BattleEngine:
                         "block_rate": u.block_rate,
                         "attr": u.attr,
                     }
+                    if not u.is_elite:
+                        get_handler_for_unit(u.race_id, u.name).on_battle_enter(self, u)
+                elif 31302 in u.initial_buff_ids:
+                    u.summoned_entered = True
+                    u.add_status(StatusInstance(PREEMPTIVE_STATUS, tier=EffectTier.LINGCHU))
                     get_handler_for_unit(u.race_id, u.name).on_battle_enter(self, u)
             s_tid = self.souls.get(tid)
-            if s_tid and s_tid.rule.pbid == 220486 and not any(u.from_replay for u in self.sides[tid].units):
-                self.add_soul(tid, 5, "昆吾入场+5魂")
+            if s_tid and s_tid.rule.pbid in (220485, 220486) and not any(u.from_replay for u in self.sides[tid].units):
+                self.add_soul(tid, 5, "通灵入场+5魂")
 
         # 挑战关卡：[精英特征] 面板覆盖
         if self.challenge and self.challenge.elite_profile and self.sides[1].units:
@@ -280,6 +330,8 @@ class BattleEngine:
             elite.mdef = ep.def_val
             elite.crit_rate = ep.crit_rate
             elite.anti_crit_rate = ep.anti_crit_rate
+            if ep.pierce_rate is not None:
+                elite.pierce_rate = ep.pierce_rate
             elite.resist_point = ep.resist_point
             elite.resist_base = ep.resist_point
             elite.pr_damage_cap = ep.max_damage_per_full_turn
@@ -310,18 +362,44 @@ class BattleEngine:
                         continue
                     if s.name == "永久气势补给" and big_round >= 2:
                         u.vigour = min(130, u.vigour + int(s.value))
+                    if s.name == "神命启示":
+                        s.stacks -= 1
+                        if s.stacks <= 0:
+                            continue
                     kept_br_statuses.append(s)
                 u.statuses = kept_br_statuses
 
-                get_handler_for_unit(u.race_id, u.name).on_big_round_start(self, u, big_round)
+                if not u.is_elite:
+                    get_handler_for_unit(u.race_id, u.name).on_big_round_start(self, u, big_round)
                 if u.has_status("抢占先机"):
                     preemptive_units.append(u)
 
-        # 抢占先机：晚于开局召唤，大回合开始时普攻1次
+        superdragon_round_start(self, big_round)
+        # 抢占先机：晚于开局召唤，大回合开始时普攻1次，并结算先机触发的连携与回合初连携
         for u in preemptive_units:
             if u.alive and self._check_winner() is None:
+                self.pr_counter[u.team_id] += 1
+                pr = self.pr_counter[u.team_id]
+                self._last_turn_is_resonance = False
                 u.cleanse_by_tier(("抢占先机",))
-                self._execute_cast(u, force_normal=True, fbs=False, pr=self.pr_counter[u.team_id])
+                self._extra_hit_queue.clear()
+                self._combo_queue = deque(
+                    (queued_unit, token)
+                    for queued_unit, token in self._combo_queue
+                    if queued_unit.alive and token in queued_unit.combo_ready
+                )
+                self._lingchu_combo_used_this_pr = 0
+                for ally in self.sides[u.team_id].units:
+                    ally.full_turn_casts = 0
+                for ally in self.sides[u.team_id].alive_units():
+                    if ally.skill_budgets.pop("round_start_combo_pending", 0):
+                        if self.grant_combo(ally, source_id=ally.uid, mode="direct"):
+                            ally.combo_ready[-1].pre_turn = True
+                self._execute_cast(u, force_normal=True, fbs=False, pr=pr)
+                last_uid = self._drain_pr_queues(u.uid, team_id=u.team_id,
+                                                 pr=pr, is_resonance=False)
+                self._complete_full_turn(u.team_id, u, last_uid)
+                self._try_trigger_resonance_chain()
 
     def _handle_true_deaths(self, newly_dead: List[Unit]) -> None:
         """R50/R55: 真正死亡归0才发首次死亡+2魂，并唤醒同队未入场契约兽"""
@@ -375,7 +453,9 @@ class BattleEngine:
             return
 
         enemy_side = self.sides[1 - unit.team_id]
-        handler = get_handler_for_unit(unit.race_id, unit.name)
+        # 精英的基础攻击由关卡定义；外观同名的普通精灵技能不参与，变身技能单独调用。
+        handler = DEFAULT_HANDLER if unit.is_elite else get_handler_for_unit(unit.race_id, unit.name)
+        pre_combo_reserve = unit.combo_reserve
 
         # 挑战关卡：精英出手前获得[回气储备]
         if unit.is_elite and self.challenge and self.challenge.elite_before_cast_vigour_reserve:
@@ -399,7 +479,25 @@ class BattleEngine:
 
         from .skills.registry import SkillSpec
         wuji_instant_kill = unit.has_status("瞬杀")
-        if unit.is_elite and self.challenge and self.challenge.elite_profile:
+        tf_handler = (
+            get_handler_for_unit(unit.transformed_from)
+            if (unit.is_elite and unit.transformed_from is not None)
+            else None
+        )
+        if tf_handler is not None:
+            # Handlers may return a cached mutable spec. Never modify that cache.
+            spec = copy.copy(tf_handler.get_skill_spec(self, unit, is_super))
+            if self.challenge and self.challenge.elite_profile:
+                ep = self.challenge.elite_profile
+                count = max(ep.attack_target_count, spec.target_count)
+                spec.target_count = count
+                if spec.target_mode == 'front':
+                    spec.target_mode = 'multi'
+                if ep.transformed_attack_floor:
+                    # A damage floor is separate from the elite's target count.
+                    minimum = ep.attack_mult_pct * (count if spec.total_share else 1)
+                    spec.mult_pct = max(spec.mult_pct, minimum)
+        elif unit.is_elite and self.challenge and self.challenge.elite_profile:
             ep = self.challenge.elite_profile
             spec = SkillSpec(mult_pct=ep.attack_mult_pct, target_mode="multi", target_count=ep.attack_target_count)
         else:
@@ -412,17 +510,34 @@ class BattleEngine:
             spec.target_count += wide_bonus
             unit.statuses = [s for s in unit.statuses if not (s.name == "广域打击" and s.timing_unit == "casts")]
 
-        raw_targets = handler.select_targets(self, unit, is_super, spec, enemy_side)
+        target_handler = tf_handler if tf_handler is not None else handler
+        raw_targets = ([] if spec.support_only else
+                       target_handler.select_targets(self, unit, is_super, spec, enemy_side))
+        if (tf_handler is not None and self.challenge and self.challenge.elite_profile
+                and raw_targets and len(raw_targets) < spec.target_count):
+            # Retain skill-specific primary/range priorities, then supplement
+            # the elite's minimum recipients before focus redirects them.
+            fallback = SkillSpec(target_mode='multi', target_count=spec.target_count)
+            for candidate in DEFAULT_HANDLER.select_targets(self, unit, is_super, fallback, enemy_side):
+                if len(raw_targets) >= spec.target_count:
+                    break
+                if candidate not in raw_targets:
+                    raw_targets.append(candidate)
         # [解神掌控]/[解神印记]：双方互相优先攻击（替换主目标，无视隐身）
         if raw_targets and spec.target_mode != "all":
             prio = jieshen_priority_target(self, unit)
-            if prio is not None and raw_targets[0] is not prio:
-                raw_targets = [prio] + [t for t in raw_targets if t is not prio][:max(0, len(raw_targets) - 1)]
-        if not raw_targets:
+            if prio is not None:
+                if raw_targets[0] is not prio:
+                    raw_targets = [prio] + [t for t in raw_targets if t is not prio][:max(0, len(raw_targets) - 1)]
+                # 解神掌控/印记词条明确写明优先攻击无视集中与隐身。
+                # 目标优先级已选中解神目标后，不能再被通用集中重定向覆盖。
+                spec.ignore_focus = True
+        if not raw_targets and not spec.support_only:
             return
 
         # R30/R47: 先选相邻等目标，再按集中/嘲讽重定向
-        actual_targets = redirect_targets(enemy_side, raw_targets, ignore_focus=spec.ignore_focus)
+        actual_targets = ([] if spec.support_only else
+                          redirect_targets(enemy_side, raw_targets, ignore_focus=spec.ignore_focus))
 
         # [灵力迷惑]: 攻击时每位攻击目标都改为攻击自身
         if unit.has_status("灵力迷惑"):
@@ -439,9 +554,13 @@ class BattleEngine:
             get_handler_for_unit(unit.transformed_from).on_before_cast(self, unit, is_super, actual_targets)
 
         attack_type = spec.attack_type
-        if attack_type is None and not unit.is_elite:
+        if attack_type is None and not unit.is_elite and not spec.support_only:
             attack_type = resolve_attack_type(unit, is_super)
         per_mult = spec.mult_pct / len(actual_targets) if spec.total_share and actual_targets else spec.mult_pct
+        if (tf_handler is not None and self.challenge and self.challenge.elite_profile
+                and self.challenge.elite_profile.transformed_attack_floor):
+            # All-target shared damage can have more recipients than target_count.
+            per_mult = max(per_mult, self.challenge.elite_profile.attack_mult_pct)
 
         hits: List[HitResult] = []
         newly_dead: List[Unit] = []
@@ -493,12 +612,33 @@ class BattleEngine:
                 while att_soul.counter_mult_acc >= 600.0:
                     att_soul.counter_mult_acc -= 600.0
                     self.add_soul(unit.team_id, 6, "究全阵600%克制伤+6魂")
+            def_soul = self.souls.get(tgt.team_id)
+            if def_soul and def_soul.rule.pbid == 220475 and spec.kind == DamageKind.ATTACK and hr.immune and not hr.dodged:
+                def_soul.counter_mult_acc += per_mult
+                while def_soul.counter_mult_acc >= 500.0:
+                    def_soul.counter_mult_acc -= 500.0
+                    self.add_soul(tgt.team_id, 8, "女帝免疫500%伤害+8魂")
+            if tgt.focus:
+                if tgt.skill_budgets.get("focus_keep_on_block_or_immune") and not (hr.is_block or hr.immune):
+                    tgt.focus = ""
+                    tgt.focus_enemy_pr_left = None
+                    tgt.skill_budgets.pop("focus_keep_on_block_or_immune", None)
+                elif "focus_hits_left" in tgt.skill_budgets:
+                    left = tgt.skill_budgets["focus_hits_left"] - 1
+                    if left <= 0:
+                        tgt.focus = ""
+                        tgt.focus_enemy_pr_left = None
+                        tgt.skill_budgets.pop("focus_hits_left", None)
+                    else:
+                        tgt.skill_budgets["focus_hits_left"] = left
             if not tgt.is_lingchu() and not hr.dodged and hr.to_hp > 0:
                 tgt.vigour = min(130, tgt.vigour + 25)
             if hr.died:
                 newly_dead.append(tgt)
             hero_fx.on_after_hit(self, tgt, not hr.dodged)
             handler.on_after_hit(self, unit, tgt, hr, is_super)
+            get_handler_for_unit(tgt.race_id, tgt.name).on_being_hit(self, tgt, unit, hr, is_super)
+            superstar_after_hit(self, tgt, hr)
             if idx == 0:
                 # R33: 暴击蓄力/暴击乏力在群攻时仅对第一个目标生效
                 unit.statuses = [
@@ -508,7 +648,7 @@ class BattleEngine:
 
         # 通灵加魂：尚未接入官方专属聚魂规则的通灵师按目标数兜底加魂
         soul_state = self.souls.get(unit.team_id)
-        if soul_state is not None and actual_targets and soul_state.rule.pbid not in (220483, 220486, 220489):
+        if soul_state is not None and actual_targets and soul_state.rule.pbid not in (220467, 220475, 220483, 220485, 220486, 220489):
             self.add_soul(unit.team_id, len(actual_targets), f"{unit.name}出手命中{len(actual_targets)}目标")
 
         if newly_dead:
@@ -534,10 +674,19 @@ class BattleEngine:
                 if elite is not None:
                     r_u, r_e = unit.base_role(), elite.base_role()
                     if r_u and r_e and r_u != r_e:
-                        self.grant_combo(elite, source_id=unit.uid, mode="conditional")
+                        self.grant_combo(elite, source_id=unit.uid, mode="chain")
 
         # 清理按次消耗的[暴击蓄力]/[暴击乏力]
         unit.statuses = [s for s in unit.statuses if s.timing_unit != "casts"]
+
+        # R16: 出手前持有的[连携储备]在本次出手后转为 direct 连携
+        if pre_combo_reserve > 0 and unit.alive and not getattr(self, "_in_order_assist", False):
+            take_cnt = min(pre_combo_reserve, unit.combo_reserve)
+            if take_cnt > 0:
+                later_reserve = unit.combo_reserve - take_cnt
+                unit.combo_reserve = take_cnt
+                self.trigger_combo_reserve(unit)
+                unit.combo_reserve += later_reserve
 
         self.log.steps.append(
             StepEvent(
@@ -552,7 +701,12 @@ class BattleEngine:
                 hits=hits,
                 actor_race_id=unit.race_id,
                 attack_type=attack_type,
-                skill_id=unit.skill_ids.get("super" if is_super else "normal"),
+                support_only=spec.support_only,
+                skill_id=(
+                    (200000 if is_super else 100000) + unit.transformed_from
+                    if (unit.is_elite and unit.transformed_from is not None)
+                    else unit.skill_ids.get("super" if is_super else "normal")
+                ),
                 state_after={f"{u.team_id}:{u.uid}": {"hp": u.hp, "shield": u.shield_att, "vigour": u.vigour}
                              for side in self.sides.values() for u in side.units if u.race_id != 7356} if self.trace_states else {},
             )
@@ -582,6 +736,27 @@ class BattleEngine:
                 for lu in side_u.units:
                     if "战神领域" in lu.flags:
                         lu.skill_budgets["lei_zhanyi"] = lu.skill_budgets.get("lei_zhanyi", 0) + 1
+
+        # 通用神使机制：携神者每次出手后，其绑定的神使立即出手一次（不占阵型与出手机会）
+        if (
+            not unit.is_envoy
+            and not getattr(self, "_in_envoy_followup", False)
+            and self._check_winner() is None
+        ):
+            envoys = [
+                e for e in self.sides[unit.team_id].units
+                if e.is_envoy and e.envoy_owner_uid == unit.uid and e.hp > 0 and not e.unentered_dead
+            ]
+            if envoys:
+                envoy = envoys[0]
+                if not envoy.summoned_entered:
+                    envoy.summoned_entered = True
+                    self.log.events.append(f"{unit.name}携神出手: T{unit.team_id} {envoy.name}")
+                self._in_envoy_followup = True
+                try:
+                    self._execute_cast(envoy, is_resonance=False)
+                finally:
+                    self._in_envoy_followup = False
 
     def _tick_statuses_on_full_turn_end(self, ended_team_id: int) -> None:
         """
@@ -621,6 +796,8 @@ class BattleEngine:
                     should_tick = (
                         (s.timing_unit == "own_full_turn" and tid == ended_team_id)
                         or (s.timing_unit == "enemy_full_turn" and tid != ended_team_id)
+                        or (s.timing_unit == "own_pr" and tid == ended_team_id)
+                        or (s.timing_unit == "enemy_pr" and tid != ended_team_id)
                     )
                     if should_tick and s.remaining_turns is not None:
                         if s.just_applied_this_turn and not s.applied_before_cast:
@@ -636,24 +813,69 @@ class BattleEngine:
                         kept.append(s)
                 u.statuses = kept
 
-    def _pop_next_combo(self, last_actor_uid: Optional[int]) -> Tuple[Unit, ComboToken]:
+    def _pop_next_combo(self, last_actor_uid: Optional[int],
+                       team_id: Optional[int] = None) -> Tuple[Unit, ComboToken]:
         """R16/R18/R19: chain 优先 -> direct 自身优先 -> 其余按站位 1-9 顺位"""
         q_list = list(self._combo_queue)
+        eligible = [i for i, (u, _) in enumerate(q_list)
+                    if team_id is None or u.team_id == team_id]
+        if not eligible:
+            raise ValueError('No combo belongs to the current full-turn team')
         chosen_idx = None
-        for idx, (u, tok) in enumerate(q_list):
+        for idx in eligible:
+            u, tok = q_list[idx]
             if tok.mode == "chain":
                 chosen_idx = idx
                 break
         if chosen_idx is None and last_actor_uid is not None:
-            for idx, (u, tok) in enumerate(q_list):
+            for idx in eligible:
+                u, tok = q_list[idx]
                 if tok.mode == "direct" and u.uid == last_actor_uid:
                     chosen_idx = idx
                     break
         if chosen_idx is None:
-            chosen_idx = min(range(len(q_list)), key=lambda i: q_list[i][0].slot_order)
+            chosen_idx = min(eligible, key=lambda i: q_list[i][0].slot_order)
         item = q_list.pop(chosen_idx)
         self._combo_queue = deque(q_list)
         return item
+
+    def _drain_pr_queues(
+        self,
+        last_actor_uid: Optional[int],
+        *,
+        team_id: int,
+        pr: int,
+        is_resonance: bool,
+    ) -> Optional[int]:
+        """仅排空当前阵营的队列；敌回合获得的己方连携留待己方出手。"""
+        steps_in_pr = 0
+        while steps_in_pr < self.max_pr_steps:
+            extra = next((u for u in self._extra_hit_queue if u.team_id == team_id), None)
+            if extra is None and not any(u.team_id == team_id for u, _ in self._combo_queue):
+                break
+            if self._check_winner() is not None:
+                break
+            steps_in_pr += 1
+            if extra is not None:
+                u = extra
+                self._extra_hit_queue.remove(u)
+                if u.alive:
+                    last_actor_uid = u.uid
+                    self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance)
+                continue
+
+            u, tok = self._pop_next_combo(last_actor_uid, team_id)
+            if tok in u.combo_ready:
+                u.combo_ready.remove(tok)
+            if not u.alive:
+                continue
+            if tok.generation == "lingchu":
+                if self._lingchu_combo_used_this_pr >= 4:
+                    continue
+                self._lingchu_combo_used_this_pr += 1
+            last_actor_uid = u.uid
+            self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance)
+        return last_actor_uid
 
     def _run_full_turn(self, team_id: int, actor: Optional[Unit], *, is_resonance: bool = False) -> None:
         """执行 1 个完整回合（正常出手 + 连击 + 连携队列 + 回合末结算）"""
@@ -665,13 +887,19 @@ class BattleEngine:
         self.sides[team_id].decay_dodge_spirit_on_turn_start()
         self._last_turn_is_resonance = is_resonance
         self._extra_hit_queue.clear()
-        self._combo_queue.clear()
+        self._combo_queue = deque(
+            (queued_unit, token)
+            for queued_unit, token in self._combo_queue
+            if queued_unit.alive and token in queued_unit.combo_ready
+        )
         self._lingchu_combo_used_this_pr = 0
 
         # [超级蓄能]在上一个己阵完整回合结束时获得，等下一位己方精灵
         # 出手后触发连携；这样不会把“回合结束后获得”回填到已结算的队列。
-        for u in self.sides[team_id].alive_units():
+        for u in self.sides[team_id].alive_units(include_envoy=True):
             if u.skill_budgets.pop("chaoneng_dream_combo_pending", 0):
+                self.grant_combo(u, source_id=u.uid, mode="direct")
+            if u.skill_budgets.pop("resonance_combo_pending", 0):
                 self.grant_combo(u, source_id=u.uid, mode="direct")
             if u.skill_budgets.pop("round_start_combo_pending", 0):
                 if self.grant_combo(u, source_id=u.uid, mode="direct"):
@@ -688,56 +916,56 @@ class BattleEngine:
             last_actor_uid = actor.uid
             self._execute_cast(actor, fbs=not is_resonance, pr=pr, is_resonance=is_resonance)
 
-        steps_in_pr = 0
-        while (self._extra_hit_queue or self._combo_queue) and steps_in_pr < self.max_pr_steps:
-            if self._check_winner() is not None:
-                break
-            steps_in_pr += 1
-            if self._extra_hit_queue:
-                u = self._extra_hit_queue.popleft()
-                if u.alive:
-                    last_actor_uid = u.uid
-                    self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance)
-                continue
+        last_actor_uid = self._drain_pr_queues(last_actor_uid, team_id=team_id,
+                                              pr=pr, is_resonance=is_resonance)
 
-            u, tok = self._pop_next_combo(last_actor_uid)
-            if tok in u.combo_ready:
-                u.combo_ready.remove(tok)
-            if not u.alive:
-                continue
-            if tok.generation == "lingchu":
-                if self._lingchu_combo_used_this_pr >= 4:
-                    continue
-                self._lingchu_combo_used_this_pr += 1
-            # R15: 即使连携本身被控，也会消耗本次连携与上限
-            last_actor_uid = u.uid
-            self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance)
+        self._complete_full_turn(team_id, actor, last_actor_uid)
 
+    def _complete_full_turn(
+        self,
+        team_id: int,
+        actor: Optional[Unit],
+        last_actor_uid: Optional[int],
+    ) -> None:
+        """Apply the shared end-of-turn hooks and clocks after all turn queues drain."""
         hero_fx.on_full_turn_end(self, team_id, actor)
         self._tick_statuses_on_full_turn_end(team_id)
-        turn_soul = self.souls.get(team_id)
-        if turn_soul:
-            if turn_soul.rule.pbid == 220483:
-                wuji_cnt = sum(1 for u in self.sides[team_id].alive_units() if u.attr in ("27", "神无极"))
-                if wuji_cnt > 0:
-                    gain = min(3, wuji_cnt)
-                    self.add_soul(team_id, gain, f"究回合末神无极+{gain}魂")
-            elif turn_soul.rule.pbid == 220489 and last_actor_uid is not None:
-                miya_attrs = {"28", "25", "23", "27", "神幻", "神光", "神火", "神无极"}
-                if any(u.attr in miya_attrs for u in self.sides[team_id].units if u.full_turn_casts > 0):
-                    self.add_soul(team_id, 6, "弥娅回合末+6魂")
-            elif turn_soul.rule.pbid == 220486 and last_actor_uid is not None:
-                kunwu_attrs = {"23", "21", "22", "27", "神火", "神草", "神水", "神无极"}
-                if any(u.attr in kunwu_attrs for u in self.sides[team_id].units if u.full_turn_casts > 0):
-                    self.add_soul(team_id, 5, "昆吾回合末+5魂")
+        self._settle_turn_end_soul(team_id, last_actor_uid)
         if team_id == 0 and self.challenge and self.challenge.elite_transform_on_player_turn_end and last_actor_uid is not None:
             last_actor = next((u for u in self.sides[0].units if u.uid == last_actor_uid), None)
             elite = next((u for u in self.sides[1].alive_units() if u.is_elite), None)
             if last_actor is not None and elite is not None:
-                elite.transformed_from = last_actor.race_id
+                elite.transformed_from = last_actor.skill_budgets.get("active_form_race_id", last_actor.race_id)
                 elite.role = last_actor.role
         self._finish_critical_growth_turn()
         self.last_full_turn_team = team_id
+
+    def _settle_turn_end_soul(self, team_id: int, last_actor_uid: Optional[int]) -> None:
+        turn_soul = self.souls.get(team_id)
+        if not turn_soul:
+            return
+        if turn_soul.rule.pbid == 220483:
+            wuji_cnt = sum(1 for u in self.sides[team_id].alive_units()
+                           if u.entry_snapshot.get("attr", u.attr) in ("27", "神无极"))
+            if wuji_cnt > 0:
+                gain = min(3, wuji_cnt)
+                self.add_soul(team_id, gain, f"究回合末神无极+{gain}魂")
+        elif turn_soul.rule.pbid == 220467:
+            casts = sum(u.full_turn_casts for u in self.sides[team_id].units)
+            gain = (0, 0, 2, 5, 8, 12)[min(casts, 5)]
+            self.add_soul(team_id, gain, f"昆仑回合末{casts}次出手+{gain}魂")
+        elif turn_soul.rule.pbid == 220489 and last_actor_uid is not None:
+            miya_attrs = {"28", "25", "23", "27", "神幻", "神光", "神火", "神无极"}
+            if any(u.attr in miya_attrs for u in self.sides[team_id].units if u.full_turn_casts > 0):
+                self.add_soul(team_id, 6, "弥娅回合末+6魂")
+        elif turn_soul.rule.pbid == 220486 and last_actor_uid is not None:
+            kunwu_attrs = {"23", "21", "22", "27", "神火", "神草", "神水", "神无极"}
+            if any(u.attr in kunwu_attrs for u in self.sides[team_id].units if u.full_turn_casts > 0):
+                self.add_soul(team_id, 5, "昆吾回合末+5魂")
+        elif turn_soul.rule.pbid == 220485 and last_actor_uid is not None:
+            riyue_attrs = {"25", "24", "26", "27", "神光", "神暗", "神灵", "神无极"}
+            if any(u.attr in riyue_attrs for u in self.sides[team_id].units if u.full_turn_casts > 0):
+                self.add_soul(team_id, 5, "诺雅回合末+5魂")
 
     def _finish_critical_growth_turn(self) -> None:
         """截图：第10、20个双方完整回合结束时永久+20%，连击不另计。"""
@@ -760,6 +988,8 @@ class BattleEngine:
         guard = 0
         while guard < 12:
             guard += 1
+            if self._check_winner() is not None:
+                break
             s0 = self.souls.get(0)
             s1 = self.souls.get(1)
             r0 = s0.can_trigger() if s0 else False
@@ -791,16 +1021,19 @@ class BattleEngine:
                 # R05: 通灵时立即解除自身所有疗愈衰减与无法回血
                 owner.cleanse_by_tier(("疗愈衰减", "无法回血"), max_tier=EffectTier.LINGCHU)
                 if owner.hp <= 0:
-                    owner.apply_heal(
+                    healed_amt = owner.apply_heal(
                         owner.base_hp_max * soul.rule.death_revive_pct,
                         is_revive=True,
                         revive_tier=EffectTier.LINGCHU,
                         cleanses_no_heal=True,
                         floor_mode=True,  # R51: 战报实锤 20% 向下取整
                     )
+                    hero_fx.on_heal(self, owner, healed_amt)
                 else:
                     owner.shield_att += float(round(owner.base_hp_max * soul.rule.shield_pct))
                 get_handler_for_unit(owner.race_id, owner.name).on_resonance(self, owner)
+                for ally in self.sides[chosen_tid].units:
+                    get_handler_for_unit(ally.race_id, ally.name).on_ally_resonance(self, ally, owner)
 
             if soul.rule.extra_action and owner is not None and owner.alive:
                 self._run_full_turn(chosen_tid, owner, is_resonance=True)
@@ -892,6 +1125,8 @@ class BattleEngine:
                             s.remaining_turns -= 1
                             if s.remaining_turns > 0:
                                 kept_br.append(s)
+                            elif s.name == "秩序灵力·属性变化":
+                                u.attr = s.meta["original_attr"]
                         else:
                             kept_br.append(s)
                     u.statuses = kept_br

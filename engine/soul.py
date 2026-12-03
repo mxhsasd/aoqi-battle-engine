@@ -22,8 +22,10 @@ RESONANCE_RULES: Dict[int, ResonanceRule] = {
     220459: ResonanceRule("圣佑御魂·暗黑", 220459, threshold=12),
     220471: ResonanceRule("无上绝武·无敌", 220471, threshold=12),
     220483: ResonanceRule("万灵神冕·究", 220483, threshold=14),
+    220485: ResonanceRule("日月临曦·诺雅", 220485, threshold=14),
     220469: ResonanceRule("蛇心之缚·瑟柏娜", 220469, threshold=12),
     220467: ResonanceRule("危情时刻·昆仑", 220467, threshold=12),
+    220475: ResonanceRule("神预天命·女帝", 220475, threshold=12),
     220480: ResonanceRule("封魔镇魄·黛安娜", 220480, threshold=14),
 }
 

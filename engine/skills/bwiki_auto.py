@@ -201,6 +201,13 @@ class BwikiAutoHandler(SkillHandler):
         for cnt_s, pct_s in re.findall(r"拥有(\d+)次\[死亡复生·(\d+)%\]", self.passive_safe):
             self.enter_revives.append((int(cnt_s), float(pct_s) / 100.0))
 
+        m_vd = re.search(r"攻击后[^；。]*?令目标降低气势(\d+)点", self.passive_safe)
+        self.after_attack_vigour_drop = int(m_vd.group(1)) if m_vd else 0
+        m_vdr = re.search(r"降低气势\d+点[^；。]*?消耗(\d+)点\[抵抗之力\]", self.passive_safe)
+        self.after_attack_vigour_drop_resist = float(m_vdr.group(1)) if m_vdr else 0.0
+        m_vdl = re.search(r"降低气势\d+点[^；。]*?每个大回合仅触发(\d+)次", self.passive_safe)
+        self.after_attack_vigour_drop_per_round = int(m_vdl.group(1)) if m_vdl else 0
+
         # 预解析超杀前/后常用效果
         m_cc = re.search(r"\[暴击蓄力·(\d+)%\]", self.super_safe)
         self.super_crit_charge = float(m_cc.group(1)) / 100.0 if m_cc else 0.0
@@ -256,6 +263,7 @@ class BwikiAutoHandler(SkillHandler):
         # [龙尊权能] 条件句专属解析
         self.auth_enter_immunity = 1 if ("拥有[免疫]" in self.passive_auth or "获得[免疫]" in self.passive_auth) else 0
         self.auth_enter_no_damage = 1 if ("拥有[免伤]" in self.passive_auth or "获得[免伤]" in self.passive_auth) else 0
+        self.dragon_preempt = "获得[抢占先机]" in self.passive_auth
         m_acm = re.search(r"\[暴伤提升·(\d+)%\]", self.super_auth)
         self.auth_super_crit_mult = float(m_acm.group(1)) / 100.0 if m_acm else 0.0
         self.auth_super_double_hit = "[二段连击]" in self.super_auth
@@ -333,6 +341,8 @@ class BwikiAutoHandler(SkillHandler):
 
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         unit.skill_budgets["bwiki_auth_br_cm"] = 0
+        if self.dragon_preempt and unit.alive and "龙尊权能" in unit.flags and not unit.has_status("抢占先机"):
+            unit.add_status(StatusInstance("抢占先机", tier=EffectTier.LINGCHU))
         if (unit.alive and big_round <= self.contract_round_combo
                 and own_contract_units(engine, unit)):
             # _run_full_turn 开头会清空连携队列，先挂起，到己阵下个完整回合开始时再入队
@@ -443,6 +453,28 @@ class BwikiAutoHandler(SkillHandler):
                 )
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if self.after_attack_vigour_drop > 0 and results:
+            rkey = f"bwiki_vdrop_r{engine.current_big_round}"
+            used_r = unit.skill_budgets.get(rkey, 0)
+            if self.after_attack_vigour_drop_per_round == 0 or used_r < self.after_attack_vigour_drop_per_round:
+                enemy_map = {u.uid: u for u in engine.sides[1 - unit.team_id].units}
+                seen_uids = set()
+                applied = False
+                for hit in results:
+                    if hit.target_uid in seen_uids:
+                        continue
+                    seen_uids.add(hit.target_uid)
+                    t = enemy_map.get(hit.target_uid)
+                    if t is None or not t.alive or t.team_id == unit.team_id:
+                        continue
+                    applied = True
+                    if self.after_attack_vigour_drop_resist > 0 and t.resist_point >= self.after_attack_vigour_drop_resist:
+                        t.resist_point -= self.after_attack_vigour_drop_resist
+                    else:
+                        t.vigour = max(0, t.vigour - self.after_attack_vigour_drop)
+                if applied:
+                    unit.skill_budgets[rkey] = used_r + 1
+
         if not is_super:
             return
         used = unit.skill_budgets.get("bwiki_super_cnt", 0)

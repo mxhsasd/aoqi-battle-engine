@@ -4,8 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from engine.config import data_path
 from engine.data_loader import extract_reports, load_battle_from_replay, load_pet_stats
 from engine.models import Unit
+from engine.replay_compare import compare_bundle
 from engine.runner import BattleEngine
 from engine.skills.core_pets import DuolaHandler
 from engine.replay_compare import official_actions, first_divergence
@@ -92,6 +94,22 @@ class ReplayRegressionTests(unittest.TestCase):
             with patch('engine.data_loader.lookup_pet_stats',return_value=None):
                 bundle=load_battle_from_replay(str(p))
         self.assertEqual(bundle.team0_units[0].shield_att,0)
+
+    def test_explicit_dola_resistance_allows_ares_lock_from_replay(self):
+        path = data_path("compare_dir", "data/replays") / "战斗回9.json"
+        if not path.exists():
+            self.skipTest("本机缺少战斗回9.json")
+
+        bundle = load_battle_from_replay(str(path))
+        dola = next(u for u in bundle.team1_units if u.race_id == 6486)
+        self.assertEqual(dola.resist_point, 84.0)
+
+        result = compare_bundle(bundle, 42)
+        official_second, engine_second = result["official_trace"][1], result["engine_trace"][1]
+        self.assertEqual(official_second["actor"], [1, 3215])
+        self.assertEqual(engine_second["actor"], [1, 3215])
+        self.assertEqual(official_second["targets"], [])
+        self.assertEqual(engine_second["targets"], [])
 
     def test_duola_does_not_gain_focus_just_from_dream_king(self):
         duola=Unit(1,6486,'[灵初]极睿知渊·哆啦',0,0,0)

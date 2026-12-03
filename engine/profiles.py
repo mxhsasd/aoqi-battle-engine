@@ -80,6 +80,15 @@ def _apply_build(unit, record):
 def apply_profile(bundle, profile):
     p = validate_profile(profile)
     roster = {f'{u.team_id}:{u.uid}': u for u in bundle.team0_units + bundle.team1_units}
+    challenge = getattr(bundle, 'challenge', None)
+    profile_roster = [
+        u for u in roster.values()
+        if not (
+            challenge is not None
+            and u.team_id == 1
+            and u.uid == challenge.elite_uid
+        )
+    ]
     for key in p.get('equipment', {}):
         if key not in roster:
             raise ValueError(f'配装单位不存在于本战报: {key}')
@@ -94,10 +103,10 @@ def apply_profile(bundle, profile):
     if p.get('stats_source') in ('swf_trial_set3', 'swf_lingchu_set3'):
         from .trial_stats import load_trial_builds, apply_trial_team_auras
         builds = load_trial_builds(all_lingchu=p.get('stats_source') == 'swf_lingchu_set3')
-        missing = [_build_race_id(u, builds) for u in roster.values() if _build_race_id(u, builds) not in builds]
+        missing = [_build_race_id(u, builds) for u in profile_roster if _build_race_id(u, builds) not in builds]
         if missing:
             raise ValueError('未还原的试用精灵ID: ' + ','.join(missing))
-        for u in roster.values():_apply_build(u, builds[_build_race_id(u, builds)])
+        for u in profile_roster:_apply_build(u, builds[_build_race_id(u, builds)])
         apply_trial_team_auras(bundle)
     # Reapplying a profile resets only experiment-owned effects.
     for u in roster.values():
@@ -109,7 +118,7 @@ def apply_profile(bundle, profile):
     experiment = p.get('star_experiment')
     if experiment:
         excluded_shilu = set(experiment.get('shilu_excluded_units', []))
-        for u in roster.values():
+        for u in profile_roster:
             record = builds[_build_race_id(u, builds)]
             # Extended library records exact preset. Legacy two-pet dataset retains component labels.
             if 'raw_preset' in record:
@@ -130,7 +139,7 @@ def apply_profile(bundle, profile):
     badge = p.get('badge_experiment', 'off')
     if badge != 'off':
         effects = json.loads((Path(__file__).resolve().parent.parent/'data/badge_damage_effects.json').read_text(encoding='utf-8'))['effects']
-        for u in roster.values():
+        for u in profile_roster:
             u.badge_experiment_mode = badge
             record = builds[_build_race_id(u, builds)]
             if 'raw_preset' in record:

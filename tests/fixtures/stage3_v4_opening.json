@@ -1,0 +1,2291 @@
+{
+  "source": "战斗回放10.json",
+  "report_index": 0,
+  "br": {
+    "or": {
+      "team": [
+        {
+          "players": [
+            {
+              "id": 344587743,
+              "ppbf": {
+                "mp": 14,
+                "cp": 0,
+                "pbid": 220483
+              },
+              "cts": [
+                {
+                  "uskills": "207319",
+                  "id": 1628,
+                  "raceId": 7319,
+                  "ias": false,
+                  "maxHp": 3594442,
+                  "customName": "",
+                  "name": "[灵初]万灵神冕·究",
+                  "ics": false,
+                  "nskill": 107319,
+                  "attr": "27",
+                  "hp": 2594442,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7319,
+                  "icr": false,
+                  "oFaceId": 7319,
+                  "lvl": 120,
+                  "vigour": 50,
+                  "faceId": 7319,
+                  "shp": 0,
+                  "x": 0,
+                  "bfs": "500073",
+                  "y": 0,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207580",
+                  "id": 1661,
+                  "raceId": 7580,
+                  "ias": false,
+                  "maxHp": 3989898,
+                  "customName": "",
+                  "name": "[灵初]断界终湮·路因加德",
+                  "ics": false,
+                  "nskill": 107580,
+                  "attr": "27",
+                  "hp": 3989898,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7580,
+                  "icr": false,
+                  "oFaceId": 7580,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7580,
+                  "shp": 0,
+                  "x": 1,
+                  "bfs": "42596,500073",
+                  "y": 0,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "206874",
+                  "id": 1095,
+                  "raceId": 6874,
+                  "ias": false,
+                  "maxHp": 2981972,
+                  "customName": "",
+                  "name": "[灵初]时朔天神·诺亚",
+                  "ics": true,
+                  "nskill": 106874,
+                  "attr": "25",
+                  "hp": 2931972,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 6874,
+                  "icr": false,
+                  "oFaceId": 6874,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 6874,
+                  "shp": 0,
+                  "x": 2,
+                  "bfs": "500073",
+                  "y": 0,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207616",
+                  "id": 1666,
+                  "raceId": 7616,
+                  "ias": false,
+                  "maxHp": 4495285,
+                  "customName": "",
+                  "name": "[灵初]天鹰守域·阿瑞斯",
+                  "ics": false,
+                  "nskill": 107616,
+                  "attr": "21",
+                  "hp": 3495285,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7616,
+                  "icr": false,
+                  "oFaceId": 7616,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7616,
+                  "shp": 0,
+                  "x": 0,
+                  "bfs": "31838",
+                  "y": 1,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207356",
+                  "id": 1668,
+                  "raceId": 7356,
+                  "ias": false,
+                  "maxHp": 3121773,
+                  "customName": "",
+                  "name": "[灵初]恒规秩序·龙尊",
+                  "ics": false,
+                  "nskill": 107356,
+                  "attr": "22",
+                  "hp": 3121773,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7356,
+                  "icr": true,
+                  "oFaceId": 7356,
+                  "lvl": 120,
+                  "vigour": 0,
+                  "faceId": 7356,
+                  "shp": 0,
+                  "x": 2,
+                  "bfs": "500073",
+                  "y": 1,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207355",
+                  "id": 1635,
+                  "raceId": 7355,
+                  "ias": false,
+                  "maxHp": 3171773,
+                  "customName": "",
+                  "name": "[灵初]恒规秩序·龙尊",
+                  "ics": false,
+                  "nskill": 107355,
+                  "attr": "22",
+                  "hp": 3171773,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7355,
+                  "icr": false,
+                  "oFaceId": 7355,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7355,
+                  "shp": 0,
+                  "x": 2,
+                  "bfs": "500073",
+                  "y": 1,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207573",
+                  "id": 1667,
+                  "raceId": 7573,
+                  "ias": false,
+                  "maxHp": 8129272,
+                  "customName": "",
+                  "name": "[灵初]终湮魔誓·路因加德",
+                  "ics": false,
+                  "nskill": 107573,
+                  "attr": "24",
+                  "hp": 8129272,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7573,
+                  "icr": false,
+                  "oFaceId": 7573,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7573,
+                  "shp": 0,
+                  "x": 0,
+                  "bfs": "31875,32344",
+                  "y": 2,
+                  "ibs": true,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207532",
+                  "id": 1653,
+                  "raceId": 7532,
+                  "ias": false,
+                  "maxHp": 5276096,
+                  "customName": "",
+                  "name": "[灵初]万始归终·极",
+                  "ics": false,
+                  "nskill": 107532,
+                  "attr": "27",
+                  "hp": 5276096,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7532,
+                  "icr": false,
+                  "oFaceId": 7532,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7532,
+                  "shp": 0,
+                  "x": 1,
+                  "bfs": "500074",
+                  "y": 2,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207094",
+                  "id": 1316,
+                  "raceId": 7094,
+                  "ias": false,
+                  "maxHp": 2922460,
+                  "customName": "",
+                  "name": "[灵初]壮志承运·青云",
+                  "ics": false,
+                  "nskill": 107094,
+                  "attr": "22",
+                  "hp": 2922460,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7094,
+                  "icr": false,
+                  "oFaceId": 7094,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7094,
+                  "shp": 0,
+                  "x": 2,
+                  "bfs": "500073",
+                  "y": 2,
+                  "ibs": false,
+                  "ibat": false
+                }
+              ],
+              "y": 0,
+              "fp": 401010,
+              "fm": 17,
+              "fl": 10,
+              "nn": "弥陌沫熙",
+              "pcbfs": "",
+              "sp": 9340,
+              "x": 0,
+              "ea": {},
+              "type": 0,
+              "hs": 307616,
+              "name": "弥陌沫熙",
+              "items": [
+                {
+                  "ids": [
+                    1,
+                    4
+                  ],
+                  "type": 5,
+                  "ism": false
+                }
+              ],
+              "drs": []
+            }
+          ],
+          "id": 0
+        },
+        {
+          "players": [
+            {
+              "id": 1,
+              "ppbf": {
+                "mp": 14,
+                "cp": 7,
+                "pbid": 220485
+              },
+              "cts": [
+                {
+                  "uskills": "207210",
+                  "id": 100007,
+                  "raceId": 7210,
+                  "ias": false,
+                  "maxHp": 14004324,
+                  "customName": "",
+                  "name": "[灵初]迷心咏叹·香颂",
+                  "ics": false,
+                  "nskill": 107210,
+                  "attr": "24",
+                  "hp": 14004324,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7210,
+                  "icr": false,
+                  "oFaceId": 7210,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7210,
+                  "shp": 0,
+                  "x": 0,
+                  "bfs": "40275,500073",
+                  "y": 0,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207600",
+                  "id": 100004,
+                  "raceId": 7600,
+                  "ias": false,
+                  "maxHp": 14732328,
+                  "customName": "",
+                  "name": "[炫彩]霞月金弦·路因加德",
+                  "ics": false,
+                  "nskill": 107600,
+                  "attr": "27",
+                  "hp": 14732328,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7600,
+                  "icr": false,
+                  "oFaceId": 7600,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7600,
+                  "shp": 0,
+                  "x": 1,
+                  "bfs": "42596,500073",
+                  "y": 0,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207184",
+                  "id": 100003,
+                  "raceId": 7184,
+                  "ias": false,
+                  "maxHp": 14321684,
+                  "customName": "",
+                  "name": "[炫彩]幻乐汐奏·超神",
+                  "ics": false,
+                  "nskill": 107184,
+                  "attr": "26",
+                  "hp": 14321684,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7184,
+                  "icr": false,
+                  "oFaceId": 7184,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7184,
+                  "shp": 0,
+                  "x": 0,
+                  "bfs": "500073",
+                  "y": 1,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "216932",
+                  "id": 1,
+                  "raceId": 166932,
+                  "ias": false,
+                  "maxHp": 225100000,
+                  "customName": "",
+                  "name": "昆山玉碎凤凰叫·修尔",
+                  "ics": false,
+                  "nskill": 116932,
+                  "attr": "24",
+                  "hp": 225100000,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 166932,
+                  "icr": false,
+                  "oFaceId": 6932,
+                  "lvl": 120,
+                  "vigour": 50,
+                  "faceId": 6932,
+                  "shp": 0,
+                  "x": 1,
+                  "bfs": "14429",
+                  "y": 1,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207481",
+                  "id": 100008,
+                  "raceId": 7481,
+                  "ias": false,
+                  "maxHp": 15530516,
+                  "customName": "",
+                  "name": "天籁灵音·诺雅",
+                  "ics": false,
+                  "nskill": 107481,
+                  "attr": "25",
+                  "hp": 15530516,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7481,
+                  "icr": false,
+                  "oFaceId": 7481,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7481,
+                  "shp": 0,
+                  "x": 2,
+                  "bfs": "500074",
+                  "y": 1,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207522",
+                  "id": 100009,
+                  "raceId": 7522,
+                  "ias": false,
+                  "maxHp": 14458788,
+                  "customName": "",
+                  "name": "天佑吾王·诺亚",
+                  "ics": false,
+                  "nskill": 107522,
+                  "attr": "25",
+                  "hp": 14458788,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7522,
+                  "icr": false,
+                  "oFaceId": 7522,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7522,
+                  "shp": 0,
+                  "x": 0,
+                  "bfs": "31133,500073",
+                  "y": 2,
+                  "ibs": false,
+                  "ibat": false
+                },
+                {
+                  "uskills": "207577",
+                  "id": 100010,
+                  "raceId": 7577,
+                  "ias": false,
+                  "maxHp": 8129272,
+                  "customName": "",
+                  "name": "镜头闪闪·路因加德",
+                  "ics": false,
+                  "nskill": 107577,
+                  "attr": "24",
+                  "hp": 8129272,
+                  "is": false,
+                  "suskill": 0,
+                  "oRaceId": 7577,
+                  "icr": false,
+                  "oFaceId": 7577,
+                  "lvl": 120,
+                  "vigour": 130,
+                  "faceId": 7577,
+                  "shp": 0,
+                  "x": 2,
+                  "bfs": "31875,32344,500074",
+                  "y": 2,
+                  "ibs": true,
+                  "ibat": false
+                }
+              ],
+              "y": 0,
+              "fp": 308335,
+              "fm": 9,
+              "fl": 10,
+              "nn": "6-6",
+              "pcbfs": "240004",
+              "sp": 8232,
+              "x": 0,
+              "ea": {},
+              "type": 1,
+              "hs": 307517,
+              "name": "6-6",
+              "items": [],
+              "drs": []
+            }
+          ],
+          "id": 1
+        }
+      ],
+      "sn": "superbaihuround"
+    },
+    "win": 1,
+    "fr": [
+      {
+        "rl": [
+          {
+            "isor": false,
+            "epbi": 200047,
+            "cti": 0,
+            "prl": [
+              {
+                "tpi": 344587743,
+                "isse": false,
+                "tpn": "弥陌沫熙",
+                "tti": 0,
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "ad_bfs": "0_200047_4",
+                  "ahp": 0
+                }
+              }
+            ],
+            "csn": 1,
+            "eps": [],
+            "cpn": "弥陌沫熙",
+            "trl": [
+              {
+                "tpi": 344587743,
+                "tci": 1628,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 50,
+                  "ahp": 2594442
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1661,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3989898
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1095,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ad_bfs": "1_30098_3",
+                  "bb_hps": "-1_50000_1",
+                  "ahp": 2981972
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1666,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3495285
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1635,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3171773
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1667,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 8129272
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1653,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "rl": [
+                    {
+                      "t": 3,
+                      "pn": "弥陌沫熙",
+                      "pi": 344587743,
+                      "ti": 0,
+                      "o": 2,
+                      "changeset": 2,
+                      "ci": 1095
+                    }
+                  ],
+                  "ahp": 5276096
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1316,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 2922460
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              }
+            ],
+            "cpi": 344587743,
+            "orrt": 2
+          },
+          {
+            "isor": false,
+            "epbi": 200209,
+            "cti": 1,
+            "prl": [],
+            "csn": 1,
+            "eps": [],
+            "cpn": "6-6",
+            "trl": [
+              {
+                "tpi": 1,
+                "tci": 100007,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 14004324
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100004,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 14732328
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100003,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 14321684
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 1,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 50,
+                  "ahp": 225100000
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100008,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 15530516
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100009,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 14458788
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100010,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 8129272
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 1,
+                "isbl": false
+              }
+            ],
+            "cpi": 1,
+            "orrt": 2
+          },
+          {
+            "isor": false,
+            "epbi": 200209,
+            "cti": 0,
+            "prl": [],
+            "csn": 1,
+            "eps": [],
+            "cpn": "弥陌沫熙",
+            "trl": [
+              {
+                "tpi": 344587743,
+                "tci": 1628,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 50,
+                  "ahp": 2594442
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1661,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3989898
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1095,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 2981972
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1666,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3495285
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1668,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "ahp": 0
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1635,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ad_bfs": "1_13153_1",
+                  "ahp": 3171773
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1667,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 8129272
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1653,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 5276096
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1316,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 2922460
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              }
+            ],
+            "cpi": 344587743,
+            "orrt": 2
+          },
+          {
+            "isor": false,
+            "epbi": 200076,
+            "cti": 1,
+            "prl": [
+              {
+                "tpi": 1,
+                "isse": true,
+                "tpn": "6-6",
+                "tti": 1,
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "ad_bfs": "1_200077_1,0_200076_2",
+                  "ahp": 0
+                }
+              }
+            ],
+            "csn": 1,
+            "eps": [],
+            "cpn": "6-6",
+            "trl": [],
+            "cpi": 1,
+            "orrt": 2
+          },
+          {
+            "isor": false,
+            "epbi": 200076,
+            "cti": 0,
+            "prl": [
+              {
+                "tpi": 344587743,
+                "isse": true,
+                "tpn": "弥陌沫熙",
+                "tti": 0,
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "ad_bfs": "1_200077_1,0_200076_2",
+                  "ahp": 0
+                }
+              }
+            ],
+            "csn": 1,
+            "eps": [],
+            "cpn": "弥陌沫熙",
+            "trl": [],
+            "cpi": 344587743,
+            "orrt": 2
+          },
+          {
+            "isor": false,
+            "epbi": 200199,
+            "cti": 1,
+            "prl": [],
+            "csn": 1,
+            "eps": [],
+            "cpn": "6-6",
+            "trl": [
+              {
+                "tpi": 344587743,
+                "tci": 1628,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 50,
+                  "ad_bfs": "0_41992_9,0_7056_10,0_7057_13",
+                  "ahp": 2594442,
+                  "bd_bfs": "1_40099_1,1_41992_2,1_7056_3,1_7057_6"
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1666,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ad_bfs": "0_7056_11,0_7057_14",
+                  "ahp": 3495285,
+                  "bd_bfs": "1_7056_4,1_7057_7"
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1667,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ad_bfs": "0_7056_12,0_7057_15",
+                  "ahp": 8129272,
+                  "bd_bfs": "1_7056_5,1_7057_8"
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              }
+            ],
+            "cpi": 1,
+            "orrt": 2
+          },
+          {
+            "isor": false,
+            "epbi": 200177,
+            "cti": 0,
+            "prl": [],
+            "csn": 1,
+            "eps": [],
+            "cpn": "弥陌沫熙",
+            "trl": [
+              {
+                "tpi": 344587743,
+                "tci": 1628,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 50,
+                  "ahp": 2594442
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1661,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3989898
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1095,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 2981972
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1666,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3495285
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1635,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3171773
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1667,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 8129272
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1653,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 5276096
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1316,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 2922460
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              }
+            ],
+            "cpi": 344587743,
+            "orrt": 2
+          },
+          {
+            "trl": [
+              {
+                "tpi": 344587743,
+                "tci": 1667,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ahp": 6837055,
+                  "ab_vgs": "-1_-100_1",
+                  "ashp": 0,
+                  "avg": 30,
+                  "att_hps": "0,0",
+                  "ab_hps": "-1_-1292217_2",
+                  "att_shps": "0,0"
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": true
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1666,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3495285
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100003,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 14321684
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 1,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 50,
+                  "ahp": 225100000
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100008,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 15530516
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              }
+            ],
+            "csn": 1,
+            "cci": 100009,
+            "cti": 1,
+            "cpn": "6-6",
+            "seqb": [
+              100007,
+              100004,
+              100003,
+              1,
+              100008,
+              100009,
+              100010,
+              1,
+              1,
+              1
+            ],
+            "fbs": true,
+            "isor": false,
+            "prl": [],
+            "pr": 1,
+            "cn": {
+              "ashp": 0,
+              "avg": 130,
+              "ahp": 14458788
+            },
+            "ses": 1,
+            "seqa": [
+              1628,
+              1661,
+              1095,
+              1666,
+              1635,
+              1667,
+              1653,
+              1316
+            ],
+            "cpi": 1,
+            "orrt": 1,
+            "si": 107522
+          },
+          {
+            "trl": [
+              {
+                "tpi": 344587743,
+                "tci": 1667,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 30,
+                  "att_hps": "-2317104,-6569028",
+                  "ahp": 0,
+                  "att_shps": "0,0"
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": true,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1666,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3495285
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1653,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 5276096
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1316,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 2922460
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100010,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 8129272,
+                  "ab_hps": "-1_0_3"
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100007,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 14004324,
+                  "ab_hps": "-1_0_4"
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100008,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 15530516
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              }
+            ],
+            "csn": 1,
+            "cci": 1,
+            "cti": 1,
+            "cpn": "6-6",
+            "seqb": [
+              100007,
+              100004,
+              100003,
+              1,
+              100008,
+              100009,
+              100010,
+              1,
+              1,
+              1
+            ],
+            "fbs": true,
+            "isor": false,
+            "prl": [
+              {
+                "tpi": 344587743,
+                "isse": false,
+                "tpn": "弥陌沫熙",
+                "tti": 0,
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "rl": [
+                    {
+                      "t": 4,
+                      "o": 2,
+                      "prob": 0,
+                      "changeset": 2,
+                      "vc": 2,
+                      "isse": false,
+                      "mp": 14,
+                      "pbid": 220483,
+                      "proa": 2
+                    }
+                  ],
+                  "ahp": 0
+                }
+              },
+              {
+                "tpi": 1,
+                "isse": false,
+                "tpn": "6-6",
+                "tti": 1,
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "rl": [
+                    {
+                      "t": 4,
+                      "o": 2,
+                      "prob": 7,
+                      "changeset": 5,
+                      "vc": 5,
+                      "isse": false,
+                      "mp": 14,
+                      "pbid": 220485,
+                      "proa": 12
+                    }
+                  ],
+                  "ahp": 0
+                }
+              }
+            ],
+            "pr": 1,
+            "cn": {
+              "bb_vgs": "-1_50_1",
+              "ashp": 0,
+              "avg": 0,
+              "ahp": 225100000,
+              "att_vgs": "-100"
+            },
+            "ses": 1,
+            "seqa": [
+              1628,
+              1661,
+              1095,
+              1666,
+              1635,
+              1667,
+              1653,
+              1316
+            ],
+            "cpi": 1,
+            "orrt": 1,
+            "si": 216932
+          },
+          {
+            "trl": [
+              {
+                "tpi": 1,
+                "tci": 1,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "rl": [
+                    {
+                      "t": 1,
+                      "o": 2,
+                      "cr": 7319,
+                      "scu": -1,
+                      "changeset": 5,
+                      "or": 166932,
+                      "cn": 107319,
+                      "of": 6932,
+                      "cu": "207319",
+                      "cf": 7319,
+                      "ca": "27"
+                    }
+                  ],
+                  "ahp": 225100000
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1666,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 1032955,
+                  "ab_hps": "-1_-2462330_6"
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100007,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 14004324
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1661,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3989898
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1095,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 2981972
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1635,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 3171773
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1667,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 30,
+                  "ahp": 0
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1653,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 5276096
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1316,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 2922460
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1668,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "ahp": 0
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1663,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "ahp": 0
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              }
+            ],
+            "csn": 1,
+            "cci": 1628,
+            "cti": 0,
+            "cpn": "弥陌沫熙",
+            "seqb": [
+              100007,
+              100004,
+              100003,
+              1,
+              100008,
+              100009,
+              100010,
+              1,
+              1,
+              1
+            ],
+            "fbs": true,
+            "isor": false,
+            "prl": [
+              {
+                "tpi": 344587743,
+                "isse": false,
+                "tpn": "弥陌沫熙",
+                "tti": 0,
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "rl": [
+                    {
+                      "t": 4,
+                      "o": 2,
+                      "prob": 2,
+                      "changeset": 7,
+                      "vc": -2,
+                      "isse": false,
+                      "mp": 14,
+                      "pbid": 220483,
+                      "proa": 0
+                    }
+                  ],
+                  "ahp": 0
+                }
+              }
+            ],
+            "pr": 1,
+            "cn": {
+              "rl": [
+                {
+                  "t": 6,
+                  "o": 2,
+                  "changeset": 1,
+                  "ca": "27"
+                },
+                {
+                  "t": 6,
+                  "o": 2,
+                  "changeset": 2,
+                  "ca": "27"
+                }
+              ],
+              "ahp": 132112,
+              "ashp": 0,
+              "avg": 50,
+              "ad_bfs": "0_40099_3",
+              "ab_hps": "-1_-2462330_4"
+            },
+            "ses": -1,
+            "seqa": [
+              1661,
+              1095,
+              1666,
+              1635,
+              1653,
+              1316
+            ],
+            "cpi": 344587743,
+            "orrt": 1,
+            "si": 107319
+          },
+          {
+            "trl": [
+              {
+                "tpi": 344587743,
+                "tci": 1628,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "rl": [
+                    {
+                      "t": 6,
+                      "o": 1,
+                      "changeset": 2,
+                      "ca": "26"
+                    },
+                    {
+                      "t": 6,
+                      "o": 2,
+                      "changeset": 6,
+                      "ca": "27"
+                    }
+                  ],
+                  "ahp": 0,
+                  "bd_bfs": "1_12337_1",
+                  "ashp": 0,
+                  "avg": 50,
+                  "att_hps": "-2512051",
+                  "ad_bfs": "0_12337_5",
+                  "ab_hps": "-1_0_4",
+                  "att_shps": "0"
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": false,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1666,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 1032955
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100003,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 14321684
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 1,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "ahp": 225100000
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100008,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 15530516
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              }
+            ],
+            "csn": 1,
+            "cci": 100007,
+            "cti": 1,
+            "cpn": "6-6",
+            "seqb": [
+              100004,
+              100003,
+              1,
+              100008,
+              100009,
+              100010,
+              1,
+              1,
+              1
+            ],
+            "fbs": true,
+            "isor": false,
+            "prl": [
+              {
+                "tpi": 344587743,
+                "isse": false,
+                "tpn": "弥陌沫熙",
+                "tti": 0,
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "rl": [
+                    {
+                      "t": 4,
+                      "o": 2,
+                      "prob": 0,
+                      "changeset": 3,
+                      "vc": 2,
+                      "isse": false,
+                      "mp": 14,
+                      "pbid": 220483,
+                      "proa": 2
+                    }
+                  ],
+                  "ahp": 0
+                }
+              }
+            ],
+            "pr": 2,
+            "cn": {
+              "ashp": 0,
+              "avg": 0,
+              "ahp": 14004324,
+              "att_vgs": "-130"
+            },
+            "ses": 1,
+            "seqa": [
+              1661,
+              1095,
+              1666,
+              1635,
+              1653,
+              1316
+            ],
+            "cpi": 1,
+            "orrt": 1,
+            "si": 207210
+          },
+          {
+            "trl": [
+              {
+                "tpi": 344587743,
+                "tci": 1661,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "att_hps": "-6435816",
+                  "ahp": 0,
+                  "att_shps": "0"
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": true,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1666,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 1032955
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1316,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "att_hps": "-7232784",
+                  "ahp": 0,
+                  "att_shps": "0"
+                },
+                "isIm": false,
+                "isse": true,
+                "iscr": true,
+                "ishit": true,
+                "tti": 0,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100010,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 8129272,
+                  "ab_hps": "-1_0_4"
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100007,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "ahp": 14004324,
+                  "ab_hps": "-1_0_5"
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 1,
+                "tci": 100008,
+                "issb": false,
+                "tpn": "6-6",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 130,
+                  "ahp": 15530516
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 1,
+                "isbl": false
+              },
+              {
+                "tpi": 344587743,
+                "tci": 1667,
+                "issb": false,
+                "tpn": "弥陌沫熙",
+                "tn": {
+                  "ashp": 0,
+                  "avg": 30,
+                  "ad_bfs": "0_31875_6",
+                  "ahp": 0
+                },
+                "isIm": false,
+                "isse": false,
+                "iscr": false,
+                "ishit": false,
+                "tti": 0,
+                "isbl": false
+              }
+            ],
+            "csn": 1,
+            "cci": 1,
+            "cti": 1,
+            "cpn": "6-6",
+            "seqb": [
+              100004,
+              100003,
+              1,
+              100008,
+              100009,
+              100010,
+              1,
+              1,
+              1
+            ],
+            "isor": false,
+            "prl": [
+              {
+                "tpi": 344587743,
+                "isse": false,
+                "tpn": "弥陌沫熙",
+                "tti": 0,
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "rl": [
+                    {
+                      "t": 4,
+                      "o": 2,
+                      "prob": 2,
+                      "changeset": 2,
+                      "vc": 2,
+                      "isse": false,
+                      "mp": 14,
+                      "pbid": 220483,
+                      "proa": 4
+                    },
+                    {
+                      "t": 4,
+                      "o": 2,
+                      "prob": 4,
+                      "changeset": 3,
+                      "vc": 2,
+                      "isse": false,
+                      "mp": 14,
+                      "pbid": 220483,
+                      "proa": 6
+                    }
+                  ],
+                  "ahp": 0
+                }
+              },
+              {
+                "tpi": 1,
+                "isse": false,
+                "tpn": "6-6",
+                "tti": 1,
+                "tn": {
+                  "ashp": 0,
+                  "avg": 0,
+                  "rl": [
+                    {
+                      "t": 4,
+                      "o": 2,
+                      "prob": 12,
+                      "changeset": 7,
+                      "vc": 2,
+                      "isse": false,
+                      "mp": 14,
+                      "pbid": 220485,
+                      "proa": 14
+                    }
+                  ],
+                  "ahp": 0
+                }
+              }
+            ],
+            "pr": 2,
+            "cn": {
+              "bb_vgs": "-1_100_1",
+              "ashp": 0,
+              "avg": 0,
+              "ahp": 225100000,
+              "att_vgs": "-100"
+            },
+            "ses": 1,
+            "seqa": [
+              1661,
+              1095,
+              1666,
+              1635,
+              1653,
+              1316
+            ],
+            "cpi": 1,
+            "orrt": 1,
+            "si": 207319
+          }
+        ]
+      }
+    ]
+  }
+}

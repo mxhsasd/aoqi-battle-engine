@@ -14,6 +14,7 @@ class Side:
     name: str
     units: List[Unit] = field(default_factory=list)
     dodge_spirit: float = 0.0  # [闪避灵力] 阵营共享
+    team_immunity: int = 0     # 阵营共享免疫次数（如[圣魔护佑]）
     target_rule: str = "front_row"  # front_row | mirror_column
 
     def decay_dodge_spirit_on_turn_start(self) -> float:
@@ -25,10 +26,18 @@ class Side:
         self.dodge_spirit = max(0.0, self.dodge_spirit - actual)
         return actual
 
-    def alive_units(self, *, include_phantom: bool = False, include_spirit: bool = False) -> List[Unit]:
+    def alive_units(
+        self,
+        *,
+        include_phantom: bool = False,
+        include_spirit: bool = False,
+        include_envoy: bool = False,
+    ) -> List[Unit]:
         out = []
         for u in self.units:
             if not u.summoned_entered:
+                continue
+            if u.is_envoy and not include_envoy:
                 continue
             if u.race_id == 7356:
                 if include_spirit and not u.is_phantom:
@@ -48,9 +57,17 @@ class Side:
             if u.is_contract and not u.summoned_entered and not u.unentered_dead and u.hp > 0
         ]
 
-    def all_roster(self, *, include_phantom: bool = False, include_spirit: bool = False) -> List[Unit]:
+    def all_roster(
+        self,
+        *,
+        include_phantom: bool = False,
+        include_spirit: bool = False,
+        include_envoy: bool = False,
+    ) -> List[Unit]:
         out = []
         for u in self.units:
+            if u.is_envoy and not include_envoy:
+                continue
             if not include_phantom and u.is_phantom:
                 continue
             if u.race_id == 7356 and not include_spirit:
