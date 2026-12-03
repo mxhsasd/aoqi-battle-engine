@@ -1695,13 +1695,12 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(e_lei.log.steps[0].actor_uid, 10)
         self.assertTrue(e_lei.log.steps[0].is_super)
 
-    def test_64_replay23_max_fp_priority(self):
-        from engine.data_loader import load_battle_from_replay
+    def test_64_max_fp_priority(self):
+        # 使用独立单位构造，避免依赖可被更新替换的外部战斗回放23.json。
+        jiu = make_unit(1, "万灵神冕·究", team=1, race_id=7319, fight_power=32000.0)
+        wei = make_unit(2, "威", team=1, race_id=7605, fight_power=31200.0)
+        def_side = BattleEngine([], [jiu, wei]).sides[1]
 
-        b = load_battle_from_replay(r"F:\奥奇传说\战斗回放23.json")
-        def_side = BattleEngine([], b.team1_units).sides[1]
-        jiu = next(u for u in def_side.units if u.race_id == 7319)
-        wei = next(u for u in def_side.units if u.race_id == 7605)
         self.assertEqual(jiu.fight_power, 32000.0)
         self.assertEqual(wei.fight_power, 31200.0)
         self.assertGreater(jiu.fight_power, wei.fight_power)
