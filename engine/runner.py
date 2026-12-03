@@ -13,7 +13,13 @@ from . import hero_skills as hero_fx
 from .damage import HitResult, strike
 from .field import Side, redirect_targets
 from .models import ComboToken, DamageKind, EffectTier, StatusInstance, Unit, check_attr_relation
-from .skills.core_pets import jieshen_priority_target, superdragon_round_start, superstar_after_hit
+from .skills.core_pets import (
+    jieshen_before_marked_super,
+    jieshen_on_marked_death,
+    jieshen_priority_target,
+    superdragon_round_start,
+    superstar_after_hit,
+)
 from .skills.registry import DEFAULT_HANDLER, get_handler_for_unit, resolve_attack_type
 from .soul import SoulState
 
@@ -147,6 +153,7 @@ class BattleEngine:
         self._extra_hit_queue: Deque[Unit] = deque()
         self._combo_queue: Deque[Tuple[Unit, ComboToken]] = deque()
         self._lingchu_combo_used_this_pr: int = 0
+        self._jieshen_confuse_pending: set[int] = set()
 
         # Unit owns only a weak reference, so copied replay teams can be rebound
         # without retaining an old battle or copying its queues and log.
@@ -404,6 +411,7 @@ class BattleEngine:
     def _handle_true_deaths(self, newly_dead: List[Unit]) -> None:
         """R50/R55: 真正死亡归0才发首次死亡+2魂，并唤醒同队未入场契约兽"""
         for dead in newly_dead:
+            jieshen_on_marked_death(self, dead)
             if not dead.first_death_paid:
                 dead.first_death_paid = True
                 self.add_soul(dead.team_id, 2, f"{dead.name}首次真死")
@@ -425,6 +433,19 @@ class BattleEngine:
     ) -> None:
         if not unit.alive:
             return
+
+        if unit.team_id in self._jieshen_confuse_pending:
+            self._jieshen_confuse_pending.remove(unit.team_id)
+            unit.add_status(
+                StatusInstance(
+                    name="灵力迷惑",
+                    tier=EffectTier.LINGCHU,
+                    polarity="high_neg",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                ),
+                resist_cost=264.0,
+            )
 
         # 召唤延迟契约兽（若佩戴出手召唤星轮，首次出手时召唤）
         for ally in self.sides[unit.team_id].units:
@@ -549,6 +570,8 @@ class BattleEngine:
 
         # 出手前钩子（R72: 可影响本次伤害）
         hero_fx.on_before_cast(self, unit, actual_targets)
+        if is_super:
+            jieshen_before_marked_super(self, unit)
         handler.on_before_cast(self, unit, is_super, actual_targets)
         if unit.is_elite and unit.transformed_from is not None:
             get_handler_for_unit(unit.transformed_from).on_before_cast(self, unit, is_super, actual_targets)
@@ -937,6 +960,7 @@ class BattleEngine:
         """Apply the shared end-of-turn hooks and clocks after all turn queues drain."""
         hero_fx.on_full_turn_end(self, team_id, actor)
         self._tick_statuses_on_full_turn_end(team_id)
+        self._settle_jieshen_lingli(team_id)
         self._settle_turn_end_soul(team_id, last_actor_uid)
         if team_id == 0 and self.challenge and self.challenge.elite_transform_on_player_turn_end and last_actor_uid is not None:
             last_actor = next((u for u in self.sides[0].units if u.uid == last_actor_uid), None)
@@ -946,6 +970,17 @@ class BattleEngine:
                 elite.role = last_actor.role
         self._finish_critical_growth_turn()
         self.last_full_turn_team = team_id
+
+    def _settle_jieshen_lingli(self, team_id: int) -> None:
+        for unit in self.sides[team_id].alive_units():
+            if unit.race_id not in (7545, 7546):
+                continue
+            points = unit.skill_budgets.get("jieshen_lingli", 0)
+            if points < 2:
+                continue
+            unit.skill_budgets["jieshen_lingli"] = points - 2
+            self.add_soul(1 - team_id, -4, f"{unit.name}解神灵力-4魂")
+            self._jieshen_confuse_pending.add(1 - team_id)
 
     def _settle_turn_end_soul(self, team_id: int, last_actor_uid: Optional[int]) -> None:
         turn_soul = self.souls.get(team_id)

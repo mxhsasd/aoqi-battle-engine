@@ -30,6 +30,42 @@ def _grant_lingdun(unit: Unit, pct_of_base: float) -> float:
     return val
 
 
+def _gain_jieshen_lingli(unit: Unit, points: int) -> None:
+    unit.skill_budgets["jieshen_lingli"] = unit.skill_budgets.get("jieshen_lingli", 0) + points
+
+
+def jieshen_before_marked_super(engine: "BattleEngine", attacker: Unit) -> None:
+    """A marked super grants its linked controller one revive and one Lingli."""
+    granted: set[int] = set()
+    for mark in attacker.statuses:
+        if mark.name != JIESHEN_MARK or mark.source_unit_id is None:
+            continue
+        owner = next((u for u in engine.sides[1 - attacker.team_id].alive_units()
+                      if u.uid == mark.source_unit_id and any(
+                          s.name == JIESHEN_CONTROL and s.source_unit_id == mark.source_unit_id
+                          for s in u.statuses)), None)
+        if owner is not None and owner.uid not in granted:
+            _add_death_revive(owner, 1.0, "死亡复生·100%")
+            _gain_jieshen_lingli(owner, 1)
+            granted.add(owner.uid)
+
+
+def jieshen_on_marked_death(engine: "BattleEngine", marked: Unit) -> None:
+    """A true death of a marked unit rewards its linked living controller."""
+    granted: set[int] = set()
+    for mark in marked.statuses:
+        if mark.name != JIESHEN_MARK or mark.source_unit_id is None:
+            continue
+        owner = next((u for u in engine.sides[1 - marked.team_id].alive_units()
+                      if u.uid == mark.source_unit_id and any(
+                          s.name == JIESHEN_CONTROL and s.source_unit_id == mark.source_unit_id
+                          for s in u.statuses)), None)
+        if owner is not None and owner.uid not in granted:
+            _add_death_revive(owner, 1.0, "死亡复生·100%")
+            _gain_jieshen_lingli(owner, 2)
+            granted.add(owner.uid)
+
+
 @register_race(5992)
 class HuguangHandler(SkillHandler):
     def get_skill_spec(self, engine, unit, is_super):
@@ -1204,8 +1240,13 @@ class BogaqiuHandler(SkillHandler):
 
     def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
         if ended_team_id != unit.team_id and unit.alive and unit.has_status("骸笔成界"):
-            for low in engine.sides[unit.team_id].min_hp_targets(1):
-                low.apply_heal(unit.base_hp_max * 0.30)
+            for low in engine.sides[unit.team_id].min_hp_targets(1, include_dead=True):
+                low.apply_heal(
+                    unit.base_hp_max * 0.30,
+                    is_revive=not low.alive,
+                    revive_tier=EffectTier.LINGCHU,
+                    cleanses_no_heal=True,
+                )
 
 
 @register_race(6874, 6877, 2947)
@@ -1555,13 +1596,14 @@ class LeiHandler(SkillHandler):
                 engine._in_lei_extra = False
 
 
-@register_race(7546)
+@register_race(7545, 7546)
 class YiHandler(SkillHandler):
-    """[灵初]圣意解神·亦：超杀400%，出手后[死亡复生·50%](限3次)+吸敌3魂+首次连击；
+    """[灵初]圣意解神·亦/赤：超杀400%，出手后[死亡复生·50%](限3次)+吸敌3魂+首次连击；
     有[龙尊权能]时入场[隐身](3大回合)+[解神掌控]，敌阵极限战斗力最高的神攻/神速获得[解神印记]"""
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
+        _add_death_revive(unit, 0.50, "死亡复生·50%")
         if "龙尊权能" not in unit.flags:
             return
         unit.add_status(StatusInstance(name="隐身", tier=EffectTier.LINGCHU, polarity="lingchu_pos",
