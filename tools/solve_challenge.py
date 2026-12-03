@@ -30,6 +30,8 @@ SOUL_NAME_TO_PBID: Dict[str, int] = {
     "蛇心之缚·瑟柏娜": 220469,
     "危情时刻·昆仑": 220467,
     "封魔镇魄·黛安娜": 220480,
+    "神预天命·女帝": 220475,
+    "日月临曦·诺雅": 220485,
 }
 
 _HERO_DESCS_CACHE: Optional[Dict[str, str]] = None
@@ -560,23 +562,31 @@ def build_player_side(
         if bogaqiu_book and "薄伽丘" in cname:
             u.flags.add(bogaqiu_book)
         team0.append(u)
-        if cname == "终愿希望·夏因" and "无终轮回·正理" in pets:
-            envoy = build_unit(
-                "无终轮回·正理",
-                pets["无终轮回·正理"],
-                uid=190 + idx,
-                team_id=0,
-                x=x,
-                y=y,
-                race_id=6862,
-                hero_boost=has_hero,
-                full_stars=full_stars,
-            )
-            envoy.is_envoy = True
-            envoy.envoy_owner_uid = u.uid
-            if active_hero == "天鹰守域·阿瑞斯":
-                envoy.atk_boost = min(1.50, envoy.atk_boost + 0.30)
-            team0.append(envoy)
+        envoy_specs = {
+            "终愿希望·夏因": ("无终轮回·正理", 6862, True),
+            "终骸噬神·薄伽丘": ("万界寻观·塔梨", 7346, True),
+            "恒规秩序·龙尊": ("恒规秩序·龙尊", 7356, False),
+        }
+        if cname in envoy_specs:
+            comp_name, comp_rid, as_envoy = envoy_specs[cname]
+            if comp_name in pets:
+                comp = build_unit(
+                    comp_name,
+                    pets[comp_name],
+                    uid=(190 + idx) if as_envoy else (210 + idx),
+                    team_id=0,
+                    x=x,
+                    y=y,
+                    race_id=comp_rid,
+                    hero_boost=has_hero,
+                    full_stars=full_stars,
+                )
+                if as_envoy:
+                    comp.is_envoy = True
+                    comp.envoy_owner_uid = u.uid
+                if active_hero == "天鹰守域·阿瑞斯":
+                    comp.atk_boost = min(1.50, comp.atk_boost + 0.30)
+                team0.append(comp)
         if cname in SOUL_NAME_TO_PBID and soul0 is None:
             soul0 = SoulState(0, get_resonance_rule(SOUL_NAME_TO_PBID[cname]), owner_uid=uid)
     return team0, soul0

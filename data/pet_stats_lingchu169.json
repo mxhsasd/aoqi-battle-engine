@@ -39,14 +39,14 @@
       "atk": 998725.0,
       "def_val": 497091.0,
       "speed": 1490.0,
-      "crit_rate": 0.6,
-      "anti_crit_rate": 0.0,
-      "hit_rate": 1.12,
-      "dodge_rate": 0.0,
-      "pierce_rate": 0.88,
-      "block_rate": 0.0,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 0.97,
+      "anti_crit_rate": 1.58,
+      "hit_rate": 2.34,
+      "dodge_rate": 0.4,
+      "pierce_rate": 0.38,
+      "block_rate": 2.18,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "神寓天命·女帝": {
@@ -63,14 +63,14 @@
       "atk": 998725.0,
       "def_val": 497091.0,
       "speed": 1490.0,
-      "crit_rate": 0.6,
-      "anti_crit_rate": 0.0,
-      "hit_rate": 1.12,
-      "dodge_rate": 0.0,
-      "pierce_rate": 0.88,
-      "block_rate": 0.0,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 0.97,
+      "anti_crit_rate": 1.58,
+      "hit_rate": 2.34,
+      "dodge_rate": 0.4,
+      "pierce_rate": 0.38,
+      "block_rate": 2.18,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "奇迹炽煌·龙炎": {
@@ -93,8 +93,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 2.18,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "无尽天命·我自不休": {
@@ -117,8 +117,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.62,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "辉金龙皇·阿瑞斯": {
@@ -141,8 +141,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "造化凝时·弥娅": {
@@ -213,8 +213,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "天鹰守域·阿瑞斯": {
@@ -237,8 +237,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.9,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "苍芜灵王·阿瑞斯": {
@@ -261,8 +261,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 0.3,
       "block_rate": 1.82,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 76.0,
       "is_low_build": false
     },
     "造赋王者·以撒": {
@@ -285,8 +285,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.9,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "苍啸八荒·天蛮王": {
@@ -357,8 +357,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.62,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 196.0,
       "is_low_build": false
     },
     "虚构神权·奈非利塔": {
@@ -381,8 +381,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 264.0,
       "is_low_build": false
     },
     "坚毅磐心·炼金": {
@@ -501,8 +501,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 2.18,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "万始归终·极": {
@@ -521,7 +521,7 @@
       "speed": 1541.0,
       "crit_rate": 0.25,
       "anti_crit_rate": 2.1,
-      "hit_rate": 2.25,
+      "hit_rate": 2.26,
       "dodge_rate": 0.32,
       "pierce_rate": 0.3,
       "block_rate": 2.1,
@@ -549,8 +549,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.02,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "炽狱狂神·龙炎": {
@@ -567,14 +567,14 @@
       "atk": 899564.0,
       "def_val": 468954.0,
       "speed": 1507.0,
-      "crit_rate": 0.84,
-      "anti_crit_rate": 0.88,
-      "hit_rate": 0.24,
-      "dodge_rate": 0.0,
-      "pierce_rate": 1.12,
-      "block_rate": 0.88,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 0.31,
+      "anti_crit_rate": 2.18,
+      "hit_rate": 2.34,
+      "dodge_rate": 0.4,
+      "pierce_rate": 0.38,
+      "block_rate": 1.9,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "圣洁安愈·爱心": {
@@ -597,8 +597,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "至高王者·龙尊": {
@@ -621,8 +621,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.5,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 172.0,
       "is_low_build": false
     },
     "成仁烛烬·坎德尔": {
@@ -645,8 +645,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.9,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "玄冕圣璨·无烬": {
@@ -669,8 +669,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 0.62,
       "block_rate": 1.22,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 76.0,
       "is_low_build": false
     },
     "终湮魔誓·路因加德": {
@@ -693,8 +693,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.9,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "长生济世·药郎": {
@@ -717,8 +717,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "殛魔御厄·安": {
@@ -741,8 +741,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "万界寻观·塔梨": {
@@ -765,8 +765,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "执辉圣骑士·白起": {
@@ -789,8 +789,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 0.3,
       "block_rate": 0.9,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 200.0,
       "is_low_build": false
     },
     "堕王残冕·阿洛伊斯": {
@@ -813,8 +813,8 @@
       "dodge_rate": 0.88,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 220.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "蛇心之缚·瑟柏娜": {
@@ -837,8 +837,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.02,
       "block_rate": 2.18,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "蛇心缠缚·瑟柏娜": {
@@ -861,8 +861,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.02,
       "block_rate": 2.18,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "时溯王者·时空": {
@@ -885,8 +885,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "曜冥圣魔·大天使": {
@@ -909,8 +909,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "绮梦沉沦·盖西瑞": {
@@ -933,8 +933,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "造物铸生·以撒": {
@@ -957,8 +957,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.02,
       "block_rate": 1.86,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "玄秘洞微·玄皇": {
@@ -981,8 +981,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.02,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "断界终湮·路因加德": {
@@ -1029,8 +1029,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.98,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "云娲霞身·女娲": {
@@ -1053,8 +1053,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.34,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "万象虚允·奈非利塔": {
@@ -1077,8 +1077,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "铠甲勇士·炎龙侠": {
@@ -1101,8 +1101,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.98,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "彷徨之风·泽非尔": {
@@ -1125,8 +1125,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "谋定千算·诸葛亮": {
@@ -1149,8 +1149,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "至元御寰·极": {
@@ -1167,14 +1167,14 @@
       "atk": 959207.0,
       "def_val": 463151.0,
       "speed": 1524.0,
-      "crit_rate": 0.0,
-      "anti_crit_rate": 0.88,
-      "hit_rate": 0.0,
-      "dodge_rate": 0.0,
-      "pierce_rate": 0.0,
-      "block_rate": 0.6,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 0.73,
+      "anti_crit_rate": 1.94,
+      "hit_rate": 2.94,
+      "dodge_rate": 0.4,
+      "pierce_rate": 1.02,
+      "block_rate": 1.3,
+      "enhance_point": 100.0,
+      "resist_point": 144.0,
       "is_low_build": false
     },
     "圣佑御魂·暗黑": {
@@ -1221,8 +1221,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "弑灭魔神·修尔": {
@@ -1245,8 +1245,8 @@
       "dodge_rate": 2.2,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 550.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "湮星天翼·碎空": {
@@ -1269,8 +1269,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.62,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "紫宸华绶·菲娜娜": {
@@ -1293,8 +1293,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.46,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "燎狮王者·龙炎": {
@@ -1317,8 +1317,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 1.54,
       "block_rate": 1.22,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 140.0,
       "is_low_build": false
     },
     "欢悦之神·乐蒂": {
@@ -1365,8 +1365,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "黯轨巡弋·帝释天": {
@@ -1389,8 +1389,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.42,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "因缘自渡·满月": {
@@ -1413,8 +1413,8 @@
       "dodge_rate": 0.92,
       "pierce_rate": 0.78,
       "block_rate": 0.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 230.0,
+      "resist_point": 112.0,
       "is_low_build": false
     },
     "铁舰烽巡·希罗德": {
@@ -1437,8 +1437,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 0.3,
       "block_rate": 1.52,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 76.0,
       "is_low_build": false
     },
     "破晓魔王·莉莉丝": {
@@ -1461,8 +1461,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 0.3,
       "block_rate": 0.6,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 112.0,
       "is_low_build": false
     },
     "圣翎启世·夕": {
@@ -1485,8 +1485,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 208.0,
       "is_low_build": false
     },
     "澄辉龙魂·光明王": {
@@ -1533,8 +1533,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.42,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "业火虚无·伏妖": {
@@ -1557,8 +1557,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.42,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "撼空龙皇·修尔": {
@@ -1581,8 +1581,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 1.26,
       "block_rate": 0.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 76.0,
       "is_low_build": false
     },
     "玄黑生暗·伊西多": {
@@ -1599,14 +1599,14 @@
       "atk": 1062168.0,
       "def_val": 375436.0,
       "speed": 1641.0,
-      "crit_rate": 0.81,
-      "anti_crit_rate": 0.0,
-      "hit_rate": 0.0,
-      "dodge_rate": 0.0,
-      "pierce_rate": 1.08,
-      "block_rate": 0.0,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 0.97,
+      "anti_crit_rate": 0.38,
+      "hit_rate": 2.34,
+      "dodge_rate": 0.4,
+      "pierce_rate": 1.34,
+      "block_rate": 0.38,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "煌耀璨金·龙尊": {
@@ -1653,8 +1653,8 @@
       "dodge_rate": 2.36,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 590.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "陨灭无生·法纳斯": {
@@ -1677,8 +1677,8 @@
       "dodge_rate": 2.36,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 590.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "奇迹黯影·修尔": {
@@ -1701,8 +1701,8 @@
       "dodge_rate": 0.72,
       "pierce_rate": 1.86,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 180.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "幻月绽星·诺雅": {
@@ -1719,14 +1719,14 @@
       "atk": 974654.0,
       "def_val": 373859.0,
       "speed": 1524.0,
-      "crit_rate": 0.73,
-      "anti_crit_rate": 1.94,
+      "crit_rate": 1.42,
+      "anti_crit_rate": 0.38,
       "hit_rate": 2.34,
       "dodge_rate": 0.4,
-      "pierce_rate": 0.38,
-      "block_rate": 1.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "pierce_rate": 1.34,
+      "block_rate": 0.38,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "夜影狼主·修尔": {
@@ -1749,8 +1749,8 @@
       "dodge_rate": 2.2,
       "pierce_rate": 1.02,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 550.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "赤妖劫火·御神": {
@@ -1773,8 +1773,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.98,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "万灵圣冕·究": {
@@ -1797,8 +1797,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.1,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "万灵神冕·究": {
@@ -1821,8 +1821,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.1,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "御命神冕·梵天": {
@@ -1845,8 +1845,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.1,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "炽心莲座·末炎": {
@@ -1935,14 +1935,14 @@
       "atk": 1097621.0,
       "def_val": 356640.0,
       "speed": 1593.0,
-      "crit_rate": 0.69,
-      "anti_crit_rate": 0.0,
-      "hit_rate": 0.32,
-      "dodge_rate": 0.0,
-      "pierce_rate": 0.92,
-      "block_rate": 0.0,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 1.6,
+      "anti_crit_rate": 0.38,
+      "hit_rate": 4.14,
+      "dodge_rate": 0.4,
+      "pierce_rate": 0.94,
+      "block_rate": 0.38,
+      "enhance_point": 100.0,
+      "resist_point": 264.0,
       "is_low_build": false
     },
     "青穹掠风·阿特拉斯": {
@@ -1965,8 +1965,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 0.3,
       "block_rate": 1.32,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 76.0,
       "is_low_build": false
     },
     "神昼光冕·拉斐尔": {
@@ -1989,8 +1989,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 208.0,
       "is_low_build": false
     },
     "残像美神·玻丽娅": {
@@ -2013,8 +2013,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.02,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 208.0,
       "is_low_build": false
     },
     "岩风荒原·泰德": {
@@ -2037,8 +2037,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.02,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "创始开初·昆吾": {
@@ -2061,8 +2061,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.86,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "创启元煌·昆吾": {
@@ -2085,8 +2085,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.86,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "日月临曦·诺雅": {
@@ -2157,8 +2157,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.94,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "极睿知渊·哆啦": {
@@ -2205,8 +2205,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 1.54,
       "block_rate": 0.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 140.0,
       "is_low_build": false
     },
     "万血之冠·薇斯佩拉": {
@@ -2253,8 +2253,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "魔噬血战·冥皇": {
@@ -2277,8 +2277,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "命尽葬神·我自不动": {
@@ -2301,8 +2301,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 144.0,
       "is_low_build": false
     },
     "诛恶神雷·星格": {
@@ -2325,8 +2325,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 1.54,
       "block_rate": 0.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 76.0,
       "is_low_build": false
     },
     "神剑重锋·龙神": {
@@ -2349,8 +2349,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.98,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "赤曜烈阳·龙君焰": {
@@ -2373,8 +2373,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "溯游洄梦·弥梦离": {
@@ -2397,8 +2397,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 0.3,
       "block_rate": 1.5,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 200.0,
       "is_low_build": false
     },
     "溯游忆梦·弥梦离": {
@@ -2421,8 +2421,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 0.3,
       "block_rate": 1.5,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 200.0,
       "is_low_build": false
     },
     "拾光闲庭·伊丽莎白": {
@@ -2445,8 +2445,8 @@
       "dodge_rate": 1.4,
       "pierce_rate": 1.54,
       "block_rate": 0.9,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 350.0,
+      "resist_point": 76.0,
       "is_low_build": false
     },
     "万圣奇境·卡拉": {
@@ -2469,8 +2469,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "芙蓉国色·大乔": {
@@ -2493,8 +2493,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "夜羽冥黯·洛世琦": {
@@ -2517,8 +2517,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.62,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 172.0,
       "is_low_build": false
     },
     "薄暮夙夜·末炎": {
@@ -2535,14 +2535,14 @@
       "atk": 925564.0,
       "def_val": 353687.0,
       "speed": 1585.0,
-      "crit_rate": 0.45,
-      "anti_crit_rate": 0.0,
-      "hit_rate": 0.0,
-      "dodge_rate": 0.0,
-      "pierce_rate": 0.6,
-      "block_rate": 0.0,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 0.97,
+      "anti_crit_rate": 0.38,
+      "hit_rate": 2.98,
+      "dodge_rate": 0.88,
+      "pierce_rate": 1.94,
+      "block_rate": 0.38,
+      "enhance_point": 220.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "大漠沙海·洛萨": {
@@ -2565,8 +2565,8 @@
       "dodge_rate": 1.48,
       "pierce_rate": 0.98,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 370.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "光照圣辉·元皇": {
@@ -2589,8 +2589,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "幻彩画境·缪斯": {
@@ -2613,8 +2613,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.02,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "渊尽诡述·薄伽丘": {
@@ -2637,8 +2637,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "圣空镇世·斗战胜佛": {
@@ -2661,8 +2661,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.86,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "幽忆凝愁·弥梦离": {
@@ -2685,8 +2685,8 @@
       "dodge_rate": 1.84,
       "pierce_rate": 0.98,
       "block_rate": 0.34,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 460.0,
+      "resist_point": 144.0,
       "is_low_build": false
     },
     "凛冬之心·阿里阿德涅": {
@@ -2709,8 +2709,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 144.0,
       "is_low_build": false
     },
     "圣意解神·赤": {
@@ -2733,8 +2733,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 144.0,
       "is_low_build": false
     },
     "圣意解神·亦": {
@@ -2757,8 +2757,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 144.0,
       "is_low_build": false
     },
     "甜心焦点·茜茜": {
@@ -2781,8 +2781,8 @@
       "dodge_rate": 0.88,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 220.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "奇迹誓主·蜜蕊可": {
@@ -2801,7 +2801,7 @@
       "speed": 1619.0,
       "crit_rate": 1.6,
       "anti_crit_rate": 0.38,
-      "hit_rate": 4.05,
+      "hit_rate": 4.06,
       "dodge_rate": 0.4,
       "pierce_rate": 0.62,
       "block_rate": 0.38,
@@ -2871,14 +2871,14 @@
       "atk": 1215848.0,
       "def_val": 386270.0,
       "speed": 1547.0,
-      "crit_rate": 0.42,
-      "anti_crit_rate": 0.64,
-      "hit_rate": 0.64,
-      "dodge_rate": 0.0,
-      "pierce_rate": 0.0,
-      "block_rate": 0.6,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 1.96,
+      "anti_crit_rate": 0.38,
+      "hit_rate": 2.58,
+      "dodge_rate": 0.4,
+      "pierce_rate": 2.58,
+      "block_rate": 0.38,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "创界神玄·昆仑": {
@@ -2949,8 +2949,8 @@
       "dodge_rate": 0.88,
       "pierce_rate": 1.02,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 220.0,
+      "resist_point": 148.0,
       "is_low_build": false
     },
     "终愿希望·夏因": {
@@ -2973,8 +2973,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.94,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "天刑罪裁·龙尊": {
@@ -3069,8 +3069,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.58,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "星航·无限未来": {
@@ -3093,8 +3093,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "远航·无限未来": {
@@ -3117,8 +3117,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "无上绝武·无敌": {
@@ -3189,8 +3189,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.18,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "极耀涤穹·龙尊": {
@@ -3237,8 +3237,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.34,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 196.0,
       "is_low_build": false
     },
     "正序执律·秩序": {
@@ -3255,14 +3255,14 @@
       "atk": 1082657.0,
       "def_val": 371153.0,
       "speed": 1597.0,
-      "crit_rate": 0.0,
-      "anti_crit_rate": 0.48,
-      "hit_rate": 0.36,
-      "dodge_rate": 0.0,
-      "pierce_rate": 0.0,
-      "block_rate": 0.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 1.84,
+      "anti_crit_rate": 0.38,
+      "hit_rate": 4.06,
+      "dodge_rate": 0.4,
+      "pierce_rate": 1.82,
+      "block_rate": 0.38,
+      "enhance_point": 100.0,
+      "resist_point": 256.0,
       "is_low_build": false
     },
     "擎穹凰临·诺亚": {
@@ -3279,14 +3279,14 @@
       "atk": 1069871.0,
       "def_val": 383971.0,
       "speed": 1535.0,
-      "crit_rate": 0.36,
-      "anti_crit_rate": 0.0,
-      "hit_rate": 0.0,
-      "dodge_rate": 0.0,
-      "pierce_rate": 1.08,
-      "block_rate": 0.0,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 1.54,
+      "anti_crit_rate": 0.38,
+      "hit_rate": 2.34,
+      "dodge_rate": 0.4,
+      "pierce_rate": 2.1,
+      "block_rate": 0.38,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "超凡无双·超能": {
@@ -3309,8 +3309,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.34,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "星宙超神·龙尊": {
@@ -3333,8 +3333,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.58,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "执御次元·龙尊": {
@@ -3357,8 +3357,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 1.58,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 208.0,
       "is_low_build": false
     },
     "无终轮回·正理": {
@@ -3381,8 +3381,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.42,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "无尽轮回·正理": {
@@ -3405,8 +3405,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.42,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "星冕圣王·帝释天": {
@@ -3453,8 +3453,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.58,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 256.0,
       "is_low_build": false
     },
     "兔兔星辉·天兔座": {
@@ -3477,8 +3477,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 0.38,
       "block_rate": 0.98,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "奇迹光衍·诺亚": {
@@ -3501,8 +3501,8 @@
       "dodge_rate": 0.88,
       "pierce_rate": 2.58,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 220.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "湮灭守望·龙尊": {
@@ -3525,8 +3525,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 2.26,
       "block_rate": 0.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 164.0,
       "is_low_build": false
     },
     "时朔天神·诺亚": {
@@ -3549,8 +3549,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.7,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "斩灭诸恶·正义": {
@@ -3567,14 +3567,14 @@
       "atk": 1019365.0,
       "def_val": 362930.0,
       "speed": 1530.0,
-      "crit_rate": 0.42,
-      "anti_crit_rate": 0.0,
-      "hit_rate": 0.0,
-      "dodge_rate": 0.48,
-      "pierce_rate": 0.64,
-      "block_rate": 0.0,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 1.54,
+      "anti_crit_rate": 0.38,
+      "hit_rate": 2.34,
+      "dodge_rate": 0.88,
+      "pierce_rate": 2.1,
+      "block_rate": 0.38,
+      "enhance_point": 220.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "天秤之冕·正义": {
@@ -3591,14 +3591,14 @@
       "atk": 1019365.0,
       "def_val": 362930.0,
       "speed": 1530.0,
-      "crit_rate": 0.42,
-      "anti_crit_rate": 0.0,
-      "hit_rate": 0.0,
-      "dodge_rate": 0.48,
-      "pierce_rate": 0.64,
-      "block_rate": 0.0,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 1.54,
+      "anti_crit_rate": 0.38,
+      "hit_rate": 2.34,
+      "dodge_rate": 0.88,
+      "pierce_rate": 2.1,
+      "block_rate": 0.38,
+      "enhance_point": 220.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "寂暗神终·尤列尔": {
@@ -3645,8 +3645,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 1.86,
       "block_rate": 0.3,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 76.0,
       "is_low_build": false
     },
     "渊夜无终·超神": {
@@ -3669,8 +3669,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 1.86,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 232.0,
       "is_low_build": false
     },
     "眠月王者·诺雅": {
@@ -3693,8 +3693,8 @@
       "dodge_rate": 0.88,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 220.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "封魔镇魄·黛安娜": {
@@ -3717,8 +3717,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.18,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 256.0,
       "is_low_build": false
     },
     "封魔安魂·黛安娜": {
@@ -3741,8 +3741,8 @@
       "dodge_rate": 0.4,
       "pierce_rate": 2.18,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 100.0,
+      "resist_point": 256.0,
       "is_low_build": false
     },
     "奥秘栖心·小亚咪": {
@@ -3789,8 +3789,8 @@
       "dodge_rate": 0.88,
       "pierce_rate": 2.18,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 220.0,
+      "resist_point": 196.0,
       "is_low_build": false
     },
     "壮志承运·青云": {
@@ -3831,14 +3831,14 @@
       "atk": 1013565.0,
       "def_val": 359785.0,
       "speed": 1596.0,
-      "crit_rate": 0.54,
-      "anti_crit_rate": 0.0,
-      "hit_rate": 0.72,
-      "dodge_rate": 0.0,
-      "pierce_rate": 0.0,
-      "block_rate": 0.0,
-      "enhance_point": null,
-      "resist_point": null,
+      "crit_rate": 0.73,
+      "anti_crit_rate": 0.38,
+      "hit_rate": 2.34,
+      "dodge_rate": 2.2,
+      "pierce_rate": 1.94,
+      "block_rate": 0.98,
+      "enhance_point": 550.0,
+      "resist_point": 84.0,
       "is_low_build": false
     },
     "杀神戮魂·死令": {
@@ -3861,8 +3861,8 @@
       "dodge_rate": 1.0,
       "pierce_rate": 1.22,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 250.0,
+      "resist_point": 108.0,
       "is_low_build": false
     },
     "千金铸运·金玉": {
@@ -3885,8 +3885,8 @@
       "dodge_rate": 0.32,
       "pierce_rate": 0.3,
       "block_rate": 0.6,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 80.0,
+      "resist_point": 112.0,
       "is_low_build": false
     },
     "血烬堕天·路西法": {
@@ -3909,8 +3909,8 @@
       "dodge_rate": 0.88,
       "pierce_rate": 1.62,
       "block_rate": 0.38,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 220.0,
+      "resist_point": 232.0,
       "is_low_build": false
     },
     "梦蝶华舞·潘多拉": {
@@ -3933,8 +3933,8 @@
       "dodge_rate": 0.28,
       "pierce_rate": 0.26,
       "block_rate": 0.26,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 70.0,
+      "resist_point": 72.0,
       "is_low_build": false
     },
     "创界守域·界皇": {
@@ -3957,8 +3957,8 @@
       "dodge_rate": 0.16,
       "pierce_rate": 0.14,
       "block_rate": 0.14,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 40.0,
+      "resist_point": 60.0,
       "is_low_build": false
     },
     "果宝特攻·魔霸天王": {
@@ -3981,8 +3981,8 @@
       "dodge_rate": 0.16,
       "pierce_rate": 0.14,
       "block_rate": 0.16,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 40.0,
+      "resist_point": 60.0,
       "is_low_build": true
     },
     "枯荣之实·希里欧斯": {
@@ -4005,8 +4005,8 @@
       "dodge_rate": 0.16,
       "pierce_rate": 0.14,
       "block_rate": 0.14,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 40.0,
+      "resist_point": 60.0,
       "is_low_build": true
     },
     "神魔无极·修诺": {
@@ -4029,8 +4029,8 @@
       "dodge_rate": 0.16,
       "pierce_rate": 0.14,
       "block_rate": 0.14,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 40.0,
+      "resist_point": 60.0,
       "is_low_build": true
     },
     "果宝特攻·果宝战神": {
@@ -4053,8 +4053,8 @@
       "dodge_rate": 0.16,
       "pierce_rate": 0.14,
       "block_rate": 0.14,
-      "enhance_point": null,
-      "resist_point": null,
+      "enhance_point": 40.0,
+      "resist_point": 60.0,
       "is_low_build": true
     }
   },
