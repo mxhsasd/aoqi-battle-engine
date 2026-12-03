@@ -30,6 +30,37 @@ def _grant_lingdun(unit: Unit, pct_of_base: float) -> float:
     return val
 
 
+@register_race(5992)
+class HuguangHandler(SkillHandler):
+    def get_skill_spec(self, engine, unit, is_super):
+        if is_super:
+            return SkillSpec(mult_pct=200.0, vigour_absorb=100)
+        return super().get_skill_spec(engine, unit, is_super)
+
+    def on_after_cast(self, engine, unit, is_super, results):
+        if is_super:
+            engine.add_soul(unit.team_id, 2, f"{unit.name}超杀+2魂")
+
+
+@register_race(6236)
+class TulusHandler(SkillHandler):
+    def get_skill_spec(self, engine, unit, is_super):
+        return SkillSpec(mult_pct=0.0, support_only=True)
+
+    def on_after_cast(self, engine, unit, is_super, results):
+        side = engine.sides[unit.team_id]
+        shield = 0
+        if is_super and unit.skill_budgets.get("tulus_shield", 0) < 3:
+            unit.skill_budgets["tulus_shield"] = unit.skill_budgets.get("tulus_shield", 0) + 1
+            magic_atk = unit.matk if unit.patk or unit.matk else unit.atk
+            shield = round((unit.hp_max + magic_atk) * 0.50)
+        for row in range(3):
+            ally = side.front_alive_in_row(row, exclude_hidden=False)
+            if ally is not None:
+                ally.vigour = min(130, ally.vigour + (50 if is_super else 30))
+                ally.shield_att += shield
+
+
 @register_race(7517, 7518, 7519, 7520, 7521, 7522)
 class HuanglinNoahHandler(SkillHandler):
     """擎穹凰临及皮肤：双目标、固伤1500、每大回合首次攻击降气。"""

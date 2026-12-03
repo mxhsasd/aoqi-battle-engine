@@ -631,7 +631,14 @@ class BattleEngine:
                         tgt.skill_budgets.pop("focus_hits_left", None)
                     else:
                         tgt.skill_budgets["focus_hits_left"] = left
-            if not tgt.is_lingchu() and not hr.dodged and hr.to_hp > 0:
+            absorb = spec.vigour_absorb if not hr.dodged else 0
+            if absorb:
+                # 吸收结算在目标本次受击回气之前；击杀不阻止吸收。
+                if not ({"免疫气势降低", "immune_vigour_down"} & tgt.flags):
+                    tgt.vigour = max(0, tgt.vigour - absorb)
+                unit.vigour = min(130, unit.vigour + absorb)
+            if (not tgt.is_lingchu() and not hr.dodged and hr.to_hp > 0
+                    and not (absorb and hr.died)):
                 tgt.vigour = min(130, tgt.vigour + 25)
             if hr.died:
                 newly_dead.append(tgt)
