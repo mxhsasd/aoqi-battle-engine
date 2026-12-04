@@ -677,7 +677,8 @@ class BattleEngine:
                 tgt.vigour = min(130, tgt.vigour + 25)
             if hr.died:
                 newly_dead.append(tgt)
-            if hr.died or hr.revived:
+                # 解神击杀奖励只在「真正击杀」（无复生可触发）时结算；
+                # 仅打出复生（hr.revived）不算击杀，不应触发。
                 jieshen_on_marked_kill(unit, tgt)
             hero_fx.on_after_hit(self, tgt, not hr.dodged)
             handler.on_after_hit(self, unit, tgt, hr, is_super)

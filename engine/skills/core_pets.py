@@ -1200,8 +1200,6 @@ class BogaqiuHandler(SkillHandler):
         if "龙尊权能" in unit.flags:
             unit.dmg_red = min(0.60, unit.dmg_red + 0.30)
             _grant_lingdun(unit, 1.0)
-            if bs is not None or 41409 in unit.initial_buff_ids:
-                unit.skill_budgets["tunshi_lingli"] = 3
             if bs is not None:
                 unit.no_damage += 3
             unit.add_status(
@@ -1222,21 +1220,28 @@ class BogaqiuHandler(SkillHandler):
         return SkillSpec(mult_pct=200.0)
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
-        shield_count = unit.skill_budgets.get("bogaqiu_shield", 0)
-        if not is_super or shield_count >= 3:
+        if not is_super:
             return
-        unit.skill_budgets["bogaqiu_shield"] = shield_count + 1
-        _grant_lingdun(unit, 0.60)
+        # 灵盾与骸笔成界是两条独立的「最多3次」机制，各用独立计数器。
+        shield_count = unit.skill_budgets.get("bogaqiu_shield", 0)
+        if shield_count < 3:
+            unit.skill_budgets["bogaqiu_shield"] = shield_count + 1
+            _grant_lingdun(unit, 0.60)
         if "龙尊权能" in unit.flags:
-            unit.add_status(
-                StatusInstance(
-                    name="骸笔成界",
-                    tier=EffectTier.LINGCHU,
-                    polarity="lingchu_pos",
-                    remaining_turns=2,
-                    timing_unit="enemy_pr",
+            bi_count = unit.skill_budgets.get("bogaqiu_bichengjie", 0)
+            if bi_count < 3:
+                unit.skill_budgets["bogaqiu_bichengjie"] = bi_count + 1
+                # 同名状态刷新持续时间而非叠加新实例（refresh_on_reapply）。
+                unit.add_status(
+                    StatusInstance(
+                        name="骸笔成界",
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_pos",
+                        remaining_turns=2,
+                        timing_unit="enemy_pr",
+                        refresh_on_reapply=True,
+                    )
                 )
-            )
 
     def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
         if ended_team_id != unit.team_id and unit.alive and unit.has_status("骸笔成界"):

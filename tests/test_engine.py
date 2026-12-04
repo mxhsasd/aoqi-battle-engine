@@ -626,7 +626,6 @@ class TestAoqiBattleEngine(unittest.TestCase):
         r_bo = strike(att, bo, 200.0, force_crit=False, force_block=False, force_dodge=False)
         self.assertEqual(r_bo.absorbed_att, 0)
         self.assertEqual(bo.skill_budgets["shishen_br_cnt"], 1)
-        self.assertEqual(bo.skill_budgets.get("tunshi_lingli", 0), 0)
 
         # 3. [虚构灵力] 受到致命伤前获200万灵盾免死
         naifei = make_unit(4, "奈非", team=0, hp=500_000, hp_max=5_000_000)
@@ -649,7 +648,6 @@ class TestAoqiBattleEngine(unittest.TestCase):
                      force_block=False, force_dodge=False)
 
         self.assertEqual(tgt.skill_budgets["shishen_br_cnt"], 1)
-        self.assertEqual(tgt.skill_budgets["tunshi_lingli"], 1)
         self.assertEqual(hit.absorbed_att, 50_000)
         self.assertEqual(tgt.shield_att, 0)
 
@@ -667,7 +665,6 @@ class TestAoqiBattleEngine(unittest.TestCase):
 
         self.assertEqual(hit.absorbed_att, 0)
         self.assertEqual(tgt.shield_att, 250_000)
-        self.assertEqual(tgt.skill_budgets["tunshi_lingli"], 1)
 
     def test_shishen_shield_uses_post_mitigation_damage_before_regular_shield(self):
         from engine.models import EffectTier, StatusInstance
@@ -683,7 +680,6 @@ class TestAoqiBattleEngine(unittest.TestCase):
 
         self.assertEqual(hit.absorbed_att, 0)
         self.assertEqual(tgt.shield_att, 500_000)
-        self.assertEqual(tgt.skill_budgets["tunshi_lingli"], 1)
 
     def test_wuji_lingli_thresholds_and_big_round_reset(self):
         from engine.skills.core_pets import JiZhiyuanHandler
@@ -855,14 +851,35 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(empowered_bgq.dmg_red, 0.60)
         self.assertEqual(empowered_bgq.shield_att, 1_000_000)
         self.assertTrue(empowered_bgq.has_status("噬神灵界"))
-        self.assertEqual(empowered_bgq.skill_budgets.get("tunshi_lingli", 0), 0)
         handler.on_after_cast(empowered_engine, empowered_bgq, True, [])
         self.assertTrue(empowered_bgq.has_status("骸笔成界"))
 
         replay_bgq = make_unit(36, plain_bgq.name, race_id=6764, from_replay=True, initial_buff_ids=[41409])
         replay_engine = BattleEngine([replay_bgq], [make_unit(37, "敌", team=1)])
         replay_engine._phase_battle_enter()
-        self.assertEqual(replay_bgq.skill_budgets.get("tunshi_lingli"), 3)
+
+    def test_bogaqiu_bichengjie_dedup_and_independent_shield_counter(self):
+        # P2: 骸笔成界多次超杀应刷新同一实例而非叠加；灵盾与骸笔成界各用独立「3次」计数器。
+        from engine.skills.registry import get_handler_for_unit
+        bgq = make_unit(40, "[灵初]终骸噬神·薄伽丘", team=0, race_id=6764,
+                        hp=1_000_000, hp_max=1_000_000)
+        bgq.flags.add("龙尊权能")
+        eng = BattleEngine([bgq], [make_unit(41, "敌", team=1)])
+        eng._phase_battle_enter()
+        handler = get_handler_for_unit(bgq.race_id, bgq.name)
+        base_shield = bgq.shield_att  # 入场100%灵盾
+        for _ in range(3):
+            handler.on_after_cast(eng, bgq, True, [])
+        # 骸笔成界只保留一个实例（去重），不是 3 个。
+        self.assertEqual(sum(1 for s in bgq.statuses if s.name == "骸笔成界"), 1)
+        # 灵盾累计 3 次 ×60% = 1.8 倍基础血，且与骸笔成界次数解耦。
+        self.assertEqual(bgq.shield_att, base_shield + 3 * 600_000)
+        self.assertEqual(bgq.skill_budgets.get("bogaqiu_shield"), 3)
+        self.assertEqual(bgq.skill_budgets.get("bogaqiu_bichengjie"), 3)
+        # 第 4 次超杀：两者均已达上限，不再增加。
+        handler.on_after_cast(eng, bgq, True, [])
+        self.assertEqual(bgq.shield_att, base_shield + 3 * 600_000)
+        self.assertEqual(sum(1 for s in bgq.statuses if s.name == "骸笔成界"), 1)
 
     def test_44_contract_speed_and_weisipeila_revive(self):
         # 1. 契约兽不计入开局抢先手速度
@@ -1316,7 +1333,6 @@ class TestAoqiBattleEngine(unittest.TestCase):
         eng_a._phase_big_round_start(1)
         self.assertAlmostEqual(b_at.anti_crit_rate, 0.70)
         self.assertEqual(int(b_at.block_point), 400)
-        self.assertEqual(b_at.skill_budgets.get("tunshi_lingli"), 3)
 
         # 3. 塔梨书灵：+50%血上限且拥有[强化受伤降低]
         b_tl = make_unit(5, "[灵初]终骸噬神·薄伽丘", team=0, race_id=6764, hp=1_000_000, hp_max=1_000_000)

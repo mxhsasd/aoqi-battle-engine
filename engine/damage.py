@@ -425,8 +425,6 @@ def strike(
             tgt.shield_att = max(0.0, tgt.shield_att - remain)
             if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
                 tgt.focus = None
-            if remain > 0:
-                tgt.skill_budgets["tunshi_lingli"] = tgt.skill_budgets.get("tunshi_lingli", 0) + 1
             res.log.append(f"噬神护盾抵扣{used:,.0f}，剩余{remain:,.0f}转化")
 
         if tgt.star_guard_mode == "hp_only" and tgt.star_guard_rate:

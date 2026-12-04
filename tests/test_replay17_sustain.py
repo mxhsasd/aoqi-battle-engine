@@ -76,7 +76,9 @@ class Replay17SustainTests(unittest.TestCase):
         self.assertEqual(controller.skill_budgets["jieshen_lingli"], 1)
         self.assertEqual([charge.pct for charge in controller.death_revives], [0.50, 1.0])
 
-    def test_marked_death_grants_two_lingli_and_turn_end_applies_next_cast_confusion(self):
+    def test_marked_revive_is_not_a_kill_and_grants_no_lingli_or_confusion(self):
+        # 口径收紧：仅打出复生（hr.revived）不算击杀，解神不应获得灵力、
+        # 不应降敌魂、不应触发下次出手迷惑。真正击杀另见 test_marked_enemy_kill_grants_two_lingli。
         controller = Unit(1, 7546, "解神", 0, 0, 0, vigour=0, atk=1_000_000)
         controller.statuses.append(StatusInstance("解神掌控", source_unit_id=1))
         marked = Unit(2, 9001, "标记者", 1, 0, 0, hp=10_000, hp_max=10_000)
@@ -92,15 +94,14 @@ class Replay17SustainTests(unittest.TestCase):
         engine._run_full_turn(0, controller)
         self.assertTrue(engine.log.steps[-1].hits[0].revived)
         self.assertFalse(marked.first_death_paid)
-        self.assertEqual(controller.skill_budgets["jieshen_lingli"], 0)
-        self.assertEqual([charge.pct for charge in controller.death_revives], [0.50, 1.0])
+        # 复生不计击杀：无灵力、无额外复生、无迷惑待结算。
+        self.assertEqual(controller.skill_budgets.get("jieshen_lingli", 0), 0)
+        self.assertEqual([charge.pct for charge in controller.death_revives], [0.50])
         self.assertNotIn("jieshen_lingli", other_controller.skill_budgets)
-        self.assertEqual(engine._jieshen_confuse_pending, {1})
+        self.assertFalse(engine._jieshen_confuse_pending)
 
         engine._run_full_turn(1, ally)
         self.assertFalse(engine._jieshen_confuse_pending)
-        self.assertEqual([hit.target_uid for step in engine.log.steps[1:] for hit in step.hits],
-                         [ally.uid, ally.uid])
         self.assertFalse(ally.has_status("灵力迷惑"))
 
     def test_marked_unit_defeating_itself_grants_only_marked_super_reward(self):
