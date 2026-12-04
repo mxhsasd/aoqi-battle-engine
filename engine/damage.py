@@ -487,6 +487,13 @@ def strike(
                     s.remaining_turns = (s.remaining_turns or 0) - 1
                     if s.remaining_turns > 0:
                         kept_statuses.append(s)
+                    else:
+                        # 4 次受击用尽：恢复被扣掉的防暴率（加法减多少就还多少）
+                        delta = s.meta.get("anti_crit_delta", 0.0)
+                        restored = tgt.anti_crit_rate + delta
+                        if tgt.base_anti_crit_rate is not None:
+                            restored = min(restored, tgt.base_anti_crit_rate)
+                        tgt.anti_crit_rate = restored
                 else:
                     kept_statuses.append(s)
             tgt.statuses = kept_statuses

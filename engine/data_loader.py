@@ -280,7 +280,13 @@ def extract_reports(data: Any) -> List[Dict[str, Any]]:
     raise ValueError("不支持的战报结构：需要 br、or/fr、reports 或 records")
 
 
-def load_battle_from_replay(txt_path: str, report_index: int = 0) -> ReplayBundle:
+def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = False) -> ReplayBundle:
+    """读取战报构建 ReplayBundle。
+
+    trial=True 时构建「试用角色专用」战斗：用 trial_all_lingchu_components.json
+    的试用面板（swf_lingchu_set3）覆盖旧 pet_stats 表，并套用试用团队英雄光环。
+    试用战报的 atk/破击/暴击/生命等面板与旧表不同，必须走这条路径才对得上伤害。
+    """
     with open(txt_path, "r", encoding="utf-8-sig") as f:
         reports = extract_reports(json.load(f))
     br = reports[report_index]
@@ -456,7 +462,7 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0) -> ReplayBundl
         elif has_big_elite:
             challenge = make_standard_elite_challenge("superbaihuround_elite", max_big_rounds=3)
 
-    return ReplayBundle(
+    bundle = ReplayBundle(
         path=txt_path,
         scene=scene,
         winner=int(br.get("win", 0)),
@@ -470,3 +476,12 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0) -> ReplayBundl
         challenge=challenge,
         hero_skills=hero_skills,
     )
+    if trial:
+        # 试用角色专用引擎：套用试用面板（swf_lingchu_set3）+ 试用团队英雄光环。
+        from .profiles import apply_profile
+        apply_profile(bundle, {
+            "label": "试用角色专用引擎：trial_all_lingchu 面板 + 试用英雄光环",
+            "stats_source": "swf_lingchu_set3",
+            "duola_rules": "local_legacy",
+        })
+    return bundle

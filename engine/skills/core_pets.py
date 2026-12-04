@@ -918,7 +918,18 @@ class NuoyaLingchuHandler(SkillHandler):
     def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
         if is_super:
             for t in targets:
-                t.anti_crit_rate = max(0.0, t.anti_crit_rate - 0.80)
+                # R31: 防暴率降低 80 个百分点（加法，非乘法），持续 4 次受击。
+                # 同一目标已有[星辉予愿]时只刷新剩余次数、不重复扣防暴（不叠到 -160%）。
+                existing = next(
+                    (s for s in t.statuses if s.name == "星辉予愿" and s.timing_unit == "hits"),
+                    None,
+                )
+                if existing is not None:
+                    existing.remaining_turns = 4
+                    continue
+                orig = t.anti_crit_rate
+                reduced = max(0.0, orig - 0.80)
+                t.anti_crit_rate = reduced
                 t.add_status(
                     StatusInstance(
                         name="星辉予愿",
@@ -926,6 +937,7 @@ class NuoyaLingchuHandler(SkillHandler):
                         polarity="lingchu_neg",
                         remaining_turns=4,
                         timing_unit="hits",
+                        meta={"anti_crit_delta": orig - reduced},
                     )
                 )
 
