@@ -840,6 +840,12 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(plain_bgq.dmg_red, 0.30)
         self.assertEqual(plain_bgq.shield_att, 0)
         self.assertFalse(plain_bgq.has_status("噬神灵界"))
+        from engine.skills.registry import get_handler_for_unit
+        handler = get_handler_for_unit(plain_bgq.race_id, plain_bgq.name)
+        for _ in range(4):
+            handler.on_after_cast(plain_engine, plain_bgq, True, [])
+        self.assertEqual(plain_bgq.shield_att, 1_800_000)
+        self.assertFalse(plain_bgq.has_status("骸笔成界"))
 
         empowered_bgq = make_unit(32, "[灵初]终骸噬神·薄伽丘", team=0, race_id=6764,
                                   hp=1_000_000, hp_max=1_000_000)
@@ -849,6 +855,14 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(empowered_bgq.dmg_red, 0.60)
         self.assertEqual(empowered_bgq.shield_att, 1_000_000)
         self.assertTrue(empowered_bgq.has_status("噬神灵界"))
+        self.assertEqual(empowered_bgq.skill_budgets.get("tunshi_lingli", 0), 0)
+        handler.on_after_cast(empowered_engine, empowered_bgq, True, [])
+        self.assertTrue(empowered_bgq.has_status("骸笔成界"))
+
+        replay_bgq = make_unit(36, plain_bgq.name, race_id=6764, from_replay=True, initial_buff_ids=[41409])
+        replay_engine = BattleEngine([replay_bgq], [make_unit(37, "敌", team=1)])
+        replay_engine._phase_battle_enter()
+        self.assertEqual(replay_bgq.skill_budgets.get("tunshi_lingli"), 3)
 
     def test_44_contract_speed_and_weisipeila_revive(self):
         # 1. 契约兽不计入开局抢先手速度
@@ -1302,6 +1316,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
         eng_a._phase_big_round_start(1)
         self.assertAlmostEqual(b_at.anti_crit_rate, 0.70)
         self.assertEqual(int(b_at.block_point), 400)
+        self.assertEqual(b_at.skill_budgets.get("tunshi_lingli"), 3)
 
         # 3. 塔梨书灵：+50%血上限且拥有[强化受伤降低]
         b_tl = make_unit(5, "[灵初]终骸噬神·薄伽丘", team=0, race_id=6764, hp=1_000_000, hp_max=1_000_000)

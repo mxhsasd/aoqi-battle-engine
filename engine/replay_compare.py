@@ -32,23 +32,34 @@ def official_actions(br):
                         "shield_damage": -sum(float(x) for x in str(n["att_shps"]).split(",") if x) if "att_shps" in n else None,
                         "crit": t.get("iscr"), "block": t.get("isbl"), "hit": t.get("ishit")})
             states = {}
+            shield_fields = {}
+            effect_fields = {}
             for key, n in [(f"{r['cti']}:{r['cci']}", r.get("cn") or {})] + [
                 (f"{t['tti']}:{t['tci']}", t.get("tn") or {}) for t in r.get("trl", []) if "tci" in t]:
                 if key in spirit_keys:
                     continue
-                states[key] = {dst: n[src] for src, dst in (("ahp", "hp"), ("ashp", "shield"), ("avg", "vigour")) if src in n}
+                states[key] = {dst: n[src] for src, dst in (("ahp", "hp"), ("avg", "vigour")) if src in n}
+                # ashp is zero even when the same record grants or consumes spirit shield.
+                raw_shield = {field: n[field] for field in ("ashp", "ab_shps", "att_shps") if field in n}
+                if raw_shield:
+                    shield_fields.setdefault(key, {}).update(raw_shield)
+                raw_effects = {field: n[field] for field in ("ab_hps", "bd_bfs", "ad_bfs") if field in n}
+                if raw_effects:
+                    effect_fields.setdefault(key, {}).update(raw_effects)
             normal, supers = skill_modes.get((r['cti'], r['cci']), ('', set()))
             mode = True if str(r['si']) in supers else False if str(r['si']) == normal else None
             actions.append({"is_super": mode, "actor": [r['cti'], r['cci']], "skill_id": r['si'],
                             "round": r.get('csn'), "pr": r.get('pr'), "targets": targets,
-                            "state_after": states, "location": {"frame": fi, "record": ri}})
+                            "state_after": states, "shield_fields": shield_fields,
+                            "effect_fields": effect_fields,
+                            "location": {"frame": fi, "record": ri}})
     return actions
 
 
 def simulated_actions(log):
     actions = []
     for s in log.steps:
-        if not s.hits and not getattr(s, 'support_only', False):
+        if not (s.hits or s.support_only or s.action_skipped):
             continue
         merged_targets = []
         by_key = {}
@@ -84,7 +95,7 @@ def simulated_actions(log):
             "pr": s.pr,
             "notes": s.notes,
             "targets": merged_targets,
-            "state_after": s.state_after,
+            "state_after": s.state_after_full_turn if s.state_after_full_turn is not None else s.state_after,
         })
     return actions
 

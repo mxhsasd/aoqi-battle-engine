@@ -103,8 +103,10 @@ def _parse_skill_spec(desc: str, default_mult: float) -> SkillSpec:
             target_mode = "max_fp"
 
     ik_flat = 3_999_999.0 if "[瞬杀]" in desc else 0.0
+    split_mult = re.search(r"对首位攻击目标造成(\d+)%攻击伤害[，,]对其他攻击目标造成(\d+)%攻击伤害", desc)
     return SkillSpec(
-        mult_pct=mult,
+        mult_pct=float(split_mult[1]) if split_mult else mult,
+        secondary_mult_pct=float(split_mult[2]) if split_mult else None,
         total_share=total_share,
         target_mode=target_mode,
         target_count=target_count,
@@ -341,6 +343,9 @@ class BwikiAutoHandler(SkillHandler):
 
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         unit.skill_budgets["bwiki_auth_br_cm"] = 0
+        if self._longzun_aux_enabled(unit) and unit.alive and "龙尊权能" in unit.flags:
+            key = "longzun_aux_crime_points"
+            unit.skill_budgets[key] = unit.skill_budgets.get(key, 0) + 3
         if self.dragon_preempt and unit.alive and "龙尊权能" in unit.flags and not unit.has_status("抢占先机"):
             unit.add_status(StatusInstance("抢占先机", tier=EffectTier.LINGCHU))
         if (unit.alive and big_round <= self.contract_round_combo
@@ -349,6 +354,50 @@ class BwikiAutoHandler(SkillHandler):
             unit.skill_budgets["round_start_combo_pending"] = 1
         if unit.alive and big_round >= 2 and self.enter_hp_supply_pct > 0:
             unit.apply_heal(unit.base_hp_max * self.enter_hp_supply_pct)
+
+    @staticmethod
+    def _longzun_aux_enabled(unit: Unit) -> bool:
+        return unit.race_id == 7238 and "longzun_aux_experiment" in unit.flags
+
+    @staticmethod
+    def _longzun_aux_strike(engine: "BattleEngine", unit: Unit, target: Unit,
+                            mult_pct: float, source: str) -> None:
+        from ..damage import strike
+        hit = strike(unit, target, mult_pct, kind=DamageKind.DESTROY,
+                     force_block=False, rng=engine.rng,
+                     defending_side=engine.sides[target.team_id])
+        # Independent effects must not become direct attack targets or attack damage.
+        engine.log.events.append(
+            f"龙尊附伤实验[{source}] T{unit.team_id}:{unit.uid}->T{target.team_id}:{target.uid} "
+            f"{mult_pct:g}% hp_damage={hit.to_hp:.0f} shield_damage={hit.absorbed_att:.0f} hp={target.hp:.0f}"
+        )
+        if hit.died:
+            engine._handle_true_deaths([target])
+
+    def on_after_hit(self, engine: "BattleEngine", unit: Unit, target: Unit,
+                     hit_res: "HitResult", is_super: bool) -> None:
+        # Misses are outside the verified replay sample; keep that branch inactive.
+        if (not self._longzun_aux_enabled(unit) or hit_res.kind != DamageKind.ATTACK
+                or hit_res.dodged or not target.alive):
+            return
+        key = "longzun_aux_crime_points"
+        points = unit.skill_budgets.get(key, 0)
+        if points > 0:
+            unit.skill_budgets[key] = points - 1
+            self._longzun_aux_strike(engine, unit, target, 200.0, "罪裁")
+
+    def _longzun_aux_after_super(self, engine: "BattleEngine", unit: Unit) -> None:
+        enemies = engine.sides[1 - unit.team_id].alive_units()
+        if enemies:
+            # Tied vigour uses the existing slot order as a diagnostic assumption.
+            target = min(enemies, key=lambda u: (-u.vigour, *u.slot_order))
+            self._longzun_aux_strike(engine, unit, target, 300.0, "权能")
+        # The three-use clause describes immunity; no evidence caps the damage.
+        key = "longzun_aux_immunity_uses"
+        used = unit.skill_budgets.get(key, 0)
+        if used < 3:
+            unit.skill_budgets[key] = used + 1
+            unit.no_damage += self.auth_super_no_damage
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         return self.super_spec if is_super else self.normal_spec
@@ -519,7 +568,10 @@ class BwikiAutoHandler(SkillHandler):
 
         if "龙尊权能" in unit.flags:
             unit.immunity += self.auth_super_immunity
-            unit.no_damage += self.auth_super_no_damage
+            if self._longzun_aux_enabled(unit):
+                self._longzun_aux_after_super(engine, unit)
+            else:
+                unit.no_damage += self.auth_super_no_damage
             if self.auth_super_drop_soul > 0:
                 engine.add_soul(1 - unit.team_id, -self.auth_super_drop_soul, f"{unit.name}权能降魂")
             if self.auth_super_gain_soul > 0:

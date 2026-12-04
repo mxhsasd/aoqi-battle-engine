@@ -1,0 +1,567 @@
+from __future__ import annotations
+
+import json
+import os
+import re
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+
+from ..models import DamageKind, EffectTier, ReviveCharge, StatusInstance, Unit
+from .registry import SkillHandler, SkillSpec
+
+if TYPE_CHECKING:
+    from ..damage import HitResult
+    from ..runner import BattleEngine
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_BWIKI_PATH = os.path.join(_ROOT, "data", "bwiki_pets_skills.json")
+_CLIENT_OVERRIDES_PATH = os.path.join(_ROOT, "data", "client_skill_overrides.json")
+
+_CONTRACTS_PATH = os.path.join(_ROOT, "data", "bwiki_summon_contracts.json")
+
+_BWIKI_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
+_CONTRACTS_CACHE: Optional[Dict[str, set]] = None
+
+
+def _strip_prefix(name: str) -> str:
+    return re.sub(r"^\[[^\]]+\]", "", name or "").strip()
+
+
+def own_contract_units(engine: "BattleEngine", summoner: Unit) -> List[Unit]:
+    """己阵中属于该召唤者的契约精灵（按 bwiki_summon_contracts 的可召唤列表）。
+    召唤者不在数据中时退回为己阵全部契约精灵。"""
+    global _CONTRACTS_CACHE
+    if _CONTRACTS_CACHE is None:
+        _CONTRACTS_CACHE = {}
+        if os.path.exists(_CONTRACTS_PATH):
+            with open(_CONTRACTS_PATH, "r", encoding="utf-8") as f:
+                for k, v in json.load(f).get("summoners", {}).items():
+                    _CONTRACTS_CACHE[k] = {c["name"] for c in v.get("contracts", [])}
+    team = [c for c in engine.sides[summoner.team_id].units if c.is_contract and c.uid != summoner.uid]
+    allowed = _CONTRACTS_CACHE.get(_strip_prefix(summoner.name))
+    if allowed is None:
+        return team
+    return [c for c in team if _strip_prefix(c.name) in allowed]
+_AUTO_HANDLER_CACHE: Dict[str, "BwikiAutoHandler"] = {}
+
+# 严禁无条件白嫖的条件句关键字（龙尊权能由 _extract_authority_clauses 单独处理）
+_CONDITIONAL_GUARD_RE = re.compile(
+    r"若己阵使用了|若携带|获得\[幻梦成真\]后|若己阵没有可用|若自身没有|吞噬效果|若自身有\[龙尊权能\]|若自身拥有\[龙尊权能\]"
+)
+
+
+def _load_bwiki() -> Dict[str, Dict[str, Any]]:
+    global _BWIKI_CACHE
+    if _BWIKI_CACHE is None:
+        if os.path.exists(_BWIKI_PATH):
+            with open(_BWIKI_PATH, "r", encoding="utf-8") as f:
+                _BWIKI_CACHE = json.load(f).get("pets", {})
+        else:
+            _BWIKI_CACHE = {}
+        if os.path.exists(_CLIENT_OVERRIDES_PATH):
+            with open(_CLIENT_OVERRIDES_PATH, "r", encoding="utf-8") as f:
+                overrides = json.load(f).get("pets", {})
+            for cname, ov in overrides.items():
+                ov_skills = ov.get("skills", {})
+                if not ov_skills:
+                    continue
+                if cname in _BWIKI_CACHE:
+                    sk = _BWIKI_CACHE[cname].setdefault("skills", {})
+                    for k, v in ov_skills.items():
+                        if v:
+                            sk[k] = v
+                else:
+                    _BWIKI_CACHE[cname] = {
+                        "info": {"角色名": cname},
+                        "skills": dict(ov_skills),
+                    }
+    return _BWIKI_CACHE
+
+
+def _parse_skill_spec(desc: str, default_mult: float) -> SkillSpec:
+    if not desc:
+        return SkillSpec(mult_pct=default_mult)
+    total_share = "合计造成" in desc
+    m_mult = re.search(r"(?:合计)?造成(\d+)%攻击伤害", desc)
+    mult = float(m_mult.group(1)) if m_mult else default_mult
+
+    target_mode = "front"
+    target_count = 1
+    if "攻击1横排" in desc or "一横排" in desc:
+        target_mode = "row"
+    elif "攻击1纵列" in desc or "一纵列" in desc:
+        target_mode = "col"
+    elif "攻击所有精灵" in desc or "攻击敌阵所有" in desc or "攻击全部" in desc:
+        target_mode = "all"
+    else:
+        m_cnt = re.search(r"攻击(\d+)位", desc)
+        if m_cnt:
+            cnt = int(m_cnt.group(1))
+            if cnt > 1:
+                target_mode = "multi"
+                target_count = cnt
+        elif "极限战斗力最高" in desc:
+            target_mode = "max_fp"
+
+    ik_flat = 3_999_999.0 if "[瞬杀]" in desc else 0.0
+    split_mult = re.search(r"对首位攻击目标造成(\d+)%攻击伤害[，,]对其他攻击目标造成(\d+)%攻击伤害", desc)
+    return SkillSpec(
+        mult_pct=float(split_mult[1]) if split_mult else mult,
+        secondary_mult_pct=float(split_mult[2]) if split_mult else None,
+        total_share=total_share,
+        target_mode=target_mode,
+        target_count=target_count,
+        instant_kill_flat=ik_flat,
+    )
+
+
+def _strip_conditional_clauses(text: str) -> str:
+    """过滤掉依赖特定队友/契约/梦之队/龙尊权能条件的分句，防止无条件白嫖"""
+    kept: List[str] = []
+    for line in text.splitlines():
+        for seg in re.split(r"[；;。]", line):
+            s = seg.strip()
+            if not s or _CONDITIONAL_GUARD_RE.search(s):
+                continue
+            kept.append(s)
+    return "；".join(kept)
+
+
+def _self_effect_values(text: str, pattern: str) -> List[float]:
+    """只取“作用于自身”的面板效果数值。
+    BWIKI 文本会把“获得自身X灵盾值，并令身后最前1位神攻精灵获得[全伤提升·4000]”写在同一分句里，
+    按分句整体取数会把别人的加成记到自己身上（战斗回放20 的夕因此多 200%×4000=800,000 固伤）。
+    判断方式：从效果词往前找最近的“令”，若其后到效果词之间没有“自身”，则这条是给别人的。"""
+    out: List[float] = []
+    for m in re.finditer(pattern, text):
+        start = max(text.rfind(ch, 0, m.start()) for ch in "；;。\n")
+        prefix = text[start + 1:m.start()]
+        i = prefix.rfind("令")
+        if i >= 0 and "自身" not in prefix[i:]:
+            continue
+        out.append(float(m.group(1)))
+    return out
+
+
+def _extract_authority_clauses(text: str) -> str:
+    """提取依赖[龙尊权能]触发的条件分句"""
+    kept: List[str] = []
+    for line in text.splitlines():
+        for seg in re.split(r"[；;。]", line):
+            s = seg.strip()
+            if s and ("若自身有[龙尊权能]" in s or "若自身拥有[龙尊权能]" in s):
+                kept.append(s)
+    return "；".join(kept)
+
+
+class BwikiAutoHandler(SkillHandler):
+    """基于 BWIKI《精灵图鉴》文本自动解析的通用灵初精灵 Handler"""
+
+    def __init__(self, cname: str, entry: Dict[str, Any]) -> None:
+        self.cname = cname
+        skills = entry.get("skills", {})
+        self.normal_desc = skills.get("普通技描述", "")
+        self.super_desc = skills.get("超杀技描述", "")
+        self.passive_raw = "\n".join(
+            skills.get(k, "") for k in ("神运技描述", "被动技描述", "觉醒技描述") if skills.get(k)
+        )
+        self.passive_safe = _strip_conditional_clauses(self.passive_raw)
+        self.super_safe = _strip_conditional_clauses(self.super_desc)
+        self.passive_auth = _extract_authority_clauses(self.passive_raw)
+        self.super_auth = _extract_authority_clauses(self.super_desc)
+
+        self.normal_spec = _parse_skill_spec(self.normal_desc, 200.0)
+        self.super_spec = _parse_skill_spec(self.super_desc, 400.0)
+
+        types = {"超物攻": "physical", "超魔攻": "magical", "物攻": "physical", "魔攻": "magical"}
+        self.normal_spec.attack_type = types.get(skills.get("普通技属性类型", "").strip())
+        self.super_spec.attack_type = types.get(skills.get("超杀技属性类型", "").strip())
+
+        # 预解析无条件入场被动
+        self.is_lingchu = "[灵初被动]" in self.passive_raw or "灵初" in self.passive_raw
+        self.dmg_red = sum(x / 100.0 for x in _self_effect_values(self.passive_safe, r"\[受伤降低·(\d+)%\]"))
+        self.atk_boost = sum(x / 100.0 for x in _self_effect_values(self.passive_safe, r"\[伤害提升·(\d+)%\]"))
+        self.flat_boost = sum(_self_effect_values(self.passive_safe, r"\[固伤提升·(\d+)\]"))
+        self.flat_reduce = sum(_self_effect_values(self.passive_safe, r"\[固伤降低·(\d+)\]"))
+        self.full_boost = sum(_self_effect_values(self.passive_safe, r"\[全伤提升·(\d+)\]"))
+        self.solid_def = sum(_self_effect_values(self.passive_safe, r"\[坚固防御·(\d+)\]"))
+
+        self.enter_block_point = sum(float(x) for x in re.findall(r"(\d+)点\[格挡之力\]", self.passive_safe))
+        self.enter_immunity = 1 if ("拥有[免疫]" in self.passive_safe or "获得[免疫]" in self.passive_safe) else 0
+        self.enter_no_damage = 1 if ("拥有[免伤]" in self.passive_safe or "获得[免伤]" in self.passive_safe) else 0
+        self.enter_elemental_act = "[元素活化]" in self.passive_safe
+        self.enter_crit_mult = sum(x / 100.0 for x in _self_effect_values(self.passive_safe, r"\[暴伤提升·(\d+)%\]"))
+        m_sup = re.search(r"\[生命补给·(\d+)%\]", self.passive_safe)
+        self.enter_hp_supply_pct = float(m_sup.group(1)) / 100.0 if m_sup else 0.0
+
+        m_hp = re.search(r"生命值?与生命上限提升(\d+)%", self.passive_safe)
+        self.enter_hp_pct = float(m_hp.group(1)) / 100.0 if m_hp else 0.0
+
+        m_sh = re.search(r"进入战斗时[^；。]*?(\d+)%[^；。]*?灵盾", self.passive_safe)
+        self.enter_shield_pct = float(m_sh.group(1)) / 100.0 if m_sh else 0.0
+
+        self.enter_revives: List[Tuple[int, float]] = []
+        for cnt_s, pct_s in re.findall(r"拥有(\d+)次\[死亡复生·(\d+)%\]", self.passive_safe):
+            self.enter_revives.append((int(cnt_s), float(pct_s) / 100.0))
+
+        m_vd = re.search(r"攻击后[^；。]*?令目标降低气势(\d+)点", self.passive_safe)
+        self.after_attack_vigour_drop = int(m_vd.group(1)) if m_vd else 0
+        m_vdr = re.search(r"降低气势\d+点[^；。]*?消耗(\d+)点\[抵抗之力\]", self.passive_safe)
+        self.after_attack_vigour_drop_resist = float(m_vdr.group(1)) if m_vdr else 0.0
+        m_vdl = re.search(r"降低气势\d+点[^；。]*?每个大回合仅触发(\d+)次", self.passive_safe)
+        self.after_attack_vigour_drop_per_round = int(m_vdl.group(1)) if m_vdl else 0
+
+        # 预解析超杀前/后常用效果
+        m_cc = re.search(r"\[暴击蓄力·(\d+)%\]", self.super_safe)
+        self.super_crit_charge = float(m_cc.group(1)) / 100.0 if m_cc else 0.0
+
+        m_bi = re.search(r"\[战意激增·(\d+)%\]", self.super_safe)
+        self.super_battle_intent = float(m_bi.group(1)) if m_bi else 0.0
+
+        m_cm = re.search(r"\[暴伤提升·(\d+)%\]", self.super_safe)
+        self.super_crit_mult = float(m_cm.group(1)) / 100.0 if m_cm else 0.0
+
+        m_cr = re.search(r"出手前[^；。]*?暴击率[^；。]*?提升(\d+)%", self.super_safe)
+        self.super_crit_up = float(m_cr.group(1)) / 100.0 if m_cr else 0.0
+
+        m_lim = re.search(r"可触发(\d+)次", self.super_safe)
+        self.super_limit = int(m_lim.group(1)) if m_lim else 3
+
+        m_heal = re.search(r"恢复自身(\d+)%基础生命", self.super_safe)
+        self.super_heal_pct = float(m_heal.group(1)) / 100.0 if m_heal else 0.0
+
+        m_ssh = re.search(r"出手后[^；。]*?获得(?:自身)?(\d+)%[^；。]*?灵盾", self.super_safe)
+        self.super_shield_pct = float(m_ssh.group(1)) / 100.0 if m_ssh else 0.0
+
+        m_srev = re.search(r"出手后[^；。]*?获得1次\[死亡复生·(\d+)%\]", self.super_safe)
+        self.super_revive_pct = float(m_srev.group(1)) / 100.0 if m_srev else 0.0
+
+        m_soul = re.search(r"降低敌阵(\d+)点通灵之魂", self.super_safe)
+        self.super_drop_soul = int(m_soul.group(1)) if m_soul else 0
+        m_gsoul = re.search(r"获得(\d+)点通灵之魂", self.super_safe)
+        self.super_gain_soul = int(m_gsoul.group(1)) if m_gsoul else 0
+
+        m_sbp = re.search(r"(\d+)点\[格挡之力\]", self.super_safe)
+        self.super_block_point = float(m_sbp.group(1)) if m_sbp else 0.0
+
+        self.super_hide = "获得[隐身]" in self.super_safe
+        self.super_immunity = 1 if "获得[免疫]" in self.super_safe else 0
+        self.super_no_damage = 1 if "获得[免伤]" in self.super_safe else 0
+        self.super_seal = "[超杀封印]" in self.super_safe
+        self.super_double_hit = "[二段连击]" in self.super_safe
+        self.super_extra_hit = (not self.super_double_hit) and ("获得1次[连击]" in self.super_safe or "获得[连击]" in self.super_safe)
+        self.super_combo = "获得1次[连携]" in self.super_safe or "获得[连携]" in self.super_safe
+        # 煌耀璨金·龙尊：若携带契约精灵，则在前3个大回合开始时，令自身获得1次[连携]
+        m_crc = re.search(r"若携带契约精灵，则在前(\d+)个大回合开始时，令自身获得1次\[连携\]", self.passive_raw)
+        self.contract_round_combo = int(m_crc.group(1)) if m_crc else 0
+        self.super_vigour_res = "[回气储备]" in self.super_safe
+        self.super_lock = "[灵力枷锁]" in self.super_safe
+
+        m_dec = re.search(r"\[疗愈衰减·(\d+)%\]", self.super_safe)
+        self.super_decay = float(m_dec.group(1)) / 100.0 if m_dec else 0.0
+
+        m_dt = re.search(r"\[受伤提升·(\d+)%\]", self.super_safe)
+        self.super_dmg_taken_up = float(m_dt.group(1)) / 100.0 if m_dt else 0.0
+
+        # [龙尊权能] 条件句专属解析
+        self.auth_enter_immunity = 1 if ("拥有[免疫]" in self.passive_auth or "获得[免疫]" in self.passive_auth) else 0
+        self.auth_enter_no_damage = 1 if ("拥有[免伤]" in self.passive_auth or "获得[免伤]" in self.passive_auth) else 0
+        self.dragon_preempt = "获得[抢占先机]" in self.passive_auth
+        m_acm = re.search(r"\[暴伤提升·(\d+)%\]", self.super_auth)
+        self.auth_super_crit_mult = float(m_acm.group(1)) / 100.0 if m_acm else 0.0
+        self.auth_super_double_hit = "[二段连击]" in self.super_auth
+        self.auth_super_extra_hit = (not self.auth_super_double_hit) and ("[连击]" in self.super_auth)
+        self.auth_super_immunity = 1 if "获得[免疫]" in self.super_auth else 0
+        self.auth_super_no_damage = 1 if "获得[免伤]" in self.super_auth else 0
+        m_ads = re.search(r"降低敌阵(\d+)点通灵之魂", self.super_auth)
+        self.auth_super_drop_soul = int(m_ads.group(1)) if m_ads else 0
+        m_ags = re.search(r"获得(\d+)点通灵之魂", self.super_auth)
+        self.auth_super_gain_soul = int(m_ags.group(1)) if m_ags else 0
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        if self.is_lingchu:
+            unit.flags.add("灵初被动")
+        if self.dmg_red > 0:
+            unit.dmg_red = min(0.60, unit.dmg_red + self.dmg_red)
+        if self.atk_boost > 0:
+            unit.atk_boost = min(1.50, unit.atk_boost + self.atk_boost)
+        unit.flat_boost += self.flat_boost
+        unit.flat_reduce += self.flat_reduce
+        unit.full_boost += self.full_boost
+        unit.block_point += self.enter_block_point
+        unit.immunity += self.enter_immunity
+        unit.no_damage += self.enter_no_damage
+        if self.enter_elemental_act:
+            unit.add_status(
+                StatusInstance(
+                    name="元素活化",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=None,
+                )
+            )
+        if self.enter_crit_mult > 0:
+            unit.add_status(
+                StatusInstance(
+                    name="暴伤提升",
+                    value=self.enter_crit_mult,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=None,
+                )
+            )
+        if self.solid_def > 0:
+            unit.add_status(
+                StatusInstance(
+                    name="坚固防御",
+                    value=self.solid_def,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=None,
+                )
+            )
+        if self.enter_hp_pct > 0:
+            inc = float(round(unit.base_hp_max * self.enter_hp_pct))
+            unit.hp_max += inc
+            unit.hp += inc
+        if self.enter_shield_pct > 0:
+            unit.shield_att += float(round(unit.base_hp_max * self.enter_shield_pct))
+        for cnt, pct in self.enter_revives:
+            for _ in range(cnt):
+                unit.death_revives.append(
+                    ReviveCharge(
+                        name=f"死亡复生·{int(pct * 100)}%",
+                        pct=pct,
+                        source_base_hp=unit.base_hp_max,
+                        tier=EffectTier.HIGH,
+                        cleanses_no_heal=True,
+                        is_death_revive=True,
+                    )
+                )
+        if "龙尊权能" in unit.flags:
+            unit.immunity += self.auth_enter_immunity
+            unit.no_damage += self.auth_enter_no_damage
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        unit.skill_budgets["bwiki_auth_br_cm"] = 0
+        if self.dragon_preempt and unit.alive and "龙尊权能" in unit.flags and not unit.has_status("抢占先机"):
+            unit.add_status(StatusInstance("抢占先机", tier=EffectTier.LINGCHU))
+        if (unit.alive and big_round <= self.contract_round_combo
+                and own_contract_units(engine, unit)):
+            # _run_full_turn 开头会清空连携队列，先挂起，到己阵下个完整回合开始时再入队
+            unit.skill_budgets["round_start_combo_pending"] = 1
+        if unit.alive and big_round >= 2 and self.enter_hp_supply_pct > 0:
+            unit.apply_heal(unit.base_hp_max * self.enter_hp_supply_pct)
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return self.super_spec if is_super else self.normal_spec
+
+    def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
+        if not is_super:
+            return
+        if self.cname == "煌耀璨金·龙尊" and targets:
+            targets[0].block_point = max(0.0, targets[0].block_point - 400.0)
+        if self.super_crit_up > 0:
+            unit.crit_rate += self.super_crit_up
+        if self.super_battle_intent > 0:
+            unit.add_status(
+                StatusInstance(
+                    name="战意激增",
+                    value=self.super_battle_intent,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                    applied_before_cast=True,
+                )
+            )
+        if self.super_crit_mult > 0:
+            unit.add_status(
+                StatusInstance(
+                    name="暴伤提升",
+                    value=self.super_crit_mult,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=2,
+                    timing_unit="own_pr",
+                    applied_before_cast=True,
+                )
+            )
+        if "龙尊权能" in unit.flags and self.auth_super_crit_mult > 0 and unit.skill_budgets.get("bwiki_auth_br_cm", 0) == 0:
+            unit.skill_budgets["bwiki_auth_br_cm"] = 1
+            unit.add_status(
+                StatusInstance(
+                    name="暴伤提升",
+                    value=self.auth_super_crit_mult,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=None,
+                )
+            )
+        if self.super_crit_charge > 0:
+            unit.add_status(
+                StatusInstance(
+                    name="暴击蓄力",
+                    value=self.super_crit_charge,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                    applied_before_cast=True,
+                )
+            )
+        for t in targets:
+            if self.super_lock:
+                t.add_status(
+                    StatusInstance(
+                        name="灵力枷锁",
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_neg",
+                        remaining_turns=1,
+                        timing_unit="casts",
+                    ),
+                    resist_cost=264.0,
+                )
+            if self.super_seal:
+                t.add_status(
+                    StatusInstance(
+                        name="超杀封印",
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_neg",
+                        remaining_turns=1,
+                        timing_unit="casts",
+                    ),
+                    resist_cost=88.0,
+                )
+            if self.super_decay > 0:
+                t.add_status(
+                    StatusInstance(
+                        name="疗愈衰减",
+                        value=self.super_decay,
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_neg",
+                        source_unit_id=unit.uid,
+                        source_base_hp=unit.base_hp_max,
+                    )
+                )
+            if self.super_dmg_taken_up > 0:
+                t.add_status(
+                    StatusInstance(
+                        name="受伤提升",
+                        value=self.super_dmg_taken_up,
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_neg",
+                    ),
+                    resist_cost=88.0,
+                )
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if self.after_attack_vigour_drop > 0 and results:
+            rkey = f"bwiki_vdrop_r{engine.current_big_round}"
+            used_r = unit.skill_budgets.get(rkey, 0)
+            if self.after_attack_vigour_drop_per_round == 0 or used_r < self.after_attack_vigour_drop_per_round:
+                enemy_map = {u.uid: u for u in engine.sides[1 - unit.team_id].units}
+                seen_uids = set()
+                applied = False
+                for hit in results:
+                    if hit.target_uid in seen_uids:
+                        continue
+                    seen_uids.add(hit.target_uid)
+                    t = enemy_map.get(hit.target_uid)
+                    if t is None or not t.alive or t.team_id == unit.team_id:
+                        continue
+                    applied = True
+                    if self.after_attack_vigour_drop_resist > 0 and t.resist_point >= self.after_attack_vigour_drop_resist:
+                        t.resist_point -= self.after_attack_vigour_drop_resist
+                    else:
+                        t.vigour = max(0, t.vigour - self.after_attack_vigour_drop)
+                if applied:
+                    unit.skill_budgets[rkey] = used_r + 1
+
+        if not is_super:
+            return
+        used = unit.skill_budgets.get("bwiki_super_cnt", 0)
+        if used < self.super_limit:
+            unit.skill_budgets["bwiki_super_cnt"] = used + 1
+            if self.super_heal_pct > 0:
+                unit.apply_heal(unit.base_hp_max * self.super_heal_pct)
+            if self.super_shield_pct > 0:
+                unit.shield_att += float(round(unit.base_hp_max * self.super_shield_pct))
+            if self.super_block_point > 0:
+                unit.block_point += self.super_block_point
+            unit.immunity += self.super_immunity
+            unit.no_damage += self.super_no_damage
+            if self.super_revive_pct > 0:
+                unit.death_revives.append(
+                    ReviveCharge(
+                        name=f"死亡复生·{int(self.super_revive_pct * 100)}%",
+                        pct=self.super_revive_pct,
+                        source_base_hp=unit.base_hp_max,
+                        tier=EffectTier.HIGH,
+                        cleanses_no_heal=True,
+                        is_death_revive=True,
+                    )
+                )
+            if self.super_hide:
+                unit.add_status(
+                    StatusInstance(
+                        name="隐身",
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_pos",
+                        remaining_turns=2,
+                        timing_unit="own_full_turn",
+                        applied_before_cast=False,
+                    )
+                )
+        if self.super_drop_soul > 0:
+            engine.add_soul(1 - unit.team_id, -self.super_drop_soul, f"{unit.name}降魂")
+        if self.super_gain_soul > 0:
+            engine.add_soul(unit.team_id, self.super_gain_soul, f"{unit.name}加魂")
+        if self.super_vigour_res:
+            unit.vigour_reserve += 100
+
+        if "龙尊权能" in unit.flags:
+            unit.immunity += self.auth_super_immunity
+            unit.no_damage += self.auth_super_no_damage
+            if self.auth_super_drop_soul > 0:
+                engine.add_soul(1 - unit.team_id, -self.auth_super_drop_soul, f"{unit.name}权能降魂")
+            if self.auth_super_gain_soul > 0:
+                engine.add_soul(unit.team_id, self.auth_super_gain_soul, f"{unit.name}权能加魂")
+
+        if self.super_double_hit and unit.alive and unit.full_turn_casts == 1:
+            engine.enqueue_extra_hit(unit, count=2)
+        elif self.super_extra_hit and unit.alive and unit.full_turn_casts == 1:
+            engine.enqueue_extra_hit(unit)
+        elif "龙尊权能" in unit.flags and self.auth_super_double_hit and unit.alive and unit.full_turn_casts == 1:
+            engine.enqueue_extra_hit(unit, count=2)
+        elif "龙尊权能" in unit.flags and self.auth_super_extra_hit and unit.alive and unit.full_turn_casts == 1:
+            engine.enqueue_extra_hit(unit)
+        elif self.super_combo and unit.alive:
+            engine.grant_combo(unit, source_id=unit.uid)
+
+        if self.cname == "煌耀璨金·龙尊" and results:
+            target = next(
+                (u for u in engine.sides[1 - unit.team_id].units if u.uid == results[0].target_uid),
+                None,
+            )
+            if target is not None:
+                row = [u for u in engine.sides[1 - unit.team_id].alive_units() if u.y == target.y]
+                if row:
+                    from ..damage import strike
+                    per_target_mult = 300.0 / len(row)
+                    for row_target in row:
+                        hit = strike(unit, row_target, per_target_mult, kind=DamageKind.DESTROY, rng=engine.rng)
+                        if hit.died:
+                            engine._handle_true_deaths([row_target])
+
+
+def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
+    clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
+    if clean in _AUTO_HANDLER_CACHE:
+        return _AUTO_HANDLER_CACHE[clean]
+    pets = _load_bwiki()
+    entry = pets.get(clean)
+    if not entry:
+        return None
+    h = BwikiAutoHandler(clean, entry)
+    _AUTO_HANDLER_CACHE[clean] = h
+    return h

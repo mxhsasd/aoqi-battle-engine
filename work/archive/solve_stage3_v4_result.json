@@ -1,0 +1,2637 @@
+{
+  "stage": 3,
+  "replay": "F:\\奥奇传说\\战斗回放3.json",
+  "report_index": 0,
+  "enemy_units": [
+    {
+      "name": "[灵初]迷心咏叹·香颂",
+      "race_id": 7210,
+      "uid": 100007,
+      "position": [
+        0,
+        0
+      ],
+      "hp_max": 14004324.0
+    },
+    {
+      "name": "[炫彩]霞月金弦·路因加德",
+      "race_id": 7600,
+      "uid": 100004,
+      "position": [
+        0,
+        1
+      ],
+      "hp_max": 14732328.0
+    },
+    {
+      "name": "[炫彩]幻乐汐奏·超神",
+      "race_id": 7184,
+      "uid": 100003,
+      "position": [
+        1,
+        0
+      ],
+      "hp_max": 14321684.0
+    },
+    {
+      "name": "昆山玉碎凤凰叫·修尔",
+      "race_id": 166932,
+      "uid": 1,
+      "position": [
+        1,
+        1
+      ],
+      "hp_max": 225100000.0
+    },
+    {
+      "name": "天籁灵音·诺雅",
+      "race_id": 7481,
+      "uid": 100008,
+      "position": [
+        1,
+        2
+      ],
+      "hp_max": 15530516.0
+    },
+    {
+      "name": "天佑吾王·诺亚",
+      "race_id": 7522,
+      "uid": 100009,
+      "position": [
+        2,
+        0
+      ],
+      "hp_max": 14458788.0
+    },
+    {
+      "name": "镜头闪闪·路因加德",
+      "race_id": 7577,
+      "uid": 100010,
+      "position": [
+        2,
+        2
+      ],
+      "hp_max": 8129272.0
+    }
+  ],
+  "enemy_speed": 8232.0,
+  "enemy_hero_skill": 307517,
+  "challenge": {
+    "name": "screenshot_transform_challenge",
+    "max_big_rounds": 3,
+    "lingchu_only": true,
+    "elite_profile": {
+      "atk": 1723791.0,
+      "def_val": 600000.0,
+      "crit_rate": 2.25,
+      "anti_crit_rate": 1.59,
+      "resist_point": 550.0,
+      "end_of_round_extra_turns": 3,
+      "attack_target_count": 2,
+      "attack_mult_pct": 400.0,
+      "pierce_rate": 1.7421052631578946,
+      "transformed_attack_floor": true,
+      "max_damage_per_full_turn": 45000000.0
+    },
+    "elite_uid": 1,
+    "elite_before_cast_vigour_reserve": true,
+    "elite_after_cast_heal_lowest2": 4000000.0,
+    "elite_transform_on_player_turn_end": true,
+    "elite_combo_on_diff_role": true
+  },
+  "owned_roster_source": "C:\\Users\\666\\.gemini\\antigravity\\scratch\\aoqi-capture\\captures\\lingchu_sprites.csv",
+  "owned_pet_count": 48,
+  "owned_pet_names": [
+    "万始归终·极",
+    "万灵神冕·究",
+    "万界寻观·塔梨",
+    "万血之冠·薇斯佩拉",
+    "云娲霞身·女娲",
+    "创始开初·昆吾",
+    "圣佑御魂·暗黑",
+    "圣绽希望·夏因",
+    "坚毅磐心·炼金",
+    "壮志承运·青云",
+    "天刑罪裁·龙尊",
+    "天鹰守域·阿瑞斯",
+    "奇迹炽煌·龙炎",
+    "奥秘栖心·小亚咪",
+    "寂暗神终·尤列尔",
+    "影帆启航·尼莫妮",
+    "御命神冕·梵天",
+    "御命龙皇·梵天",
+    "御界次元·龙尊",
+    "御鼎龙尊·圣主",
+    "恒规秩序·龙尊",
+    "擎穹凰临·诺亚",
+    "斩灭诸恶·正义",
+    "断界终湮·路因加德",
+    "无终轮回·正理",
+    "日月临曦·诺雅",
+    "时朔天神·诺亚",
+    "星冕圣王·帝释天",
+    "极睿知渊·哆啦",
+    "极耀涤穹·龙尊",
+    "欢悦之神·乐蒂",
+    "正序执律·秩序",
+    "澄辉龙魂·光明王",
+    "炎统焚寂·次元龙",
+    "炽心莲座·末炎",
+    "炽狱狂神·龙炎",
+    "烬狂炽勇·热血",
+    "神剑重锋·龙神",
+    "神预天命·女帝",
+    "终愿希望·夏因",
+    "终湮魔誓·路因加德",
+    "终答学神·帝一鸣",
+    "终骸噬神·薄伽丘",
+    "至元御寰·极",
+    "苍啸八荒·天蛮王",
+    "超凡无双·超能",
+    "追梦引航·王者",
+    "造化凝时·弥娅"
+  ],
+  "candidate_count": 2200,
+  "candidates_without_large_luyin": 1355,
+  "grid_columns_left_to_right": [
+    2,
+    1,
+    0
+  ],
+  "speed_threshold": 8232.0,
+  "quick_seed_range": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "retest_seed_range": [
+    100,
+    119
+  ],
+  "final_seed_range": [
+    200,
+    249
+  ],
+  "reference_lineups": [
+    {
+      "label": "#1",
+      "report_index": 0,
+      "hero_skill": 307434,
+      "lineup": [
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "#39",
+      "report_index": 38,
+      "hero_skill": 307434,
+      "lineup": [
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "#67",
+      "report_index": 67,
+      "hero_skill": 307616,
+      "lineup": [
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "baseline_67": {
+    "user_reported_prior_20_seed_win_rate": 0.2,
+    "metrics_20_range_100_119": {
+      "win_rate": 0.0,
+      "enemy_average_remaining_hp": 264510928.0,
+      "player_average_alive": 0.0,
+      "average_big_rounds": 1.0,
+      "combat_average_alive_including_companion": 0.0
+    },
+    "metrics_50_range_200_249": {
+      "win_rate": 0.0,
+      "enemy_average_remaining_hp": 264058273.1,
+      "player_average_alive": 0.0,
+      "average_big_rounds": 1.0,
+      "combat_average_alive_including_companion": 0.0
+    },
+    "hero_skill_id": 307616,
+    "speed": 9414.0
+  },
+  "top30_retest": [
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 103046650.35,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 2.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 191384738.05,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307434,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 196227506.85,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 207587497.9,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 207753281.95,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 211652106.3,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 211901229.6,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 213371069.4,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 213967621.85,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "创始开初·昆吾",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 216085467.05,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 217945781.45,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "终骸噬神·薄伽丘",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 222761201.2,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "创始开初·昆吾",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 225829715.6,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "创始开初·昆吾",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 226117154.75,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307434,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 226139599.25,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 226927349.4,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "创始开初·昆吾",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 227412610.9,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.95,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "造化凝时·弥娅",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 227960596.75,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "创始开初·昆吾",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 228004948.15,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307434,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 228424803.1,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 228619707.45,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 228739258.35,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 228958321.5,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 230359585.25,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.15,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307434,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 231315380.05,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 232464254.2,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 237193322.45,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307434,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "创始开初·昆吾",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 238333071.0,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 238873638.7,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "创始开初·昆吾",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "神剑重锋·龙神",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "metrics_20": {
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 242841211.75,
+        "player_average_alive": 0.0,
+        "average_big_rounds": 1.0,
+        "combat_average_alive_including_companion": 0.0
+      },
+      "hero_skill_id": 307616,
+      "sources": [
+        "summon:万始归终·极+时朔天神·诺亚"
+      ],
+      "lineup": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "创始开初·昆吾",
+          "position": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "终愿希望·夏因",
+          "position": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "top3": [
+    {
+      "metrics_50": {
+        "wins": 18,
+        "battles": 50,
+        "win_rate": 0.36,
+        "enemy_average_remaining_hp": 28842118.64,
+        "player_average_alive": 1.64,
+        "player_combat_average_alive_including_companion": 1.64,
+        "average_big_rounds": 2.54
+      },
+      "soul": "万灵神冕·究",
+      "hero_skill_id": 307616,
+      "hero_skill_owner": "天鹰守域·阿瑞斯",
+      "hero_skill_threshold_satisfied": true,
+      "hero_skill_attribute_evidence": {
+        "member_attributes": {
+          "万始归终·极": "神无极",
+          "万灵神冕·究": "神无极",
+          "天鹰守域·阿瑞斯": "神草",
+          "断界终湮·路因加德": "神无极",
+          "壮志承运·青云": "神水",
+          "恒规秩序·龙尊": "神水",
+          "时朔天神·诺亚": "神光"
+        },
+        "eligible_count": 6,
+        "eligible_attribute_kinds": [
+          "神无极",
+          "神水",
+          "神草"
+        ]
+      },
+      "action_order_basis": "seed=42，模拟首次实际出手顺序，含抢占先机；未出手者单独标记",
+      "speed": 9340.0,
+      "contract_summoner": "万始归终·极",
+      "contract_pet": "时朔天神·诺亚",
+      "members": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            1
+          ],
+          "contract": false,
+          "action_order": 6
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            0,
+            0
+          ],
+          "contract": false,
+          "action_order": 1
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            2,
+            2
+          ],
+          "contract": false,
+          "action_order": 7
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            1,
+            2
+          ],
+          "contract": false,
+          "action_order": 5
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            0
+          ],
+          "contract": false,
+          "action_order": 4
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ],
+          "contract": false,
+          "action_order": 3
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            1
+          ],
+          "contract": true,
+          "action_order": 2
+        }
+      ],
+      "auto_companion": {
+        "name": "终湮魔誓·路因加德",
+        "uid": 1215,
+        "position": [
+          1,
+          1
+        ]
+      },
+      "ordered_grid": "        4.壮志承运·青云(速)     |          —           |     1.万灵神冕·究(平)     \n        6.万始归终·极(平)      |  未出手.终湮魔誓·路因加德（伴生）   |    2.时朔天神·诺亚契(攻)    \n       7.天鹰守域·阿瑞斯(盾)     |    5.断界终湮·路因加德(攻)    |     3.恒规秩序·龙尊(速)    ",
+      "derived_from_top5_rank": 2,
+      "uplift_vs_reported_67_percentage_points": 16.0
+    },
+    {
+      "metrics_50": {
+        "wins": 0,
+        "battles": 50,
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 70457994.04,
+        "player_average_alive": 0.0,
+        "player_combat_average_alive_including_companion": 0.0,
+        "average_big_rounds": 1.62
+      },
+      "soul": "万灵神冕·究",
+      "hero_skill_id": 307616,
+      "hero_skill_owner": "天鹰守域·阿瑞斯",
+      "hero_skill_threshold_satisfied": true,
+      "hero_skill_attribute_evidence": {
+        "member_attributes": {
+          "万始归终·极": "神无极",
+          "万灵神冕·究": "神无极",
+          "天鹰守域·阿瑞斯": "神草",
+          "断界终湮·路因加德": "神无极",
+          "恒规秩序·龙尊": "神水",
+          "壮志承运·青云": "神水",
+          "时朔天神·诺亚": "神光"
+        },
+        "eligible_count": 6,
+        "eligible_attribute_kinds": [
+          "神无极",
+          "神水",
+          "神草"
+        ]
+      },
+      "action_order_basis": "seed=42，模拟首次实际出手顺序，含抢占先机；未出手者单独标记",
+      "speed": 9340.0,
+      "contract_summoner": "万始归终·极",
+      "contract_pet": "时朔天神·诺亚",
+      "members": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            0,
+            0
+          ],
+          "contract": false,
+          "action_order": 1
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            0
+          ],
+          "contract": false,
+          "action_order": 3
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            1
+          ],
+          "contract": false,
+          "action_order": 5
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            1
+          ],
+          "contract": false,
+          "action_order": 7
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            1,
+            2
+          ],
+          "contract": false,
+          "action_order": 6
+        },
+        {
+          "name": "壮志承运·青云",
+          "position": [
+            2,
+            2
+          ],
+          "contract": false,
+          "action_order": 4
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            2
+          ],
+          "contract": true,
+          "action_order": 2
+        }
+      ],
+      "auto_companion": {
+        "name": "终湮魔誓·路因加德",
+        "uid": 1214,
+        "position": [
+          0,
+          1
+        ]
+      },
+      "ordered_grid": "             —           |     3.万灵神冕·究(平)      |     1.万始归终·极(平)     \n       7.断界终湮·路因加德(攻)    |    5.天鹰守域·阿瑞斯(盾)     |  未出手.终湮魔誓·路因加德（伴生）  \n        4.壮志承运·青云(速)     |     6.恒规秩序·龙尊(速)     |    2.时朔天神·诺亚契(攻)    ",
+      "derived_from_top5_rank": 3,
+      "uplift_vs_reported_67_percentage_points": -20.0
+    },
+    {
+      "metrics_50": {
+        "wins": 0,
+        "battles": 50,
+        "win_rate": 0.0,
+        "enemy_average_remaining_hp": 80661700.26,
+        "player_average_alive": 0.0,
+        "player_combat_average_alive_including_companion": 0.0,
+        "average_big_rounds": 1.98
+      },
+      "soul": "万灵神冕·究",
+      "hero_skill_id": 307616,
+      "hero_skill_owner": "天鹰守域·阿瑞斯",
+      "hero_skill_threshold_satisfied": true,
+      "hero_skill_attribute_evidence": {
+        "member_attributes": {
+          "万始归终·极": "神无极",
+          "万灵神冕·究": "神无极",
+          "天鹰守域·阿瑞斯": "神草",
+          "断界终湮·路因加德": "神无极",
+          "御命龙皇·梵天": "神幻",
+          "恒规秩序·龙尊": "神水",
+          "时朔天神·诺亚": "神光"
+        },
+        "eligible_count": 5,
+        "eligible_attribute_kinds": [
+          "神无极",
+          "神水",
+          "神草"
+        ]
+      },
+      "action_order_basis": "seed=42，模拟首次实际出手顺序，含抢占先机；未出手者单独标记",
+      "speed": 9277.0,
+      "contract_summoner": "万始归终·极",
+      "contract_pet": "时朔天神·诺亚",
+      "members": [
+        {
+          "name": "万始归终·极",
+          "position": [
+            2,
+            1
+          ],
+          "contract": false,
+          "action_order": 6
+        },
+        {
+          "name": "万灵神冕·究",
+          "position": [
+            1,
+            0
+          ],
+          "contract": false,
+          "action_order": 3
+        },
+        {
+          "name": "天鹰守域·阿瑞斯",
+          "position": [
+            1,
+            1
+          ],
+          "contract": false,
+          "action_order": 5
+        },
+        {
+          "name": "断界终湮·路因加德",
+          "position": [
+            2,
+            2
+          ],
+          "contract": false,
+          "action_order": 7
+        },
+        {
+          "name": "御命龙皇·梵天",
+          "position": [
+            0,
+            0
+          ],
+          "contract": false,
+          "action_order": 1
+        },
+        {
+          "name": "恒规秩序·龙尊",
+          "position": [
+            0,
+            2
+          ],
+          "contract": false,
+          "action_order": 4
+        },
+        {
+          "name": "时朔天神·诺亚",
+          "position": [
+            0,
+            1
+          ],
+          "contract": true,
+          "action_order": 2
+        }
+      ],
+      "auto_companion": {
+        "name": "终湮魔誓·路因加德",
+        "uid": 1215,
+        "position": [
+          1,
+          2
+        ]
+      },
+      "ordered_grid": "             —           |     3.万灵神冕·究(平)      |     1.御命龙皇·梵天(速)    \n        6.万始归终·极(平)      |    5.天鹰守域·阿瑞斯(盾)     |    2.时朔天神·诺亚契(攻)    \n       7.断界终湮·路因加德(攻)    |  未出手.终湮魔誓·路因加德（伴生）   |     4.恒规秩序·龙尊(速)    ",
+      "derived_from_top5_rank": 1,
+      "uplift_vs_reported_67_percentage_points": -20.0
+    }
+  ],
+  "evaluation_count": 3149,
+  "simulated_battles": 25135,
+  "source_sha256": {
+    "engine/runner.py": "9be27478fced689fae6373911f0de90840c9cbab81fd60b949b198c273093845",
+    "engine/challenge.py": "e87f08cac684b0839531440301bb91e9f75101cea58220a6ed6e6e6dd2e52282",
+    "engine/data_loader.py": "7b58234b513541c99ba6e0ffb254d9fde233827350638b5fa50e352ee1a80f8f",
+    "engine/skills/core_pets.py": "a7faab1e9931f6e16f78c3f357977a3c1651403d0ff6a63b940b5b2a1d3697b9",
+    "data/pet_stats_lingchu169.json": "6c403978b276ba7004b37727a329577df5ad4d43a041bac3d7feddf042ce1877",
+    "tools/solve_stage3_targeted.py": "2aed675084ec424e06e11432f1357f520650f278efafb539f1357a7232865184"
+  },
+  "elapsed_seconds": 119.518483877182
+}

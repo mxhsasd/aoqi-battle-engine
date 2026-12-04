@@ -24,6 +24,7 @@ class SkillSpec:
     attack_type: Optional[str] = None
     support_only: bool = False       # 纯辅助施法：不选择敌方目标、不结算伤害
     vigour_absorb: int = 0           # 命中后定额获得，目标最多扣到0
+    secondary_mult_pct: Optional[float] = None
 
 
 class SkillHandler:

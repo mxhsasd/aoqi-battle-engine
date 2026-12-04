@@ -1,0 +1,691 @@
+{
+  "verified_citation_count": 76,
+  "questions_with_citations": 14,
+  "all_raw_fields_match": true,
+  "citations": [
+    {
+      "question": "Q08 / R31",
+      "file": "战斗回放.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[10]",
+      "actor": 100003,
+      "skill": 207692,
+      "verified": true
+    },
+    {
+      "question": "Q08 / R31",
+      "file": "战斗回放1.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[27]",
+      "actor": 100003,
+      "skill": 207692,
+      "verified": true
+    },
+    {
+      "question": "Q08 / R31",
+      "file": "战斗回放1.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[37]",
+      "actor": 100003,
+      "skill": 207692,
+      "verified": true
+    },
+    {
+      "question": "Q08 / R31",
+      "file": "战斗回放1.json",
+      "report_index": 2,
+      "rl": "fr[0].rl[38]",
+      "actor": 100003,
+      "skill": 207692,
+      "verified": true
+    },
+    {
+      "question": "Q08 / R31",
+      "file": "战斗回放1.json",
+      "report_index": 2,
+      "rl": "fr[0].rl[38]",
+      "actor": 100003,
+      "skill": 207692,
+      "verified": true
+    },
+    {
+      "question": "Q10 / C26",
+      "file": "战斗回放11.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[31]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q10 / C26",
+      "file": "战斗回放11.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[41]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q10 / C26",
+      "file": "战斗回放11.json",
+      "report_index": 2,
+      "rl": "fr[0].rl[20]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q10 / C26",
+      "file": "战斗回放11.json",
+      "report_index": 3,
+      "rl": "fr[0].rl[23]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q10 / C26",
+      "file": "战斗回放11.json",
+      "report_index": 4,
+      "rl": "fr[0].rl[38]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q16 / R13 R23",
+      "file": "战斗回放7.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[21]",
+      "actor": 1316,
+      "skill": 207094,
+      "verified": true
+    },
+    {
+      "question": "Q16 / R13 R23",
+      "file": "战斗回放7.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[34]",
+      "actor": 1316,
+      "skill": 107094,
+      "verified": true
+    },
+    {
+      "question": "Q16 / R13 R23",
+      "file": "战斗回放7.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[42]",
+      "actor": 1316,
+      "skill": 107094,
+      "verified": true
+    },
+    {
+      "question": "Q16 / R13 R23",
+      "file": "战斗回放1.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[19]",
+      "actor": 1316,
+      "skill": 207094,
+      "verified": true
+    },
+    {
+      "question": "Q16 / R13 R23",
+      "file": "战斗回放1.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[20]",
+      "actor": 1316,
+      "skill": 107094,
+      "verified": true
+    },
+    {
+      "question": "Q16 / R13 R23",
+      "file": "战斗回放1.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[26]",
+      "actor": 1316,
+      "skill": 107094,
+      "verified": true
+    },
+    {
+      "question": "Q16 / R13 R23",
+      "file": "战斗回放1.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[18]",
+      "actor": 1316,
+      "skill": 207094,
+      "verified": true
+    },
+    {
+      "question": "Q16 / R13 R23",
+      "file": "战斗回放1.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[19]",
+      "actor": 1316,
+      "skill": 207094,
+      "verified": true
+    },
+    {
+      "question": "Q16 / R13 R23",
+      "file": "战斗回放1.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[25]",
+      "actor": 1316,
+      "skill": 107094,
+      "verified": true
+    },
+    {
+      "question": "Q17 / 骸笔补充",
+      "file": "战斗回放11.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[31]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q17 / 骸笔补充",
+      "file": "战斗回放11.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[41]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q17 / 骸笔补充",
+      "file": "战斗回放11.json",
+      "report_index": 2,
+      "rl": "fr[0].rl[20]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q17 / 骸笔补充",
+      "file": "战斗回放11.json",
+      "report_index": 3,
+      "rl": "fr[0].rl[23]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q17 / 骸笔补充",
+      "file": "战斗回放11.json",
+      "report_index": 4,
+      "rl": "fr[0].rl[38]",
+      "actor": 1292,
+      "skill": 206764,
+      "verified": true
+    },
+    {
+      "question": "Q19 / 乾坤补充",
+      "file": "战斗回放7.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[25]",
+      "actor": 680,
+      "skill": 207516,
+      "verified": true
+    },
+    {
+      "question": "Q21 / 龙神补充",
+      "file": "战斗回放7.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[26]",
+      "actor": 1636,
+      "skill": 107434,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[12]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[19]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[12]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[32]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[12]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 2,
+      "rl": "fr[0].rl[18]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[12]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 3,
+      "rl": "fr[0].rl[24]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[12]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q28 / 词条补充",
+      "file": "战斗回放2.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[19]",
+      "actor": 100007,
+      "skill": 107250,
+      "verified": true
+    },
+    {
+      "question": "Q31 / 解神印记",
+      "file": "战斗回放2.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[35]",
+      "actor": 100001,
+      "skill": 207548,
+      "verified": true
+    },
+    {
+      "question": "Q31 / 解神印记",
+      "file": "战斗回放2.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[36]",
+      "actor": 100001,
+      "skill": 107548,
+      "verified": true
+    },
+    {
+      "question": "Q31 / 解神印记",
+      "file": "战斗回放2.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[37]",
+      "actor": 100001,
+      "skill": 107548,
+      "verified": true
+    },
+    {
+      "question": "Q31 / 解神印记",
+      "file": "战斗回放2.json",
+      "report_index": 3,
+      "rl": "fr[0].rl[33]",
+      "actor": 100001,
+      "skill": 207548,
+      "verified": true
+    },
+    {
+      "question": "Q31 / 解神印记",
+      "file": "战斗回放2.json",
+      "report_index": 3,
+      "rl": "fr[0].rl[34]",
+      "actor": 100001,
+      "skill": 107548,
+      "verified": true
+    },
+    {
+      "question": "Q31 / 解神印记",
+      "file": "战斗回放2.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[35]",
+      "actor": 100001,
+      "skill": 207548,
+      "verified": true
+    },
+    {
+      "question": "Q31 / 解神印记",
+      "file": "战斗回放2.json",
+      "report_index": 4,
+      "rl": "fr[0].rl[28]",
+      "actor": 100001,
+      "skill": 107548,
+      "verified": true
+    },
+    {
+      "question": "Q32 / 解神灵力",
+      "file": "战斗回放2.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[35]",
+      "actor": 100001,
+      "skill": 207548,
+      "verified": true
+    },
+    {
+      "question": "Q32 / 解神灵力",
+      "file": "战斗回放2.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[36]",
+      "actor": 100001,
+      "skill": 107548,
+      "verified": true
+    },
+    {
+      "question": "Q32 / 解神灵力",
+      "file": "战斗回放2.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[37]",
+      "actor": 100001,
+      "skill": 107548,
+      "verified": true
+    },
+    {
+      "question": "Q32 / 解神灵力",
+      "file": "战斗回放2.json",
+      "report_index": 3,
+      "rl": "fr[0].rl[33]",
+      "actor": 100001,
+      "skill": 207548,
+      "verified": true
+    },
+    {
+      "question": "Q32 / 解神灵力",
+      "file": "战斗回放2.json",
+      "report_index": 3,
+      "rl": "fr[0].rl[34]",
+      "actor": 100001,
+      "skill": 107548,
+      "verified": true
+    },
+    {
+      "question": "Q32 / 解神灵力",
+      "file": "战斗回放2.json",
+      "report_index": 1,
+      "rl": "fr[0].rl[35]",
+      "actor": 100001,
+      "skill": 207548,
+      "verified": true
+    },
+    {
+      "question": "Q32 / 解神灵力",
+      "file": "战斗回放2.json",
+      "report_index": 4,
+      "rl": "fr[0].rl[28]",
+      "actor": 100001,
+      "skill": 107548,
+      "verified": true
+    },
+    {
+      "question": "Q59 / 王者诺亚属性",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[7]",
+      "actor": 100009,
+      "skill": 107522,
+      "verified": true
+    },
+    {
+      "question": "Q59 / 王者诺亚属性",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[7]",
+      "actor": 100009,
+      "skill": 107522,
+      "verified": true
+    },
+    {
+      "question": "Q59 / 王者诺亚属性",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[7]",
+      "actor": 100009,
+      "skill": 107522,
+      "verified": true
+    },
+    {
+      "question": "Q59 / 王者诺亚属性",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[7]",
+      "actor": 100009,
+      "skill": 107522,
+      "verified": true
+    },
+    {
+      "question": "Q59 / 王者诺亚属性",
+      "file": "战斗回放10.json",
+      "report_index": 3,
+      "rl": "fr[0].rl[32]",
+      "actor": 100009,
+      "skill": 207522,
+      "verified": true
+    },
+    {
+      "question": "Q59 / 王者诺亚属性",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[7]",
+      "actor": 100009,
+      "skill": 107522,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放4.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[15]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放4.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[16]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放5.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[14]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放4.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[15]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放7.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[20]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放7.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[33]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放4.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[15]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放4.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[16]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放4.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[15]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q63 / 究的混合目标分支",
+      "file": "战斗回放4.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[16]",
+      "actor": 1628,
+      "skill": 107320,
+      "verified": true
+    },
+    {
+      "question": "Q65",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[8]",
+      "actor": 1,
+      "skill": 216932,
+      "verified": true
+    },
+    {
+      "question": "Q65",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[8]",
+      "actor": 1,
+      "skill": 216932,
+      "verified": true
+    },
+    {
+      "question": "Q65",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[8]",
+      "actor": 1,
+      "skill": 216932,
+      "verified": true
+    },
+    {
+      "question": "Q65",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[8]",
+      "actor": 1,
+      "skill": 216932,
+      "verified": true
+    },
+    {
+      "question": "Q66",
+      "file": "战斗回放7.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[26]",
+      "actor": 1636,
+      "skill": 107434,
+      "verified": true
+    },
+    {
+      "question": "Q67",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[8]",
+      "actor": 1,
+      "skill": 216932,
+      "verified": true
+    },
+    {
+      "question": "Q67",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[8]",
+      "actor": 1,
+      "skill": 216932,
+      "verified": true
+    },
+    {
+      "question": "Q67",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[8]",
+      "actor": 1,
+      "skill": 216932,
+      "verified": true
+    },
+    {
+      "question": "Q67",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[8]",
+      "actor": 1,
+      "skill": 216932,
+      "verified": true
+    },
+    {
+      "question": "Q67",
+      "file": "战斗回放10.json",
+      "report_index": 0,
+      "rl": "fr[0].rl[8]",
+      "actor": 1,
+      "skill": 216932,
+      "verified": true
+    }
+  ]
+}

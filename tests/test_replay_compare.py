@@ -13,6 +13,28 @@ from engine.skills.core_pets import DuolaHandler
 from engine.replay_compare import official_actions, first_divergence
 
 class ReplayRegressionTests(unittest.TestCase):
+    def test_tianxing_entry_immunity_is_not_counted_twice(self):
+        with_marker = Unit(1, 7238, '[灵初]天刑罪裁·龙尊', 0, 0, 0,
+                           from_replay=True, initial_buff_ids=[40200])
+        without_marker = Unit(2, 7238, '[灵初]天刑罪裁·龙尊', 0, 1, 0)
+        marker_only = Unit(3, 99999, 'target', 1, 0, 0,
+                           from_replay=True, initial_buff_ids=[40200])
+        engine = BattleEngine([with_marker, without_marker], [marker_only])
+        engine._phase_battle_enter()
+        for unit in (with_marker, without_marker, marker_only):
+            with self.subTest(uid=unit.uid):
+                self.assertEqual(unit.no_damage, 1)
+
+    def test_tianxing_super_uses_weaker_secondary_multiplier(self):
+        attacker = Unit(1, 7238, '[灵初]天刑罪裁·龙尊', 0, 0, 0, vigour=130)
+        enemy = [Unit(i, 99999, 'target', 1, 0, i - 2, hp=10_000_000, hp_max=10_000_000)
+                 for i in (2, 3)]
+        engine = BattleEngine([attacker], enemy)
+        engine._phase_battle_enter()
+        engine._execute_cast(attacker)
+        self.assertEqual([(h.target_uid, h.mult_pct) for h in engine.log.steps[-1].hits],
+                         [(2, 400.0), (3, 200.0)])
+
     def record(self):
         return {'orrt':1,'cti':0,'cci':10,'si':200010,'csn':1,'pr':1,
                 'cn':{'ahp':100,'avg':0,'ashp':0},
@@ -38,6 +60,38 @@ class ReplayRegressionTests(unittest.TestCase):
         record['trl'] = [{'tti': 1, 'tci': 1674, 'tn': {'ahp': 0, 'avg': 0, 'ashp': 0}}]
         states = official_actions({'or': spirit, 'fr': [{'rl': [record]}]})[0]['state_after']
         self.assertNotIn('1:1674', states)
+
+    def test_unverified_shield_snapshot_does_not_hide_attack_shield_delta(self):
+        record = self.record()
+        record['cn']['ab_shps'] = '-1_2586264_1'
+        record['trl'][0]['tn']['att_shps'] = '-12,-8'
+        official = official_actions({'fr': [{'rl': [record]}]})
+        simulated = copy.deepcopy(official)
+        simulated[0]['state_after']['0:10']['shield'] = 6896706
+
+        self.assertEqual(official[0]['shield_fields']['0:10'],
+                         {'ashp': 0, 'ab_shps': '-1_2586264_1'})
+        self.assertIsNone(first_divergence(official, simulated))
+        simulated[0]['targets'][0]['shield_damage'] = 0
+        self.assertEqual(first_divergence(official, simulated)['field'], '1:20.shield_damage')
+
+    def test_raw_effect_fields_do_not_turn_healing_recipients_into_attack_targets(self):
+        record = self.record()
+        record['cn']['ad_bfs'] = '0_40099_1'
+        record['trl'][0]['tn']['bd_bfs'] = '1_41439_2'
+        record['trl'][1]['tn']['ab_hps'] = '-1_1293132_3'
+        official = official_actions({'fr': [{'rl': [record]}]})
+        action = official[0]
+        self.assertEqual(action['effect_fields'], {
+            '0:10': {'ad_bfs': '0_40099_1'},
+            '1:20': {'bd_bfs': '1_41439_2'},
+            '0:11': {'ab_hps': '-1_1293132_3'},
+        })
+        self.assertEqual([t['key'] for t in action['targets']], ['1:20'])
+        self.assertEqual(action['state_after']['0:11'], {'hp': 80})
+        simulated = copy.deepcopy(official)
+        del simulated[0]['effect_fields']
+        self.assertIsNone(first_divergence(official, simulated))
 
     def test_first_damage_error_is_not_hidden_by_later_order_error(self):
         a=official_actions({'fr':[{'rl':[self.record(),self.record()]}]})

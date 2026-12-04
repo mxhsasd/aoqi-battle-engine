@@ -1,0 +1,7348 @@
+{
+  "summary": {
+    "reports": 8,
+    "errors": 0,
+    "winner_matches": 8,
+    "exact_traces": 0,
+    "missing_stats_units": 0,
+    "official_actions": 68,
+    "engine_actions": 45
+  },
+  "results": [
+    {
+      "profile": {
+        "label": "7238龙尊附伤文案实验：SWF灵初set3面板及既有local_legacy规则；不含守护星神或抵抗165探针，非默认规则",
+        "stats_source": "swf_lingchu_set3",
+        "duola_rules": "local_legacy",
+        "longzun_aux_experiment": true
+      },
+      "stats_provenance": "SWF set3默认配置重建，未验证用户覆盖项",
+      "path": "..\\战斗回放26.json",
+      "seed": 42,
+      "scene": "default",
+      "official_winner": 0,
+      "engine_winner": 0,
+      "winner_matches": true,
+      "coverage": {
+        "manual": 5,
+        "auto": 3
+      },
+      "missing_stats": [],
+      "official_actions": 6,
+      "engine_actions": 6,
+      "raw_records": 11,
+      "first_divergence": {
+        "action": 1,
+        "field": "1:3400.hp",
+        "official": 3036732,
+        "engine": 2539987.0,
+        "location": {
+          "frame": 0,
+          "record": 5
+        }
+      },
+      "official_trace": [
+        {
+          "is_super": false,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 3036732,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 5
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3372
+          ],
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1783281.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 1552465.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 2002143,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 3433571,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 6
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3404
+          ],
+          "skill_id": 207720,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 555738.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3404": {
+              "hp": 2002143,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3331525,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3404": {
+              "ashp": 0
+            },
+            "0:3372": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 7
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 2710.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 2243201.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3375": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2,0_31302_4"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3,-1_-770159_6"
+            },
+            "1:3355": {
+              "ab_hps": "-1_-1190370_5"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 8
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1518604.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 483539,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0,
+              "ab_shps": "-1_4046319_2"
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3375": {
+              "ad_bfs": "1_40167_3,0_40167_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 9
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 814927.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 10
+          }
+        }
+      ],
+      "engine_trace": [
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": false,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 3785424.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 2539987.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3372
+          ],
+          "is_super": true,
+          "race_id": 7517,
+          "attack_type": "magical",
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 2862267.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3400",
+              "hp_damage": 229099.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "属性克制×1.5",
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3404
+          ],
+          "is_super": false,
+          "race_id": 7720,
+          "attack_type": null,
+          "skill_id": 107720,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 487137.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": true,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3404",
+              "hp_damage": 1694578.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3355
+          ],
+          "is_super": true,
+          "race_id": 7346,
+          "attack_type": "magical",
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 4208518.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 3988829.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3375
+          ],
+          "is_super": true,
+          "race_id": 7532,
+          "attack_type": "physical",
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 1107687.0,
+              "shield_damage": 3988829.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 4046319.0,
+              "vigour": 100
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        }
+      ],
+      "report_index": 0
+    },
+    {
+      "profile": {
+        "label": "7238龙尊附伤文案实验：SWF灵初set3面板及既有local_legacy规则；不含守护星神或抵抗165探针，非默认规则",
+        "stats_source": "swf_lingchu_set3",
+        "duola_rules": "local_legacy",
+        "longzun_aux_experiment": true
+      },
+      "stats_provenance": "SWF set3默认配置重建，未验证用户覆盖项",
+      "path": "..\\战斗回放26.json",
+      "seed": 42,
+      "scene": "default",
+      "official_winner": 0,
+      "engine_winner": 0,
+      "winner_matches": true,
+      "coverage": {
+        "auto": 3,
+        "manual": 5
+      },
+      "missing_stats": [],
+      "official_actions": 9,
+      "engine_actions": 5,
+      "raw_records": 15,
+      "first_divergence": {
+        "action": 1,
+        "field": "1:3404.hp_damage",
+        "official": 776516.0,
+        "engine": 1414198.0,
+        "location": {
+          "frame": 0,
+          "record": 5
+        }
+      },
+      "official_trace": [
+        {
+          "is_super": false,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 776516.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 130
+            },
+            "1:3404": {
+              "hp": 745045,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3404": {
+              "ab_hps": "-1_-2263863_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 5
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 2143280.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 2212911.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3375": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3355": {
+              "ab_hps": "-1_-2263863_3,-1_-509262_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 6
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3400
+          ],
+          "skill_id": 207698,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 371729.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3400": {
+              "hp": 3180357,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3515534,
+              "vigour": 130
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3400": {
+              "ashp": 0,
+              "ab_shps": "-1_6360714_3"
+            },
+            "0:3372": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3404": {
+              "ashp": 0
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "1:3400": {
+              "ab_hps": "-1_0_1,-1_-2120238_2",
+              "ad_bfs": "1_31875_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 7
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3372
+          ],
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 3,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 405259.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3515534,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 3180357,
+              "vigour": 0
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            }
+          },
+          "shield_fields": {
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-405259"
+            },
+            "0:3351": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 8
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 3180357,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0,
+              "ab_shps": "-1_4046319_2"
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3375": {
+              "ad_bfs": "1_40167_3,0_40167_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 9
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 3180357,
+              "vigour": 0
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3351": {
+              "ashp": 0
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "1:3400": {
+              "ad_bfs": "0_31875_2"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 10
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3277
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 5,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 757644.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3277": {
+              "hp": 3878906,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 3180357,
+              "vigour": 0
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            }
+          },
+          "shield_fields": {
+            "0:3277": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-757644"
+            },
+            "0:3351": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 11
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 6,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 298312.0,
+              "shield_damage": 5197811.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3400": {
+              "hp": 2882045,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-5197811"
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_14311_1",
+              "ad_bfs": "0_14311_3,0_6767_6,0_42295_7,0_42296_8,0_42297_9"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 13
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 7,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 6955743.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3400": {
+              "hp": 0,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_14311_1",
+              "ad_bfs": "0_14311_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 14
+          }
+        }
+      ],
+      "engine_trace": [
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": false,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1414198.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 5300595.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": true,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 1213587.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 1011841.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3355
+          ],
+          "is_super": true,
+          "race_id": 7346,
+          "attack_type": "magical",
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 4208518.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 1011841.0,
+              "shield": 3988829.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3372
+          ],
+          "is_super": true,
+          "race_id": 7517,
+          "attack_type": "magical",
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 3,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 549862.0,
+              "shield_damage": 3988829.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 461979.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3375
+          ],
+          "is_super": true,
+          "race_id": 7532,
+          "attack_type": "physical",
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 2304336.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 4046319.0,
+              "vigour": 100
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        }
+      ],
+      "report_index": 1
+    },
+    {
+      "profile": {
+        "label": "7238龙尊附伤文案实验：SWF灵初set3面板及既有local_legacy规则；不含守护星神或抵抗165探针，非默认规则",
+        "stats_source": "swf_lingchu_set3",
+        "duola_rules": "local_legacy",
+        "longzun_aux_experiment": true
+      },
+      "stats_provenance": "SWF set3默认配置重建，未验证用户覆盖项",
+      "path": "..\\战斗回放26.json",
+      "seed": 42,
+      "scene": "default",
+      "official_winner": 0,
+      "engine_winner": 0,
+      "winner_matches": true,
+      "coverage": {
+        "auto": 3,
+        "manual": 5
+      },
+      "missing_stats": [],
+      "official_actions": 11,
+      "engine_actions": 5,
+      "raw_records": 18,
+      "first_divergence": {
+        "action": 1,
+        "field": "1:3404.hp_damage",
+        "official": 802405.0,
+        "engine": 1414198.0,
+        "location": {
+          "frame": 0,
+          "record": 5
+        }
+      },
+      "official_trace": [
+        {
+          "is_super": false,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 802405.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 130
+            },
+            "1:3404": {
+              "hp": 719156,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3404": {
+              "ab_hps": "-1_-2263863_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 5
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 2266825.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 2253273.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 468900,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 1904801,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3400": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3355": {
+              "ab_hps": "-1_-2263863_3"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-3395794_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 6
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3400
+          ],
+          "skill_id": 207698,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 371729.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3400": {
+              "hp": 2328848,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3515534,
+              "vigour": 130
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3400": {
+              "ashp": 0,
+              "ab_shps": "-1_6360714_3"
+            },
+            "0:3372": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3404": {
+              "ashp": 0
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "1:3400": {
+              "ab_hps": "-1_2544285_1,-1_-2120238_2",
+              "ad_bfs": "1_31875_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 7
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3372
+          ],
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 3,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 941770.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3515534,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 2328848,
+              "vigour": 0
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            }
+          },
+          "shield_fields": {
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-499676,-442094"
+            },
+            "0:3351": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 8
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 1749939.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3400": {
+              "hp": 2328848,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-1749939"
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_14311_1",
+              "ad_bfs": "0_14311_3,0_6767_6,0_42295_7,0_42296_8,0_42297_9"
+            },
+            "1:3400": {
+              "ad_bfs": "0_31875_11"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 10
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3355
+          ],
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 3838375.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3355": {
+              "hp": 468900,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 1282023,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 208610,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3355": {
+              "ashp": 0,
+              "ab_shps": "-1_3988829_1"
+            },
+            "0:3375": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "ab_shps": "-1_6360714_4"
+            }
+          },
+          "effect_fields": {
+            "1:3355": {
+              "ad_bfs": "1_31875_2,0_31875_5"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2120238_3",
+              "ad_bfs": "1_31875_6"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 11
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 5,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 333125.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 1282023,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 208610,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0,
+              "ab_shps": "-1_4046319_2"
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-333125"
+            }
+          },
+          "effect_fields": {
+            "0:3375": {
+              "ad_bfs": "1_40167_3,0_40167_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 12
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 5,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 499669.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 1282023,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 208610,
+              "vigour": 0
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0,-499669"
+            },
+            "0:3351": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 13
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3277
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 6,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 6421259.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3277": {
+              "hp": 3878906,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 208610,
+              "vigour": 0
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3277": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-3170471,-3250788"
+            },
+            "0:3351": {
+              "ashp": 0
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "1:3400": {
+              "ad_bfs": "0_31875_2"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 14
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 7,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 6918646.0,
+              "shield_damage": 3988829.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3355": {
+              "hp": 0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 1282023,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "-3988829"
+            },
+            "0:3375": {
+              "ashp": 0
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_12338_1",
+              "ad_bfs": "0_12338_3,0_6767_6,0_42295_7,0_42296_8"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 16
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 8,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 7366792.0,
+              "shield_damage": 2775666.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3400": {
+              "hp": 0,
+              "vigour": 0
+            },
+            "0:3277": {
+              "hp": 3878906,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-2775666"
+            },
+            "0:3277": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_14311_1",
+              "ad_bfs": "0_14311_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 17
+          }
+        }
+      ],
+      "engine_trace": [
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": false,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1414198.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 5300595.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": true,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 1213587.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 1011841.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3355
+          ],
+          "is_super": true,
+          "race_id": 7346,
+          "attack_type": "magical",
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 4208518.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 1011841.0,
+              "shield": 3988829.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3372
+          ],
+          "is_super": true,
+          "race_id": 7517,
+          "attack_type": "magical",
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 3,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 549862.0,
+              "shield_damage": 3988829.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 461979.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3375
+          ],
+          "is_super": true,
+          "race_id": 7532,
+          "attack_type": "physical",
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 2304336.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 4046319.0,
+              "vigour": 100
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        }
+      ],
+      "report_index": 2
+    },
+    {
+      "profile": {
+        "label": "7238龙尊附伤文案实验：SWF灵初set3面板及既有local_legacy规则；不含守护星神或抵抗165探针，非默认规则",
+        "stats_source": "swf_lingchu_set3",
+        "duola_rules": "local_legacy",
+        "longzun_aux_experiment": true
+      },
+      "stats_provenance": "SWF set3默认配置重建，未验证用户覆盖项",
+      "path": "..\\战斗回放26.json",
+      "seed": 42,
+      "scene": "default",
+      "official_winner": 0,
+      "engine_winner": 0,
+      "winner_matches": true,
+      "coverage": {
+        "auto": 3,
+        "manual": 5
+      },
+      "missing_stats": [],
+      "official_actions": 12,
+      "engine_actions": 5,
+      "raw_records": 20,
+      "first_divergence": {
+        "action": 1,
+        "field": "1:3404.hp_damage",
+        "official": 807392.0,
+        "engine": 1414198.0,
+        "location": {
+          "frame": 0,
+          "record": 5
+        }
+      },
+      "official_trace": [
+        {
+          "is_super": false,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 807392.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 130
+            },
+            "1:3404": {
+              "hp": 714169,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3404": {
+              "ab_hps": "-1_-2263863_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 5
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 2267288.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3400",
+              "hp_damage": 33025.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 3003707,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 1590242,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3355": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3"
+            },
+            "1:3355": {
+              "ab_hps": "-1_-3395794_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 6
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3400
+          ],
+          "skill_id": 207698,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 371729.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3400": {
+              "hp": 3180357,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3515534,
+              "vigour": 130
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3400": {
+              "ashp": 0,
+              "ab_shps": "-1_6360714_3"
+            },
+            "0:3372": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3404": {
+              "ashp": 0
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "1:3400": {
+              "ab_hps": "-1_2296888_1,-1_-2120238_2",
+              "ad_bfs": "1_31875_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 7
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3372
+          ],
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 3,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 1954925.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3515534,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 3180357,
+              "vigour": 0
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            }
+          },
+          "shield_fields": {
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-524020,-1430905"
+            },
+            "0:3351": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 8
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 1790968.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3400": {
+              "hp": 3180357,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-1790968"
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_14311_1",
+              "ad_bfs": "0_14311_3,0_6767_6,0_42295_7,0_42296_8,0_42297_9"
+            },
+            "1:3400": {
+              "ad_bfs": "0_31875_11"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 10
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3355
+          ],
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 149464.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3355": {
+              "hp": 1590242,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 4970934,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 1060119,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3355": {
+              "ashp": 0,
+              "ab_shps": "-1_3988829_1"
+            },
+            "0:3375": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "ab_shps": "-1_6360714_4"
+            }
+          },
+          "effect_fields": {
+            "1:3355": {
+              "ad_bfs": "1_31875_2,0_31875_5"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2120238_3",
+              "ad_bfs": "1_31875_6"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 11
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 5,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 2103155.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 4970934,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 1060119,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0,
+              "ab_shps": "-1_4046319_2"
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-2103155"
+            }
+          },
+          "effect_fields": {
+            "0:3375": {
+              "ad_bfs": "1_40167_3,0_40167_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 12
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 5,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": 499669.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 4970934,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 1060119,
+              "vigour": 0
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0,-499669"
+            },
+            "0:3351": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 13
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3277
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 6,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 116016.0,
+              "shield_damage": 6372711.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3277": {
+              "hp": 3878906,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 944103,
+              "vigour": 0
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3277": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "-3160887,-3211824"
+            },
+            "0:3351": {
+              "ashp": 0
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "1:3400": {
+              "ad_bfs": "0_31875_2"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 14
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 7,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": -0.0,
+              "shield_damage": 3306112.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3355": {
+              "hp": 1590242,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 4970934,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "-3306112"
+            },
+            "0:3375": {
+              "ashp": 0
+            },
+            "0:3337": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_12338_1",
+              "ad_bfs": "0_12338_3,0_6767_6,0_42295_7,0_42296_8"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 16
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 8,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 6569077.0,
+              "shield_damage": 682717.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3355": {
+              "hp": 0,
+              "vigour": 0
+            },
+            "0:3277": {
+              "hp": 3878906,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "-682717"
+            },
+            "0:3277": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_12338_1",
+              "ad_bfs": "0_12338_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 17
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 9,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 7412781.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3400": {
+              "hp": 0,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_14311_1",
+              "ad_bfs": "0_14311_3,0_6767_6,0_42295_7,0_42296_8"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 19
+          }
+        }
+      ],
+      "engine_trace": [
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": false,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1414198.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 5300595.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": true,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 1213587.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 1011841.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3355
+          ],
+          "is_super": true,
+          "race_id": 7346,
+          "attack_type": "magical",
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 4208518.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 1011841.0,
+              "shield": 3988829.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3372
+          ],
+          "is_super": true,
+          "race_id": 7517,
+          "attack_type": "magical",
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 3,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 549862.0,
+              "shield_damage": 3988829.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 461979.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3375
+          ],
+          "is_super": true,
+          "race_id": 7532,
+          "attack_type": "physical",
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 2304336.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 4046319.0,
+              "vigour": 100
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        }
+      ],
+      "report_index": 3
+    },
+    {
+      "profile": {
+        "label": "7238龙尊附伤文案实验：SWF灵初set3面板及既有local_legacy规则；不含守护星神或抵抗165探针，非默认规则",
+        "stats_source": "swf_lingchu_set3",
+        "duola_rules": "local_legacy",
+        "longzun_aux_experiment": true
+      },
+      "stats_provenance": "SWF set3默认配置重建，未验证用户覆盖项",
+      "path": "..\\战斗回放26.json",
+      "seed": 42,
+      "scene": "default",
+      "official_winner": 0,
+      "engine_winner": 0,
+      "winner_matches": true,
+      "coverage": {
+        "manual": 5,
+        "auto": 3
+      },
+      "missing_stats": [],
+      "official_actions": 9,
+      "engine_actions": 6,
+      "raw_records": 15,
+      "first_divergence": {
+        "action": 1,
+        "field": "1:3400.hp",
+        "official": 3036732,
+        "engine": 2539987.0,
+        "location": {
+          "frame": 0,
+          "record": 5
+        }
+      },
+      "official_trace": [
+        {
+          "is_super": false,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 3036732,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 5
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3372
+          ],
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1780432.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3400",
+              "hp_damage": 519238.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 2004992,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 2517494,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            }
+          },
+          "shield_fields": {
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3351": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 6
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3404
+          ],
+          "skill_id": 207720,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 555738.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3404": {
+              "hp": 2004992,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3331525,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3404": {
+              "ashp": 0
+            },
+            "0:3372": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 7
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 23522.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3404",
+              "hp_damage": 1782654.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2,0_31302_4"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3,-1_-230109_6"
+            },
+            "1:3404": {
+              "ab_hps": "-1_-222338_5"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 8
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3355
+          ],
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 3429463.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3355": {
+              "hp": 4986036,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 1690935,
+              "vigour": 130
+            },
+            "0:3372": {
+              "hp": 3331525,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3355": {
+              "ashp": 0,
+              "ab_shps": "-1_3988829_1"
+            },
+            "0:3375": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "1:3355": {
+              "ad_bfs": "1_31875_2"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 9
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": -0.0,
+              "shield_damage": 1834733.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 1690935,
+              "vigour": 0
+            },
+            "1:3355": {
+              "hp": 4986036,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0,
+              "ab_shps": "-1_4046319_2"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "-1834733"
+            }
+          },
+          "effect_fields": {
+            "0:3375": {
+              "ad_bfs": "1_40167_3,0_40167_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 10
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": -0.0,
+              "shield_damage": 771648.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 1690935,
+              "vigour": 0
+            },
+            "1:3355": {
+              "hp": 4986036,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "-771648"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 11
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3277
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 5,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 156387.0,
+              "shield_damage": 1382448.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3277": {
+              "hp": 3878906,
+              "vigour": 0
+            },
+            "1:3355": {
+              "hp": 4829649,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3277": {
+              "ashp": 0
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "-1382448"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 12
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 6,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 6438168.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3355": {
+              "hp": 0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3331525,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3372": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_12338_1",
+              "ad_bfs": "0_12338_3,0_6767_6,0_42295_7,0_42296_8,0_42297_9"
+            },
+            "1:3355": {
+              "ad_bfs": "0_31875_11"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 14
+          }
+        }
+      ],
+      "engine_trace": [
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": false,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 3785424.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 2539987.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3372
+          ],
+          "is_super": true,
+          "race_id": 7517,
+          "attack_type": "magical",
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 2862267.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3400",
+              "hp_damage": 229099.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "属性克制×1.5",
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3404
+          ],
+          "is_super": false,
+          "race_id": 7720,
+          "attack_type": null,
+          "skill_id": 107720,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 487137.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": true,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3404",
+              "hp_damage": 1694578.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3355
+          ],
+          "is_super": true,
+          "race_id": 7346,
+          "attack_type": "magical",
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 4208518.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 3988829.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3375
+          ],
+          "is_super": true,
+          "race_id": 7532,
+          "attack_type": "physical",
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 1107687.0,
+              "shield_damage": 3988829.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 4046319.0,
+              "vigour": 100
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        }
+      ],
+      "report_index": 4
+    },
+    {
+      "profile": {
+        "label": "7238龙尊附伤文案实验：SWF灵初set3面板及既有local_legacy规则；不含守护星神或抵抗165探针，非默认规则",
+        "stats_source": "swf_lingchu_set3",
+        "duola_rules": "local_legacy",
+        "longzun_aux_experiment": true
+      },
+      "stats_provenance": "SWF set3默认配置重建，未验证用户覆盖项",
+      "path": "..\\战斗回放26.json",
+      "seed": 42,
+      "scene": "default",
+      "official_winner": 0,
+      "engine_winner": 0,
+      "winner_matches": true,
+      "coverage": {
+        "manual": 5,
+        "auto": 3
+      },
+      "missing_stats": [],
+      "official_actions": 6,
+      "engine_actions": 6,
+      "raw_records": 11,
+      "first_divergence": {
+        "action": 1,
+        "field": "1:3400.hp",
+        "official": 3036732,
+        "engine": 2539987.0,
+        "location": {
+          "frame": 0,
+          "record": 5
+        }
+      },
+      "official_trace": [
+        {
+          "is_super": false,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 3036732,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 5
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3372
+          ],
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1772649.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 1549806.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 2012775,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 3436230,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 6
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3404
+          ],
+          "skill_id": 207720,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 555738.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3404": {
+              "hp": 2012775,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3331525,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3404": {
+              "ashp": 0
+            },
+            "0:3372": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 7
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 2258072.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3375": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2,0_31302_4"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3,-1_-772869_6"
+            },
+            "1:3355": {
+              "ab_hps": "-1_-1178158_5"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 8
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1518604.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 494171,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0,
+              "ab_shps": "-1_4046319_2"
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3375": {
+              "ad_bfs": "1_40167_3,0_40167_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 9
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 814927.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 10
+          }
+        }
+      ],
+      "engine_trace": [
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": false,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 3785424.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 2539987.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3372
+          ],
+          "is_super": true,
+          "race_id": 7517,
+          "attack_type": "magical",
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 2862267.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3400",
+              "hp_damage": 229099.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "属性克制×1.5",
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3404
+          ],
+          "is_super": false,
+          "race_id": 7720,
+          "attack_type": null,
+          "skill_id": 107720,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 487137.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": true,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3404",
+              "hp_damage": 1694578.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3355
+          ],
+          "is_super": true,
+          "race_id": 7346,
+          "attack_type": "magical",
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 4208518.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 3988829.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3375
+          ],
+          "is_super": true,
+          "race_id": 7532,
+          "attack_type": "physical",
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 1107687.0,
+              "shield_damage": 3988829.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 4046319.0,
+              "vigour": 100
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        }
+      ],
+      "report_index": 5
+    },
+    {
+      "profile": {
+        "label": "7238龙尊附伤文案实验：SWF灵初set3面板及既有local_legacy规则；不含守护星神或抵抗165探针，非默认规则",
+        "stats_source": "swf_lingchu_set3",
+        "duola_rules": "local_legacy",
+        "longzun_aux_experiment": true
+      },
+      "stats_provenance": "SWF set3默认配置重建，未验证用户覆盖项",
+      "path": "..\\战斗回放26.json",
+      "seed": 42,
+      "scene": "default",
+      "official_winner": 0,
+      "engine_winner": 0,
+      "winner_matches": true,
+      "coverage": {
+        "manual": 5,
+        "auto": 3
+      },
+      "missing_stats": [],
+      "official_actions": 6,
+      "engine_actions": 6,
+      "raw_records": 11,
+      "first_divergence": {
+        "action": 1,
+        "field": "1:3400.hp",
+        "official": 3036732,
+        "engine": 2539987.0,
+        "location": {
+          "frame": 0,
+          "record": 5
+        }
+      },
+      "official_trace": [
+        {
+          "is_super": false,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 3036732,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 5
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3372
+          ],
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1806519.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 1533138.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 1978905,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 3452898,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 6
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3404
+          ],
+          "skill_id": 207720,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 555738.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3404": {
+              "hp": 1978905,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3331525,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3404": {
+              "ashp": 0
+            },
+            "0:3372": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 7
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 523.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3355",
+              "hp_damage": 2174864.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3375": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2,0_31302_4"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3,-1_-772346_6"
+            },
+            "1:3355": {
+              "ab_hps": "-1_-1278034_5"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 8
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1518604.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 460301,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0,
+              "ab_shps": "-1_4046319_2"
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3375": {
+              "ad_bfs": "1_40167_3,0_40167_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 9
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 814927.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 5120398,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 10
+          }
+        }
+      ],
+      "engine_trace": [
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": false,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 3785424.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 2539987.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3372
+          ],
+          "is_super": true,
+          "race_id": 7517,
+          "attack_type": "magical",
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 2862267.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3400",
+              "hp_damage": 229099.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "属性克制×1.5",
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3404
+          ],
+          "is_super": false,
+          "race_id": 7720,
+          "attack_type": null,
+          "skill_id": 107720,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 487137.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": true,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3404",
+              "hp_damage": 1694578.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3355
+          ],
+          "is_super": true,
+          "race_id": 7346,
+          "attack_type": "magical",
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 4208518.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 3988829.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3375
+          ],
+          "is_super": true,
+          "race_id": 7532,
+          "attack_type": "physical",
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 1107687.0,
+              "shield_damage": 3988829.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 4046319.0,
+              "vigour": 100
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        }
+      ],
+      "report_index": 6
+    },
+    {
+      "profile": {
+        "label": "7238龙尊附伤文案实验：SWF灵初set3面板及既有local_legacy规则；不含守护星神或抵抗165探针，非默认规则",
+        "stats_source": "swf_lingchu_set3",
+        "duola_rules": "local_legacy",
+        "longzun_aux_experiment": true
+      },
+      "stats_provenance": "SWF set3默认配置重建，未验证用户覆盖项",
+      "path": "..\\战斗回放26.json",
+      "seed": 42,
+      "scene": "default",
+      "official_winner": 0,
+      "engine_winner": 0,
+      "winner_matches": true,
+      "coverage": {
+        "manual": 5,
+        "auto": 3
+      },
+      "missing_stats": [],
+      "official_actions": 9,
+      "engine_actions": 6,
+      "raw_records": 15,
+      "first_divergence": {
+        "action": 1,
+        "field": "1:3400.hp",
+        "official": 3036732,
+        "engine": 2539987.0,
+        "location": {
+          "frame": 0,
+          "record": 5
+        }
+      },
+      "official_trace": [
+        {
+          "is_super": false,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": -0.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 3036732,
+              "vigour": 130
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 5
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3372
+          ],
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 1724210.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3400",
+              "hp_damage": 388630.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 2061214,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 2648102,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            }
+          },
+          "shield_fields": {
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3351": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 6
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3404
+          ],
+          "skill_id": 207720,
+          "round": 1,
+          "pr": 1,
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 555738.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3404": {
+              "hp": 2061214,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3331525,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3404": {
+              "ashp": 0
+            },
+            "0:3372": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 7
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3337
+          ],
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 12832.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3404",
+              "hp_damage": 1860977.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3337": {
+              "hp": 3861791,
+              "vigour": 0
+            },
+            "1:3400": {
+              "hp": 0,
+              "vigour": 130
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3337": {
+              "ashp": 0
+            },
+            "1:3400": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "1:3404": {
+              "ashp": 0,
+              "att_shps": "0"
+            }
+          },
+          "effect_fields": {
+            "0:3337": {
+              "ad_bfs": "1_31302_1,0_31302_2,0_31302_4"
+            },
+            "1:3400": {
+              "ab_hps": "-1_-2263863_3,-1_-371407_6"
+            },
+            "1:3404": {
+              "ab_hps": "-1_-200237_5"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 8
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            1,
+            3355
+          ],
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 2,
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 3429463.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "1:3355": {
+              "hp": 4986036,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 1690935,
+              "vigour": 130
+            },
+            "0:3372": {
+              "hp": 3331525,
+              "vigour": 0
+            },
+            "1:3404": {
+              "hp": 0,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "1:3355": {
+              "ashp": 0,
+              "ab_shps": "-1_3988829_1"
+            },
+            "0:3375": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3372": {
+              "ashp": 0
+            },
+            "1:3404": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "1:3355": {
+              "ad_bfs": "1_31875_2"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 9
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": -0.0,
+              "shield_damage": 1834733.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 1690935,
+              "vigour": 0
+            },
+            "1:3355": {
+              "hp": 4986036,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0,
+              "ab_shps": "-1_4046319_2"
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "-1834733"
+            }
+          },
+          "effect_fields": {
+            "0:3375": {
+              "ad_bfs": "1_40167_3,0_40167_4"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 10
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3375
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 4,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": -0.0,
+              "shield_damage": 771648.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3375": {
+              "hp": 1690935,
+              "vigour": 0
+            },
+            "1:3355": {
+              "hp": 4986036,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3375": {
+              "ashp": 0
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "-771648"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 11
+          }
+        },
+        {
+          "is_super": true,
+          "actor": [
+            0,
+            3277
+          ],
+          "skill_id": 206874,
+          "round": 1,
+          "pr": 5,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 135022.0,
+              "shield_damage": 1382448.0,
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3277": {
+              "hp": 3878906,
+              "vigour": 0
+            },
+            "1:3355": {
+              "hp": 4851014,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3277": {
+              "ashp": 0
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "-1382448"
+            }
+          },
+          "effect_fields": {},
+          "location": {
+            "frame": 0,
+            "record": 12
+          }
+        },
+        {
+          "is_super": null,
+          "actor": [
+            0,
+            3351
+          ],
+          "skill_id": 107302,
+          "round": 1,
+          "pr": 6,
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 7142354.0,
+              "shield_damage": -0.0,
+              "crit": false,
+              "block": false,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3351": {
+              "hp": 4076269,
+              "vigour": 50
+            },
+            "1:3355": {
+              "hp": 0,
+              "vigour": 0
+            },
+            "0:3372": {
+              "hp": 3331525,
+              "vigour": 0
+            }
+          },
+          "shield_fields": {
+            "0:3351": {
+              "ashp": 0
+            },
+            "1:3355": {
+              "ashp": 0,
+              "att_shps": "0"
+            },
+            "0:3372": {
+              "ashp": 0
+            }
+          },
+          "effect_fields": {
+            "0:3351": {
+              "bd_bfs": "1_12338_1",
+              "ad_bfs": "0_12338_3,0_6767_6,0_42295_7,0_42296_8,0_42297_9"
+            },
+            "1:3355": {
+              "ad_bfs": "0_31875_11"
+            }
+          },
+          "location": {
+            "frame": 0,
+            "record": 14
+          }
+        }
+      ],
+      "engine_trace": [
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": false,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 107238,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 3785424.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3400": {
+              "hp": 2539987.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3372
+          ],
+          "is_super": true,
+          "race_id": 7517,
+          "attack_type": "magical",
+          "skill_id": 207517,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3404",
+              "hp_damage": 2862267.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3400",
+              "hp_damage": 229099.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "属性克制×1.5",
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3887263.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3404
+          ],
+          "is_super": false,
+          "race_id": 7720,
+          "attack_type": null,
+          "skill_id": 107720,
+          "round": 1,
+          "pr": 1,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3372",
+              "hp_damage": 487137.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 923157.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 2310888.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 4986036.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3337
+          ],
+          "is_super": true,
+          "race_id": 7238,
+          "attack_type": "physical",
+          "skill_id": 207238,
+          "round": 1,
+          "pr": 3,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3400",
+              "hp_damage": 0.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            },
+            {
+              "key": "1:3404",
+              "hp_damage": 1694578.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 5120398.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 0.0,
+              "vigour": 130
+            }
+          }
+        },
+        {
+          "actor": [
+            1,
+            3355
+          ],
+          "is_super": true,
+          "race_id": 7346,
+          "attack_type": "magical",
+          "skill_id": 207346,
+          "round": 1,
+          "pr": 2,
+          "notes": [],
+          "targets": [
+            {
+              "key": "0:3375",
+              "hp_damage": 4208518.0,
+              "shield_damage": 0.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 845124.0,
+              "shield": 3988829.0,
+              "vigour": 0
+            }
+          }
+        },
+        {
+          "actor": [
+            0,
+            3375
+          ],
+          "is_super": true,
+          "race_id": 7532,
+          "attack_type": "physical",
+          "skill_id": 207532,
+          "round": 1,
+          "pr": 4,
+          "notes": [],
+          "targets": [
+            {
+              "key": "1:3355",
+              "hp_damage": 1107687.0,
+              "shield_damage": 3988829.0,
+              "effect_log": [
+                "格挡×0.5"
+              ],
+              "crit": false,
+              "block": true,
+              "hit": true
+            }
+          ],
+          "state_after": {
+            "0:3372": {
+              "hp": 3400126.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3337": {
+              "hp": 3861791.0,
+              "shield": 0.0,
+              "vigour": 0
+            },
+            "0:3375": {
+              "hp": 911880.0,
+              "shield": 4046319.0,
+              "vigour": 100
+            },
+            "0:3277": {
+              "hp": 3878906.0,
+              "shield": 0.0,
+              "vigour": 130
+            },
+            "0:3351": {
+              "hp": 4076269.0,
+              "shield": 0.0,
+              "vigour": 50
+            },
+            "1:3404": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3400": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 30
+            },
+            "1:3355": {
+              "hp": 0.0,
+              "shield": 0.0,
+              "vigour": 0
+            }
+          }
+        }
+      ],
+      "report_index": 7
+    }
+  ],
+  "errors": []
+}

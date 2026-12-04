@@ -1,0 +1,1604 @@
+{
+  "version": "v9_agent1_baseline",
+  "lineup": [
+    {
+      "name": "万始归终·极",
+      "position": [
+        0,
+        2
+      ],
+      "contract": false
+    },
+    {
+      "name": "万灵神冕·究",
+      "position": [
+        0,
+        0
+      ],
+      "contract": false
+    },
+    {
+      "name": "天鹰守域·阿瑞斯",
+      "position": [
+        0,
+        1
+      ],
+      "contract": false
+    },
+    {
+      "name": "断界终湮·路因加德",
+      "position": [
+        1,
+        1
+      ],
+      "contract": false
+    },
+    {
+      "name": "恒规秩序·龙尊",
+      "position": [
+        1,
+        2
+      ],
+      "contract": false
+    },
+    {
+      "name": "造赋王者·以撒",
+      "position": [
+        1,
+        0
+      ],
+      "contract": false
+    },
+    {
+      "name": "时朔天神·诺亚",
+      "position": [
+        2,
+        1
+      ],
+      "contract": true
+    }
+  ],
+  "hero_skill_id": 307616,
+  "hero_skill_owner": "天鹰守域·阿瑞斯",
+  "seed_range": [
+    400,
+    499
+  ],
+  "stats_file": "F:\\奥奇传说\\aoqi-battle-engine\\data\\pet_stats_lingchu169.json",
+  "stats_sha256": "6c403978b276ba7004b37727a329577df5ad4d43a041bac3d7feddf042ce1877",
+  "roster_with_auto_units": [
+    {
+      "uid": 101,
+      "race_id": 7532,
+      "name": "[灵初]万始归终·极",
+      "position": [
+        0,
+        2
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false,
+      "stats_source": "data/pet_stats_lingchu169.json",
+      "stats_real_account": true,
+      "stats_missing": false,
+      "hp": 4230877.0,
+      "atk": 1019272.0,
+      "speed": 1541.0
+    },
+    {
+      "uid": 102,
+      "race_id": 7319,
+      "name": "[灵初]万灵神冕·究",
+      "position": [
+        0,
+        0
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false,
+      "stats_source": "data/pet_stats_lingchu169.json",
+      "stats_real_account": true,
+      "stats_missing": false,
+      "hp": 3594442.0,
+      "atk": 1207224.0,
+      "speed": 1541.0
+    },
+    {
+      "uid": 103,
+      "race_id": 7616,
+      "name": "[灵初]天鹰守域·阿瑞斯",
+      "position": [
+        0,
+        1
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false,
+      "stats_source": "data/pet_stats_lingchu169.json",
+      "stats_real_account": true,
+      "stats_missing": false,
+      "hp": 4495285.0,
+      "atk": 940387.0,
+      "speed": 1476.0
+    },
+    {
+      "uid": 104,
+      "race_id": 7580,
+      "name": "[灵初]断界终湮·路因加德",
+      "position": [
+        1,
+        1
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false,
+      "stats_source": "data/pet_stats_lingchu169.json",
+      "stats_real_account": true,
+      "stats_missing": false,
+      "hp": 3989898.0,
+      "atk": 1178385.0,
+      "speed": 1554.0
+    },
+    {
+      "uid": 105,
+      "race_id": 7355,
+      "name": "[灵初]恒规秩序·龙尊",
+      "position": [
+        1,
+        2
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false,
+      "stats_source": "data/pet_stats_lingchu169.json",
+      "stats_real_account": true,
+      "stats_missing": false,
+      "hp": 3171773.0,
+      "atk": 1146613.0,
+      "speed": 1626.0
+    },
+    {
+      "uid": 214,
+      "race_id": 7356,
+      "name": "[灵初]恒规秩序·龙尊",
+      "position": [
+        1,
+        2
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false,
+      "stats_source": "data/pet_stats_lingchu169.json",
+      "stats_real_account": true,
+      "stats_missing": false,
+      "hp": 3171773.0,
+      "atk": 1146613.0,
+      "speed": 1626.0
+    },
+    {
+      "uid": 106,
+      "race_id": 7006,
+      "name": "[灵初]造赋王者·以撒",
+      "position": [
+        1,
+        0
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false,
+      "stats_source": "data/pet_stats_lingchu169.json",
+      "stats_real_account": true,
+      "stats_missing": false,
+      "hp": 4468080.0,
+      "atk": 985386.0,
+      "speed": 1522.0
+    },
+    {
+      "uid": 107,
+      "race_id": 6874,
+      "name": "[灵初]时朔天神·诺亚",
+      "position": [
+        2,
+        1
+      ],
+      "contract": true,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false,
+      "stats_source": "data/pet_stats_lingchu169.json",
+      "stats_real_account": true,
+      "stats_missing": false,
+      "hp": 2981972.0,
+      "atk": 1108026.0,
+      "speed": 1532.0
+    },
+    {
+      "uid": 1214,
+      "race_id": 7573,
+      "name": "[灵初]终湮魔誓·路因加德",
+      "position": [
+        2,
+        2
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": true,
+      "stats_source": "data/pet_stats_lingchu169.json",
+      "stats_real_account": true,
+      "stats_missing": false,
+      "hp": 4064636.0,
+      "atk": 929886.0,
+      "speed": 1476.0
+    }
+  ],
+  "auto_units": [
+    {
+      "uid": 214,
+      "race_id": 7356,
+      "name": "[灵初]恒规秩序·龙尊",
+      "position": [
+        1,
+        2
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false
+    },
+    {
+      "uid": 107,
+      "race_id": 6874,
+      "name": "[灵初]时朔天神·诺亚",
+      "position": [
+        2,
+        1
+      ],
+      "contract": true,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": false
+    },
+    {
+      "uid": 1214,
+      "race_id": 7573,
+      "name": "[灵初]终湮魔誓·路因加德",
+      "position": [
+        2,
+        2
+      ],
+      "contract": false,
+      "envoy": false,
+      "envoy_owner_uid": null,
+      "companion": true
+    }
+  ],
+  "summary": {
+    "wins": 0,
+    "battles": 100,
+    "win_rate": 0.0,
+    "losses": 100,
+    "loss_elite_hp_mean": 201639098.27,
+    "all_battle_elite_hp_mean": 201639098.27
+  },
+  "seed400_trace": {
+    "winner": 1,
+    "big_rounds": 1,
+    "elite_hp": 225100000.0,
+    "last_player_alive": [
+      {
+        "uid": 214,
+        "race_id": 7356,
+        "name": "[灵初]恒规秩序·龙尊",
+        "hp": 1268709.0
+      }
+    ],
+    "actions": [
+      {
+        "team": 1,
+        "uid": 100009,
+        "race_id": 7522,
+        "name": "天佑吾王·诺亚",
+        "targets": [
+          {
+            "uid": 1214,
+            "mult_pct": 200.0,
+            "hp_damage": 0.0,
+            "block": true,
+            "critical": false
+          },
+          {
+            "uid": 1214,
+            "mult_pct": 200.0,
+            "hp_damage": 0.0,
+            "block": true,
+            "critical": false
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "uid": 1,
+        "race_id": 166932,
+        "name": "昆山玉碎凤凰叫·修尔",
+        "targets": [
+          {
+            "uid": 1214,
+            "mult_pct": 400.0,
+            "hp_damage": 2634830.0,
+            "block": true,
+            "critical": true
+          },
+          {
+            "uid": 1214,
+            "mult_pct": 400.0,
+            "hp_damage": 6503134.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 102,
+        "race_id": null,
+        "name": "[灵初]万灵神冕·究",
+        "targets": []
+      },
+      {
+        "team": 1,
+        "uid": 100007,
+        "race_id": 7210,
+        "name": "[灵初]迷心咏叹·香颂",
+        "targets": [
+          {
+            "uid": 102,
+            "mult_pct": 200.0,
+            "hp_damage": 737013.0,
+            "block": true,
+            "critical": false
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "uid": 1,
+        "race_id": 166932,
+        "name": "昆山玉碎凤凰叫·修尔",
+        "targets": [
+          {
+            "uid": 103,
+            "mult_pct": 400.0,
+            "hp_damage": 4620772.0,
+            "block": true,
+            "critical": true
+          },
+          {
+            "uid": 102,
+            "mult_pct": 400.0,
+            "hp_damage": 6150069.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "uid": 100008,
+        "race_id": 7481,
+        "name": "天籁灵音·诺雅",
+        "targets": [
+          {
+            "uid": 101,
+            "mult_pct": 200.0,
+            "hp_damage": 3238094.0,
+            "block": true,
+            "critical": false
+          },
+          {
+            "uid": 107,
+            "mult_pct": 200.0,
+            "hp_damage": 7514501.0,
+            "block": true,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 103,
+        "race_id": 7616,
+        "name": "[灵初]天鹰守域·阿瑞斯",
+        "targets": [
+          {
+            "uid": 100010,
+            "mult_pct": 200.0,
+            "hp_damage": 0.0,
+            "block": true,
+            "critical": false
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 214,
+        "race_id": 7356,
+        "name": "[灵初]恒规秩序·龙尊",
+        "targets": [
+          {
+            "uid": 100010,
+            "mult_pct": 400.0,
+            "hp_damage": 8918804.0,
+            "block": false,
+            "critical": false
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 107,
+        "race_id": 6874,
+        "name": "[灵初]时朔天神·诺亚",
+        "targets": [
+          {
+            "uid": 100004,
+            "mult_pct": 220.0,
+            "hp_damage": 9201412.0,
+            "block": false,
+            "critical": true
+          },
+          {
+            "uid": 100007,
+            "mult_pct": 220.0,
+            "hp_damage": 6689537.0,
+            "block": true,
+            "critical": true
+          },
+          {
+            "uid": 100003,
+            "mult_pct": 220.0,
+            "hp_damage": 9459638.0,
+            "block": false,
+            "critical": true
+          },
+          {
+            "uid": 100009,
+            "mult_pct": 220.0,
+            "hp_damage": 8694588.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "uid": 100004,
+        "race_id": 7600,
+        "name": "[炫彩]霞月金弦·路因加德",
+        "targets": [
+          {
+            "uid": 103,
+            "mult_pct": 300.0,
+            "hp_damage": 3728423.0,
+            "block": false,
+            "critical": false
+          },
+          {
+            "uid": 106,
+            "mult_pct": 300.0,
+            "hp_damage": 4520657.0,
+            "block": false,
+            "critical": false
+          },
+          {
+            "uid": 104,
+            "mult_pct": 300.0,
+            "hp_damage": 6534793.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 101,
+        "race_id": 7532,
+        "name": "[灵初]万始归终·极",
+        "targets": [
+          {
+            "uid": 100008,
+            "mult_pct": 400.0,
+            "hp_damage": 2399511.0,
+            "block": false,
+            "critical": false
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 214,
+        "race_id": 7356,
+        "name": "[灵初]恒规秩序·龙尊",
+        "targets": [
+          {
+            "uid": 100008,
+            "mult_pct": 400.0,
+            "hp_damage": 18032688.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 101,
+        "race_id": 7532,
+        "name": "[灵初]万始归终·极",
+        "targets": [
+          {
+            "uid": 100007,
+            "mult_pct": 400.0,
+            "hp_damage": 6510656.0,
+            "block": false,
+            "critical": false
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 102,
+        "race_id": 7319,
+        "name": "[灵初]万灵神冕·究",
+        "targets": [
+          {
+            "uid": 100007,
+            "mult_pct": 200.0,
+            "hp_damage": 7765593.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 102,
+        "race_id": 7319,
+        "name": "[灵初]万灵神冕·究",
+        "targets": [
+          {
+            "uid": 100003,
+            "mult_pct": 200.0,
+            "hp_damage": 7347753.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 102,
+        "race_id": 7319,
+        "name": "[灵初]万灵神冕·究",
+        "targets": [
+          {
+            "uid": 100009,
+            "mult_pct": 200.0,
+            "hp_damage": 7714855.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "uid": 100008,
+        "race_id": 7481,
+        "name": "天籁灵音·诺雅",
+        "targets": [
+          {
+            "uid": 101,
+            "mult_pct": 200.0,
+            "hp_damage": 766702.0,
+            "block": true,
+            "critical": false
+          },
+          {
+            "uid": 107,
+            "mult_pct": 200.0,
+            "hp_damage": 11107286.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "uid": 1,
+        "race_id": 166932,
+        "name": "昆山玉碎凤凰叫·修尔",
+        "targets": [
+          {
+            "uid": 103,
+            "mult_pct": 850.0,
+            "hp_damage": 26199688.0,
+            "block": false,
+            "critical": true
+          },
+          {
+            "uid": 102,
+            "mult_pct": 400.0,
+            "hp_damage": 5028603.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "uid": 100008,
+        "race_id": 7481,
+        "name": "天籁灵音·诺雅",
+        "targets": [
+          {
+            "uid": 101,
+            "mult_pct": 200.0,
+            "hp_damage": 2459052.0,
+            "block": true,
+            "critical": false
+          },
+          {
+            "uid": 105,
+            "mult_pct": 200.0,
+            "hp_damage": 5885008.0,
+            "block": true,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 105,
+        "race_id": 7355,
+        "name": "[灵初]恒规秩序·龙尊",
+        "targets": [
+          {
+            "uid": 100008,
+            "mult_pct": 200.0,
+            "hp_damage": 5754934.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 214,
+        "race_id": 7356,
+        "name": "[灵初]恒规秩序·龙尊",
+        "targets": [
+          {
+            "uid": 100008,
+            "mult_pct": 600.0,
+            "hp_damage": 21175533.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 105,
+        "race_id": 7355,
+        "name": "[灵初]恒规秩序·龙尊",
+        "targets": [
+          {
+            "uid": 100004,
+            "mult_pct": 200.0,
+            "hp_damage": 6512320.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 102,
+        "race_id": 7319,
+        "name": "[灵初]万灵神冕·究",
+        "targets": [
+          {
+            "uid": 100004,
+            "mult_pct": 200.0,
+            "hp_damage": 7734906.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 102,
+        "race_id": 7319,
+        "name": "[灵初]万灵神冕·究",
+        "targets": [
+          {
+            "uid": 1,
+            "mult_pct": 200.0,
+            "hp_damage": 2739090.0,
+            "block": false,
+            "critical": false
+          }
+        ]
+      },
+      {
+        "team": 0,
+        "uid": 102,
+        "race_id": 7319,
+        "name": "[灵初]万灵神冕·究",
+        "targets": [
+          {
+            "uid": 1,
+            "mult_pct": 200.0,
+            "hp_damage": 2739090.0,
+            "block": false,
+            "critical": false
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "uid": 1,
+        "race_id": 166932,
+        "name": "昆山玉碎凤凰叫·修尔",
+        "targets": [
+          {
+            "uid": 103,
+            "mult_pct": 850.0,
+            "hp_damage": 26199688.0,
+            "block": false,
+            "critical": true
+          },
+          {
+            "uid": 102,
+            "mult_pct": 400.0,
+            "hp_damage": 5028603.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      },
+      {
+        "team": 1,
+        "uid": 1,
+        "race_id": 166932,
+        "name": "昆山玉碎凤凰叫·修尔",
+        "targets": [
+          {
+            "uid": 105,
+            "mult_pct": 400.0,
+            "hp_damage": 13563172.0,
+            "block": false,
+            "critical": true
+          }
+        ]
+      }
+    ],
+    "events": [
+      "开局召唤: T0 [灵初]时朔天神·诺亚",
+      "凰临印记: T0 uid=1214",
+      "超星标记: uid=100003 -> uid=102 毁灭1299833",
+      "碧穹王誓: T0 全队伤害提升60%（大回合1）",
+      "[灵初]时朔天神·诺亚回血/枷锁连携 1/4，回气储备+0",
+      "溯灵暴击: T0 uid=105 完整回合=10 +20%"
+    ]
+  },
+  "battles": [
+    {
+      "seed": 400,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 225100000.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 401,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 224433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 402,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 159122292.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 403,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 222163878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 404,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 405,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 215318952.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 406,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 219977426.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 407,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 158785295.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 408,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 220433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 409,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 224433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 410,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 213601574.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 411,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 213601574.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 412,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 225100000.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 413,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 414,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 223172984.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 415,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 416,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 163387732.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 417,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 142006812.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 418,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 165851307.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 419,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 420,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 216789500.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 421,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 224433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 422,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 162550632.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 423,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 212600100.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 424,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 213601574.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 425,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 225100000.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 426,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 225100000.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 427,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 428,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 149906692.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 429,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 145246627.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 430,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 164371635.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 431,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 151256568.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 432,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 433,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 434,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 220433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 435,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 149058705.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 436,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 437,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 143731074.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 438,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 210413648.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 439,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 217245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 440,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 140067658.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 441,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 221245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 442,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 225100000.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 443,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 152260095.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 444,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 155447989.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 445,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 221245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 446,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 223621820.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 447,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 220433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 448,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 158287051.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 449,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 217245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 450,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 451,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 158039229.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 452,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 223172984.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 453,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 213601574.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 454,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 223172984.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 455,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 225100000.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 456,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 221694804.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 457,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 215318952.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 458,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 225100000.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 459,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 160750626.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 460,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 461,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 215318952.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 462,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 152849373.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 463,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 212600100.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 464,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 225100000.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 465,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 217245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 466,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 158287051.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 467,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 223172984.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 468,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 162670789.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 469,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 215318952.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 470,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 217245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 471,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 153095336.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 472,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 473,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 156938548.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 474,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 157775648.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 475,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 150745165.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 476,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 217245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 477,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 478,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 158670789.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 479,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 162039229.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 480,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 215318952.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 481,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 220433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 482,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 225100000.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 483,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 224433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 484,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 221694804.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 485,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 223621820.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 486,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 221245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 487,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 221245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 488,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 220433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 489,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 138325778.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 490,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 223172984.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 491,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218506878.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 492,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 213601574.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 493,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 223172984.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 494,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 220433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 495,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 224433894.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 496,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 223172984.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 497,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 218975952.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 498,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 217245968.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    },
+    {
+      "seed": 499,
+      "winner": 1,
+      "win": false,
+      "elite_hp": 221694804.0,
+      "big_rounds": 1,
+      "player_alive": 0
+    }
+  ]
+}

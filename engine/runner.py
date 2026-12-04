@@ -15,7 +15,7 @@ from .field import Side, redirect_targets
 from .models import ComboToken, DamageKind, EffectTier, StatusInstance, Unit, check_attr_relation
 from .skills.core_pets import (
     jieshen_before_marked_super,
-    jieshen_on_marked_death,
+    jieshen_on_marked_kill,
     jieshen_priority_target,
     superdragon_round_start,
     superstar_after_hit,
@@ -83,6 +83,8 @@ class StepEvent:
     skill_id: Optional[int] = None
     attack_type: Optional[str] = None
     support_only: bool = False
+    action_skipped: bool = False
+    state_after_full_turn: Optional[Dict[str, Dict[str, float]]] = None
 
 
 @dataclass
@@ -288,7 +290,11 @@ class BattleEngine:
         for tid in (0, 1):
             for u in self.sides[tid].units:
                 if u.summoned_entered:
-                    if 40200 in u.initial_buff_ids:
+                    handler = None if u.is_elite else get_handler_for_unit(u.race_id, u.name)
+                    # Replay 21 consumes the 40200 marker on the first hit: for
+                    # race 7238 it records the same single charge as the passive.
+                    passive_records_40200 = u.race_id == 7238 and getattr(handler, 'enter_no_damage', 0) == 1
+                    if 40200 in u.initial_buff_ids and not passive_records_40200:
                         u.no_damage += 1
                     if 31302 in u.initial_buff_ids:
                         u.add_status(StatusInstance(PREEMPTIVE_STATUS, tier=EffectTier.LINGCHU))
@@ -312,8 +318,8 @@ class BattleEngine:
                         "block_rate": u.block_rate,
                         "attr": u.attr,
                     }
-                    if not u.is_elite:
-                        get_handler_for_unit(u.race_id, u.name).on_battle_enter(self, u)
+                    if handler is not None:
+                        handler.on_battle_enter(self, u)
                 elif 31302 in u.initial_buff_ids:
                     u.summoned_entered = True
                     u.add_status(StatusInstance(PREEMPTIVE_STATUS, tier=EffectTier.LINGCHU))
@@ -411,7 +417,6 @@ class BattleEngine:
     def _handle_true_deaths(self, newly_dead: List[Unit]) -> None:
         """R50/R55: 真正死亡归0才发首次死亡+2魂，并唤醒同队未入场契约兽"""
         for dead in newly_dead:
-            jieshen_on_marked_death(self, dead)
             if not dead.first_death_paid:
                 dead.first_death_paid = True
                 self.add_soul(dead.team_id, 2, f"{dead.name}首次真死")
@@ -440,9 +445,10 @@ class BattleEngine:
                 StatusInstance(
                     name="灵力迷惑",
                     tier=EffectTier.LINGCHU,
-                    polarity="high_neg",
+                    polarity="lingchu_neg",
                     remaining_turns=1,
-                    timing_unit="casts",
+                    timing_unit="own_full_turn",
+                    applied_before_cast=True,
                 ),
                 resist_cost=264.0,
             )
@@ -456,6 +462,8 @@ class BattleEngine:
 
         # 检查是否被锁定无法行动
         if unit.is_action_locked():
+            is_super = (not force_normal and not unit.is_super_sealed()
+                        and (unit.vigour >= 100 or unit.vigour_reserve > 0))
             self.log.steps.append(
                 StepEvent(
                     big_round=self.current_big_round,
@@ -463,10 +471,14 @@ class BattleEngine:
                     team_id=unit.team_id,
                     actor_uid=unit.uid,
                     actor_name=unit.name,
-                    is_super=False,
+                    is_super=is_super,
                     fbs=fbs,
                     is_resonance=is_resonance,
                     notes=["被控制跳过行动"],
+                    actor_race_id=unit.race_id,
+                    skill_id=self._cast_skill_id(unit, is_super),
+                    state_after=self._trace_unit_states(),
+                    action_skipped=True,
                 )
             )
             unit.statuses = [s for s in unit.statuses if s.timing_unit != "casts"]
@@ -562,10 +574,6 @@ class BattleEngine:
 
         # [灵力迷惑]: 攻击时每位攻击目标都改为攻击自身
         if unit.has_status("灵力迷惑"):
-            for idx_s, st in enumerate(unit.statuses):
-                if st.name == "灵力迷惑":
-                    unit.statuses.pop(idx_s)
-                    break
             actual_targets = [unit for _ in actual_targets]
 
         # 出手前钩子（R72: 可影响本次伤害）
@@ -579,17 +587,20 @@ class BattleEngine:
         attack_type = spec.attack_type
         if attack_type is None and not unit.is_elite and not spec.support_only:
             attack_type = resolve_attack_type(unit, is_super)
-        per_mult = spec.mult_pct / len(actual_targets) if spec.total_share and actual_targets else spec.mult_pct
+        default_mult = spec.mult_pct / len(actual_targets) if spec.total_share and actual_targets else spec.mult_pct
+        attack_floor = None
         if (tf_handler is not None and self.challenge and self.challenge.elite_profile
                 and self.challenge.elite_profile.transformed_attack_floor):
             # All-target shared damage can have more recipients than target_count.
-            per_mult = max(per_mult, self.challenge.elite_profile.attack_mult_pct)
+            attack_floor = self.challenge.elite_profile.attack_mult_pct
 
         hits: List[HitResult] = []
         newly_dead: List[Unit] = []
         for idx, tgt in enumerate(actual_targets):
             if not tgt.alive:
                 continue
+            target_mult = spec.secondary_mult_pct if idx > 0 and spec.secondary_mult_pct is not None else default_mult
+            per_mult = max(target_mult, attack_floor) if attack_floor is not None else target_mult
             body = next((u for u in self.sides[unit.team_id].units if u.race_id == 7355), None) if unit.race_id == 7356 else None
             converted_attr = None
             if unit.race_id == 7356 and body is not None and body.alive and is_super:
@@ -630,8 +641,9 @@ class BattleEngine:
                 tgt.attr = original_attr
             hits.append(hr)
             att_soul = self.souls.get(unit.team_id)
-            if att_soul and att_soul.rule.pbid == 220483 and spec.kind == DamageKind.ATTACK and countered and not hr.dodged:
-                att_soul.counter_mult_acc += per_mult
+            if att_soul and att_soul.rule.pbid in (220482, 220483) and spec.kind == DamageKind.ATTACK and countered and not hr.dodged:
+                # 钻石版按本次实际攻击倍率累计（含450%战意）；黑金版保持既有口径。
+                att_soul.counter_mult_acc += hr.mult_pct if att_soul.rule.pbid == 220482 else per_mult
                 while att_soul.counter_mult_acc >= 600.0:
                     att_soul.counter_mult_acc -= 600.0
                     self.add_soul(unit.team_id, 6, "究全阵600%克制伤+6魂")
@@ -665,6 +677,8 @@ class BattleEngine:
                 tgt.vigour = min(130, tgt.vigour + 25)
             if hr.died:
                 newly_dead.append(tgt)
+            if hr.died or hr.revived:
+                jieshen_on_marked_kill(unit, tgt)
             hero_fx.on_after_hit(self, tgt, not hr.dodged)
             handler.on_after_hit(self, unit, tgt, hr, is_super)
             get_handler_for_unit(tgt.race_id, tgt.name).on_being_hit(self, tgt, unit, hr, is_super)
@@ -678,7 +692,7 @@ class BattleEngine:
 
         # 通灵加魂：尚未接入官方专属聚魂规则的通灵师按目标数兜底加魂
         soul_state = self.souls.get(unit.team_id)
-        if soul_state is not None and actual_targets and soul_state.rule.pbid not in (220467, 220475, 220483, 220485, 220486, 220489):
+        if soul_state is not None and actual_targets and soul_state.rule.pbid not in (220467, 220475, 220482, 220483, 220485, 220486, 220489):
             self.add_soul(unit.team_id, len(actual_targets), f"{unit.name}出手命中{len(actual_targets)}目标")
 
         if newly_dead:
@@ -732,13 +746,8 @@ class BattleEngine:
                 actor_race_id=unit.race_id,
                 attack_type=attack_type,
                 support_only=spec.support_only,
-                skill_id=(
-                    (200000 if is_super else 100000) + unit.transformed_from
-                    if (unit.is_elite and unit.transformed_from is not None)
-                    else unit.skill_ids.get("super" if is_super else "normal")
-                ),
-                state_after={f"{u.team_id}:{u.uid}": {"hp": u.hp, "shield": u.shield_att, "vigour": u.vigour}
-                             for side in self.sides.values() for u in side.units if u.race_id != 7356} if self.trace_states else {},
+                skill_id=self._cast_skill_id(unit, is_super),
+                state_after=self._trace_unit_states(),
             )
         )
 
@@ -787,6 +796,20 @@ class BattleEngine:
                     self._execute_cast(envoy, is_resonance=False)
                 finally:
                     self._in_envoy_followup = False
+
+    @staticmethod
+    def _cast_skill_id(unit: Unit, is_super: bool) -> Optional[int]:
+        if unit.is_elite and unit.transformed_from is not None:
+            return (200000 if is_super else 100000) + unit.transformed_from
+        return unit.skill_ids.get("super" if is_super else "normal")
+
+    def _trace_unit_states(self) -> Dict[str, Dict[str, float]]:
+        if not self.trace_states:
+            return {}
+        return {
+            f"{unit.team_id}:{unit.uid}": {"hp": unit.hp, "shield": unit.shield_att, "vigour": unit.vigour}
+            for side in self.sides.values() for unit in side.units if unit.race_id != 7356
+        }
 
     def _tick_statuses_on_full_turn_end(self, ended_team_id: int) -> None:
         """
@@ -960,7 +983,10 @@ class BattleEngine:
         """Apply the shared end-of-turn hooks and clocks after all turn queues drain."""
         hero_fx.on_full_turn_end(self, team_id, actor)
         self._tick_statuses_on_full_turn_end(team_id)
+        for unit in self.sides[team_id].units:
+            unit.cleanse_by_tier(("灵力迷惑",))
         self._settle_jieshen_lingli(team_id)
+        self._settle_jieshen_lingli(1 - team_id)
         self._settle_turn_end_soul(team_id, last_actor_uid)
         if team_id == 0 and self.challenge and self.challenge.elite_transform_on_player_turn_end and last_actor_uid is not None:
             last_actor = next((u for u in self.sides[0].units if u.uid == last_actor_uid), None)
@@ -970,6 +996,11 @@ class BattleEngine:
                 elite.role = last_actor.role
         self._finish_critical_growth_turn()
         self.last_full_turn_team = team_id
+        if self.trace_states and self.log.steps:
+            last_step = self.log.steps[-1]
+            if (last_step.team_id == team_id and last_step.big_round == self.current_big_round
+                    and last_step.pr == self.pr_counter[team_id]):
+                last_step.state_after_full_turn = self._trace_unit_states()
 
     def _settle_jieshen_lingli(self, team_id: int) -> None:
         for unit in self.sides[team_id].alive_units():
@@ -986,7 +1017,7 @@ class BattleEngine:
         turn_soul = self.souls.get(team_id)
         if not turn_soul:
             return
-        if turn_soul.rule.pbid == 220483:
+        if turn_soul.rule.pbid in (220482, 220483):
             wuji_cnt = sum(1 for u in self.sides[team_id].alive_units()
                            if u.entry_snapshot.get("attr", u.attr) in ("27", "神无极"))
             if wuji_cnt > 0:
@@ -1094,8 +1125,8 @@ class BattleEngine:
             if self._check_winner() is not None:
                 break
 
-            seq0 = self.sides[first_team].action_sequence()
-            seq1 = self.sides[second_team].action_sequence()
+            seq0 = self.sides[first_team].action_sequence(include_dead=True)
+            seq1 = self.sides[second_team].action_sequence(include_dead=True)
             acted_uids = set()
             i0 = i1 = 0
 

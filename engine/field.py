@@ -81,9 +81,9 @@ class Side:
                 return u
         return None
 
-    def action_sequence(self) -> List[Unit]:
-        """默认站位行动序：列优先从前到后(x=0..2)、同列从上到下(y=0..2)；排除异灵伴生体(7356)"""
-        return sorted([u for u in self.alive_units() if u.race_id != 7356], key=lambda u: (u.x, u.y, u.uid))
+    def action_sequence(self, *, include_dead: bool = False) -> List[Unit]:
+        roster = self.all_roster() if include_dead else self.alive_units()
+        return sorted((u for u in roster if u.summoned_entered), key=lambda u: (u.x, u.y, u.uid))
 
     def front_alive_in_row(self, y: int, *, exclude_hidden: bool = True) -> Optional[Unit]:
         cands = [
@@ -110,8 +110,14 @@ class Side:
             t = self.front_alive_in_row(y)
             if t:
                 return t
-        cands = self.alive_units()
-        return cands[0] if cands else None
+        t = self.front_alive_in_row(attacker.y, exclude_hidden=False)
+        if t:
+            return t
+        for y in (0, 1, 2):
+            t = self.front_alive_in_row(y, exclude_hidden=False)
+            if t:
+                return t
+        return None
 
     def max_fp_target(self) -> Optional[Unit]:
         cands = [u for u in self.alive_units() if not u.has_status("隐身")]

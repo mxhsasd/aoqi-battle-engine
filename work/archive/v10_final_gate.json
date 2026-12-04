@@ -1,0 +1,22 @@
+{
+  "engine_py_count": 17,
+  "root_replay_count": 16,
+  "engine_and_replay_hashes_match_initial_snapshot": true,
+  "nearby_65_workbook_hash_match": true,
+  "requested_xlsx_hash_at_audit_start": "0cb962a1afbb1e247fd9f9fb003a2c2ca4641d0e05e0219d89958d29dbb97de0",
+  "requested_xlsx_hash_at_audit_end": "0cb962a1afbb1e247fd9f9fb003a2c2ca4641d0e05e0219d89958d29dbb97de0",
+  "requested_xlsx_unchanged_during_audit": true,
+  "audit_copy_exists": true,
+  "audit_copy_path": "F:\\奥奇传说\\aoqi-battle-engine\\work\\技能与战斗待确认问题_战报核验版.xlsx",
+  "all_original_sheets_preserved": [
+    "待你确认",
+    "继续制作"
+  ],
+  "added_columns": [
+    "战报核验状态",
+    "战报证据出处",
+    "实证结论与待补录建议"
+  ],
+  "citation_validation": "76/76 cited official rl steps match raw replay actor/skill/target fields",
+  "search_paused": true
+}

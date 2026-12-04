@@ -1,0 +1,514 @@
+{
+  "replay": "F:\\奥奇传说\\战斗回放13.json",
+  "report_index": 0,
+  "lineup": [
+    [
+      "万灵神冕·究",
+      [
+        0,
+        0
+      ]
+    ],
+    [
+      "恒规秩序·龙尊",
+      [
+        0,
+        2
+      ]
+    ],
+    [
+      "断界终湮·路因加德",
+      [
+        1,
+        1
+      ]
+    ],
+    [
+      "壮志承运·青云",
+      [
+        2,
+        0
+      ]
+    ],
+    [
+      "万始归终·极",
+      [
+        2,
+        1
+      ]
+    ],
+    [
+      "天鹰守域·阿瑞斯",
+      [
+        2,
+        2
+      ]
+    ],
+    [
+      "时朔天神·诺亚",
+      [
+        0,
+        1
+      ]
+    ]
+  ],
+  "companion": {
+    "name": "终湮魔誓·路因加德",
+    "uid": 1211,
+    "position": [
+      1,
+      2
+    ]
+  },
+  "comparison": "raw account atk/def/rates; HP after core entry effects; absolute tolerance 50000",
+  "rows": [
+    {
+      "name": "万灵神冕·究",
+      "race_id": 7319,
+      "constructed_before_entry": {
+        "hp_max": 3594442.0,
+        "atk": 1207224.0,
+        "def_val": 429670.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "constructed": {
+        "hp_max": 3594442.0,
+        "atk": 1207224.0,
+        "def_val": 429670.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "replay": {
+        "hp_max": 3594442.0,
+        "atk": 1207224.0,
+        "def_val": 429670.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "delta": {
+        "hp_max": 0.0,
+        "atk": 0.0,
+        "def_val": 0.0,
+        "crit_rate": 0.0,
+        "block_rate": 0.0
+      },
+      "passed": true,
+      "position": [
+        0,
+        0
+      ],
+      "replay_position": [
+        0,
+        0
+      ],
+      "initial_vigour": 50,
+      "replay_initial_vigour": 50
+    },
+    {
+      "name": "时朔天神·诺亚",
+      "race_id": 6874,
+      "constructed_before_entry": {
+        "hp_max": 2981972.0,
+        "atk": 1108026.0,
+        "def_val": 349402.0,
+        "crit_rate": 1.96,
+        "block_rate": 0.38
+      },
+      "constructed": {
+        "hp_max": 2981972.0,
+        "atk": 1108026.0,
+        "def_val": 349402.0,
+        "crit_rate": 1.96,
+        "block_rate": 0.38
+      },
+      "replay": {
+        "hp_max": 2981972.0,
+        "atk": 1108026.0,
+        "def_val": 349402.0,
+        "crit_rate": 1.96,
+        "block_rate": 0.38
+      },
+      "delta": {
+        "hp_max": 0.0,
+        "atk": 0.0,
+        "def_val": 0.0,
+        "crit_rate": 0.0,
+        "block_rate": 0.0
+      },
+      "passed": true,
+      "position": [
+        0,
+        1
+      ],
+      "replay_position": [
+        0,
+        1
+      ],
+      "initial_vigour": 130,
+      "replay_initial_vigour": 130
+    },
+    {
+      "name": "恒规秩序·龙尊",
+      "race_id": 7356,
+      "constructed_before_entry": {
+        "hp_max": 3171773.0,
+        "atk": 1146613.0,
+        "def_val": 390807.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "constructed": {
+        "hp_max": 3171773.0,
+        "atk": 1146613.0,
+        "def_val": 390807.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "replay": {
+        "hp_max": 3121773.0,
+        "atk": 1146613.0,
+        "def_val": 390807.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "delta": {
+        "hp_max": 50000.0,
+        "atk": 0.0,
+        "def_val": 0.0,
+        "crit_rate": 0.0,
+        "block_rate": 0.0
+      },
+      "passed": true,
+      "position": [
+        0,
+        2
+      ],
+      "replay_position": [
+        0,
+        2
+      ],
+      "initial_vigour": 0,
+      "replay_initial_vigour": 0
+    },
+    {
+      "name": "恒规秩序·龙尊",
+      "race_id": 7355,
+      "constructed_before_entry": {
+        "hp_max": 3171773.0,
+        "atk": 1146613.0,
+        "def_val": 390807.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "constructed": {
+        "hp_max": 3171773.0,
+        "atk": 1146613.0,
+        "def_val": 390807.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "replay": {
+        "hp_max": 3171773.0,
+        "atk": 1146613.0,
+        "def_val": 390807.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "delta": {
+        "hp_max": 0.0,
+        "atk": 0.0,
+        "def_val": 0.0,
+        "crit_rate": 0.0,
+        "block_rate": 0.0
+      },
+      "passed": true,
+      "position": [
+        0,
+        2
+      ],
+      "replay_position": [
+        0,
+        2
+      ],
+      "initial_vigour": 130,
+      "replay_initial_vigour": 130
+    },
+    {
+      "name": "断界终湮·路因加德",
+      "race_id": 7580,
+      "constructed_before_entry": {
+        "hp_max": 3989898.0,
+        "atk": 1178385.0,
+        "def_val": 399123.0,
+        "crit_rate": 1.96,
+        "block_rate": 0.38
+      },
+      "constructed": {
+        "hp_max": 3989898.0,
+        "atk": 1178385.0,
+        "def_val": 399123.0,
+        "crit_rate": 1.96,
+        "block_rate": 0.38
+      },
+      "replay": {
+        "hp_max": 3989898.0,
+        "atk": 1178385.0,
+        "def_val": 399123.0,
+        "crit_rate": 1.96,
+        "block_rate": 0.38
+      },
+      "delta": {
+        "hp_max": 0.0,
+        "atk": 0.0,
+        "def_val": 0.0,
+        "crit_rate": 0.0,
+        "block_rate": 0.0
+      },
+      "passed": true,
+      "position": [
+        1,
+        1
+      ],
+      "replay_position": [
+        1,
+        1
+      ],
+      "initial_vigour": 130,
+      "replay_initial_vigour": 130
+    },
+    {
+      "name": "终湮魔誓·路因加德",
+      "race_id": 7573,
+      "constructed_before_entry": {
+        "hp_max": 4064636.0,
+        "atk": 929886.0,
+        "def_val": 514946.0,
+        "crit_rate": 0.31,
+        "block_rate": 1.9
+      },
+      "constructed": {
+        "hp_max": 8129272.0,
+        "atk": 929886.0,
+        "def_val": 514946.0,
+        "crit_rate": 0.31,
+        "block_rate": 1.9
+      },
+      "replay": {
+        "hp_max": 8129272.0,
+        "atk": 929886.0,
+        "def_val": 514946.0,
+        "crit_rate": 0.31,
+        "block_rate": 1.9
+      },
+      "delta": {
+        "hp_max": 0.0,
+        "atk": 0.0,
+        "def_val": 0.0,
+        "crit_rate": 0.0,
+        "block_rate": 0.0
+      },
+      "passed": true,
+      "position": [
+        1,
+        2
+      ],
+      "replay_position": [
+        1,
+        2
+      ],
+      "initial_vigour": 130,
+      "replay_initial_vigour": 130
+    },
+    {
+      "name": "壮志承运·青云",
+      "race_id": 7094,
+      "constructed_before_entry": {
+        "hp_max": 2922460.0,
+        "atk": 1084523.0,
+        "def_val": 350386.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "constructed": {
+        "hp_max": 2922460.0,
+        "atk": 1084523.0,
+        "def_val": 350386.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "replay": {
+        "hp_max": 2922460.0,
+        "atk": 1084523.0,
+        "def_val": 350386.0,
+        "crit_rate": 1.84,
+        "block_rate": 0.38
+      },
+      "delta": {
+        "hp_max": 0.0,
+        "atk": 0.0,
+        "def_val": 0.0,
+        "crit_rate": 0.0,
+        "block_rate": 0.0
+      },
+      "passed": true,
+      "position": [
+        2,
+        0
+      ],
+      "replay_position": [
+        2,
+        0
+      ],
+      "initial_vigour": 130,
+      "replay_initial_vigour": 130
+    },
+    {
+      "name": "万始归终·极",
+      "race_id": 7532,
+      "constructed_before_entry": {
+        "hp_max": 4230877.0,
+        "atk": 1019272.0,
+        "def_val": 501130.0,
+        "crit_rate": 0.25,
+        "block_rate": 2.1
+      },
+      "constructed": {
+        "hp_max": 5288596.0,
+        "atk": 1019272.0,
+        "def_val": 501130.0,
+        "crit_rate": 0.25,
+        "block_rate": 2.1
+      },
+      "replay": {
+        "hp_max": 5276096.0,
+        "atk": 1019272.0,
+        "def_val": 501130.0,
+        "crit_rate": 0.25,
+        "block_rate": 2.1
+      },
+      "delta": {
+        "hp_max": 12500.0,
+        "atk": 0.0,
+        "def_val": 0.0,
+        "crit_rate": 0.0,
+        "block_rate": 0.0
+      },
+      "passed": true,
+      "position": [
+        2,
+        1
+      ],
+      "replay_position": [
+        2,
+        1
+      ],
+      "initial_vigour": 130,
+      "replay_initial_vigour": 130
+    },
+    {
+      "name": "天鹰守域·阿瑞斯",
+      "race_id": 7616,
+      "constructed_before_entry": {
+        "hp_max": 4495285.0,
+        "atk": 940387.0,
+        "def_val": 519339.0,
+        "crit_rate": 0.31,
+        "block_rate": 1.9
+      },
+      "constructed": {
+        "hp_max": 4495285.0,
+        "atk": 940387.0,
+        "def_val": 519339.0,
+        "crit_rate": 0.31,
+        "block_rate": 1.9
+      },
+      "replay": {
+        "hp_max": 4495285.0,
+        "atk": 940387.0,
+        "def_val": 519339.0,
+        "crit_rate": 0.31,
+        "block_rate": 1.9
+      },
+      "delta": {
+        "hp_max": 0.0,
+        "atk": 0.0,
+        "def_val": 0.0,
+        "crit_rate": 0.0,
+        "block_rate": 0.0
+      },
+      "passed": true,
+      "position": [
+        2,
+        2
+      ],
+      "replay_position": [
+        2,
+        2
+      ],
+      "initial_vigour": 130,
+      "replay_initial_vigour": 130
+    }
+  ],
+  "panel_passed": true,
+  "final_seeds": [
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249
+  ],
+  "wins": 0,
+  "battles": 50,
+  "win_rate": 0.0,
+  "near_zero_win_rate_threshold": 0.05,
+  "outcome_passed": true,
+  "enemy_average_remaining_hp": 171648522.82,
+  "player_average_alive": 0.0,
+  "passed": true
+}

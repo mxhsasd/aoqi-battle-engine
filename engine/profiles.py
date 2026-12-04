@@ -8,8 +8,8 @@ from pathlib import Path
 
 def validate_profile(profile):
     p = copy.deepcopy(profile)
-    if not isinstance(p, dict) or set(p) - {'label', 'duola_rules', 'equipment', 'stats_source', 'star_experiment', 'badge_experiment', 'resist_overrides', 'target_rule'}:
-        raise ValueError('profile 仅支持 label、duola_rules、equipment、stats_source、star_experiment、badge_experiment、resist_overrides、target_rule')
+    if not isinstance(p, dict) or set(p) - {'label', 'duola_rules', 'equipment', 'stats_source', 'star_experiment', 'badge_experiment', 'resist_overrides', 'target_rule', 'longzun_aux_experiment'}:
+        raise ValueError('profile 仅支持 label、duola_rules、equipment、stats_source、star_experiment、badge_experiment、resist_overrides、target_rule、longzun_aux_experiment')
     if not isinstance(p.get('label'), str) or not p['label'].strip():
         raise ValueError('profile 需要非空 label，说明配置依据或假设')
     if p.get('duola_rules', 'june_2026') not in ('bwiki', 'local_legacy', 'june_2026'):
@@ -18,6 +18,8 @@ def validate_profile(profile):
         raise ValueError('未知面板来源')
     if p.get('target_rule', 'front_row') not in ('front_row', 'mirror_column'):
         raise ValueError('target_rule 必须为 front_row 或 mirror_column')
+    if type(p.get('longzun_aux_experiment', False)) is not bool:
+        raise ValueError('longzun_aux_experiment 必须为布尔值；默认关闭')
     experiment = p.get('star_experiment')
     if experiment is not None:
         if p.get('stats_source') not in ('swf_trial_set3', 'swf_lingchu_set3'):
@@ -110,6 +112,9 @@ def apply_profile(bundle, profile):
         apply_trial_team_auras(bundle)
     # Reapplying a profile resets only experiment-owned effects.
     for u in roster.values():
+        u.flags.discard('longzun_aux_experiment')
+        if p.get('longzun_aux_experiment', False) and u.race_id == 7238:
+            u.flags.add('longzun_aux_experiment')
         u.star_shilu_boost = 0.0
         u.star_guard_rate = 0.0
         u.star_guard_mode = 'off'

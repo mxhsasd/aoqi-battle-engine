@@ -50,20 +50,15 @@ def jieshen_before_marked_super(engine: "BattleEngine", attacker: Unit) -> None:
             granted.add(owner.uid)
 
 
-def jieshen_on_marked_death(engine: "BattleEngine", marked: Unit) -> None:
-    """A true death of a marked unit rewards its linked living controller."""
-    granted: set[int] = set()
-    for mark in marked.statuses:
-        if mark.name != JIESHEN_MARK or mark.source_unit_id is None:
-            continue
-        owner = next((u for u in engine.sides[1 - marked.team_id].alive_units()
-                      if u.uid == mark.source_unit_id and any(
-                          s.name == JIESHEN_CONTROL and s.source_unit_id == mark.source_unit_id
-                          for s in u.statuses)), None)
-        if owner is not None and owner.uid not in granted:
-            _add_death_revive(owner, 1.0, "死亡复生·100%")
-            _gain_jieshen_lingli(owner, 2)
-            granted.add(owner.uid)
+def jieshen_on_marked_kill(attacker: Unit, marked: Unit) -> None:
+    if attacker.team_id == marked.team_id or not attacker.alive:
+        return
+    if (any(status.name == JIESHEN_CONTROL and status.source_unit_id == attacker.uid
+            for status in attacker.statuses)
+            and any(status.name == JIESHEN_MARK and status.source_unit_id == attacker.uid
+                    for status in marked.statuses)):
+        _add_death_revive(attacker, 1.0, "死亡复生·100%")
+        _gain_jieshen_lingli(attacker, 2)
 
 
 @register_race(5992)
@@ -1205,6 +1200,8 @@ class BogaqiuHandler(SkillHandler):
         if "龙尊权能" in unit.flags:
             unit.dmg_red = min(0.60, unit.dmg_red + 0.30)
             _grant_lingdun(unit, 1.0)
+            if bs is not None or 41409 in unit.initial_buff_ids:
+                unit.skill_budgets["tunshi_lingli"] = 3
             if bs is not None:
                 unit.no_damage += 3
             unit.add_status(
@@ -1225,9 +1222,12 @@ class BogaqiuHandler(SkillHandler):
         return SkillSpec(mult_pct=200.0)
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
-        if is_super and unit.skill_budgets.get("bogaqiu_shield", 0) < 3:
-            unit.skill_budgets["bogaqiu_shield"] = unit.skill_budgets.get("bogaqiu_shield", 0) + 1
-            _grant_lingdun(unit, 0.60)
+        shield_count = unit.skill_budgets.get("bogaqiu_shield", 0)
+        if not is_super or shield_count >= 3:
+            return
+        unit.skill_budgets["bogaqiu_shield"] = shield_count + 1
+        _grant_lingdun(unit, 0.60)
+        if "龙尊权能" in unit.flags:
             unit.add_status(
                 StatusInstance(
                     name="骸笔成界",
@@ -2122,6 +2122,71 @@ class JiuHandler(SkillHandler):
                     timing_unit="own_pr",
                 )
             )
+
+
+@register_race(7301, 7302)
+class DiamondJiuHandler(SkillHandler):
+    """万灵圣冕·究：钻石版通灵形态，不继承黑金版通灵回血与暴击加成。"""
+
+    @staticmethod
+    def _resonated(unit: Unit) -> bool:
+        return ("diamond_jiu_resonated" in unit.flags
+                or (unit.transformed_from or unit.race_id) == 7302)
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.update(("灵初被动", "auto_counter_defend"))
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return SkillSpec(mult_pct=200.0 if self._resonated(unit) else 100.0,
+                         attack_type="physical")
+
+    def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
+        # 神运技的攻防变色在通灵前也生效；战意/二段连击仅属于通灵形态。
+        unit.add_status(StatusInstance(
+            name="元素变化·进攻", tier=EffectTier.LINGCHU, polarity="lingchu_pos",
+            remaining_turns=1, timing_unit="casts", applied_before_cast=True,
+        ))
+        if unit.full_turn_casts != 1:
+            return
+        unit.skill_budgets["diamond_jiu_counter_mult"] = 0.0
+        unit.skill_budgets.pop("diamond_jiu_extra_hits", None)
+        if not self._resonated(unit) or not targets:
+            return
+        if targets[0].base_role() in ("神盾", "神平衡"):
+            unit.add_status(StatusInstance(
+                name="战意激增", value=450.0, tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos", remaining_turns=1, timing_unit="casts",
+                applied_before_cast=True,
+            ))
+        else:
+            unit.skill_budgets["diamond_jiu_extra_hits"] = 2
+
+    def on_after_hit(self, engine: "BattleEngine", unit: Unit, target: Unit, hit_res: "HitResult", is_super: bool) -> None:
+        if hit_res.kind == DamageKind.ATTACK and not hit_res.dodged and not hit_res.immune:
+            key = "diamond_jiu_counter_mult"
+            unit.skill_budgets[key] = unit.skill_budgets.get(key, 0.0) + hit_res.mult_pct
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        extra_hits = unit.skill_budgets.pop("diamond_jiu_extra_hits", 0)
+        if extra_hits and unit.alive and results:
+            engine.enqueue_extra_hit(unit, count=extra_hits)
+
+    def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
+        if ended_team_id == unit.team_id:
+            drop = int(unit.skill_budgets.pop("diamond_jiu_counter_mult", 0.0) // 200)
+            if drop:
+                engine.add_soul(1 - unit.team_id, -drop, f"{unit.name}完整出手克制降敌魂")
+
+    def on_owner_death(self, engine: "BattleEngine", unit: Unit) -> None:
+        # 真死后不把尚未结算的完整出手累计带到复活后的队友回合。
+        unit.skill_budgets.pop("diamond_jiu_counter_mult", None)
+        unit.skill_budgets.pop("diamond_jiu_extra_hits", None)
+
+    def on_resonance(self, engine: "BattleEngine", unit: Unit) -> None:
+        # 灵盾/复活与额外出手由通用通灵结算负责。
+        unit.flags.add("diamond_jiu_resonated")
+        unit.skill_budgets["active_form_race_id"] = 7302
+        unit.skill_ids.update(normal=107302, super=207302)
 
 
 @register_race(7355, 7356)
