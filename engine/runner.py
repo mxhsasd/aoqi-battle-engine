@@ -669,9 +669,14 @@ class BattleEngine:
             absorb = spec.vigour_absorb if not hr.dodged else 0
             if absorb:
                 # 吸收结算在目标本次受击回气之前；击杀不阻止吸收。
-                if not ({"免疫气势降低", "immune_vigour_down"} & tgt.flags):
-                    tgt.vigour = max(0, tgt.vigour - absorb)
-                unit.vigour = min(130, unit.vigour + absorb)
+                # 官方口径：只吸目标实际拥有的气势（min(目标气势, 吸收量)），
+                # 目标气势不足时吸多少算多少，不是固定满额转移。
+                if {"免疫气势降低", "immune_vigour_down"} & tgt.flags:
+                    absorbed = 0
+                else:
+                    absorbed = min(tgt.vigour, absorb)
+                    tgt.vigour = max(0, tgt.vigour - absorbed)
+                unit.vigour = min(130, unit.vigour + absorbed)
             if (not tgt.is_lingchu() and not hr.dodged and hr.to_hp > 0
                     and not (absorb and hr.died)):
                 tgt.vigour = min(130, tgt.vigour + 25)
