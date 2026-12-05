@@ -289,6 +289,21 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = 
     """
     with open(txt_path, "r", encoding="utf-8-sig") as f:
         reports = extract_reports(json.load(f))
+    # 战前快照跳过：部分战报的 record 0 是「战前准备」帧（英雄加成尚未生效，
+    # 总 maxHp 明显低于 record 1）。此时自动改用第一个战斗记录，否则血量偏低、
+    # 行动数对不上（如回放33 阿瑞斯 4,234,463 → 应为 5,293,078）。
+    if report_index == 0 and len(reports) > 1:
+        def _total_maxhp(rep: Dict[str, Any]) -> float:
+            try:
+                return sum(
+                    float(c.get("maxHp", 0))
+                    for team in rep["or"]["team"]
+                    for c in team["players"][0]["cts"]
+                )
+            except (KeyError, IndexError, TypeError):
+                return 0.0
+        if _total_maxhp(reports[0]) < _total_maxhp(reports[1]):
+            report_index = 1
     br = reports[report_index]
     teams_units: Dict[int, List[Unit]] = {0: [], 1: []}
     souls: Dict[int, Optional[SoulState]] = {0: None, 1: None}

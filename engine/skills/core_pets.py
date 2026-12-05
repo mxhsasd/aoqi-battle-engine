@@ -928,7 +928,9 @@ class NuoyaLingchuHandler(SkillHandler):
                     existing.remaining_turns = 4
                     continue
                 orig = t.anti_crit_rate
-                reduced = max(0.0, orig - 0.80)
+                # 防暴率降低80% 按乘法（×0.2）结算：官方 seq3 起稳定暴击，
+                # 若按减法(-0.80)则 2.18→1.38，诺雅 1.42 只剩 0.04 暴击率，与官方不符。
+                reduced = orig * 0.20
                 t.anti_crit_rate = reduced
                 t.add_status(
                     StatusInstance(
@@ -3145,3 +3147,46 @@ class LongshenSwordHandler(SkillHandler):
             if allies:
                 top_vg = max(allies, key=lambda u: (u.vigour, -u.x, -u.y, -u.uid))
                 top_vg.add_status(StatusInstance("暴击蓄力", value=0.5, tier=EffectTier.LINGCHU, polarity="lingchu_pos", remaining_turns=1, timing_unit="casts"))
+
+
+@register_race(7272)
+class MiracleAresHandler(SkillHandler):
+    """[灵初]奇迹繁森·阿瑞斯：灵初被动+受伤降低45%+生命值/上限提升20%；
+    持有[灵之奇迹]——己方每回合开始时，将上一回合自身受到的实际伤害回血（限3次）；
+    并令己阵生命上限最高1位存活精灵获得自身100%基础生命值上限的灵盾值(限3次)+[集中·全体](2敌阵完整回合)。
+    [奇迹天穹]：己阵精灵受到攻击前获得[免疫](全阵共享2次，已出手精灵不触发)。"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        unit.dmg_red = min(0.60, unit.dmg_red + 0.45)
+        # 生命上限+20% 已包含在战报 entry 的 hp_max（5293078=4402999×1.2）里，不再重复叠加。
+
+    def on_being_hit(self, engine: "BattleEngine", unit: Unit, attacker: Unit, hit_res: "HitResult", is_super: bool) -> None:
+        # 记录本次实际扣血，供下回合出手前回血（对应官方 ab_hps）
+        if hit_res.to_hp and hit_res.to_hp > 0:
+            unit.flags.add("ares_pending_heal")
+            unit.skill_budgets["ares_pending_heal_amt"] = int(round(hit_res.to_hp))
+
+    def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
+        # 灵之奇迹：出手前把上一回合受到的实际伤害回血（限3次）
+        if "ares_pending_heal" in unit.flags and unit.skill_budgets.get("ares_recover", 0) < 3:
+            amt = unit.skill_budgets.pop("ares_pending_heal_amt", 0)
+            unit.flags.discard("ares_pending_heal")
+            if amt > 0:
+                unit.skill_budgets["ares_recover"] = unit.skill_budgets.get("ares_recover", 0) + 1
+                unit.apply_heal(amt)
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return SkillSpec(mult_pct=100.0 if is_super else 200.0)
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if not is_super:
+            return
+        # 灵之奇迹：令己阵生命上限最高1位存活精灵获得自身100%基础生命值上限的灵盾值（限3次）+[集中·全体]
+        if unit.skill_budgets.get("ares_shield", 0) < 3:
+            unit.skill_budgets["ares_shield"] = unit.skill_budgets.get("ares_shield", 0) + 1
+            allies = engine.sides[unit.team_id].alive_units()
+            if allies:
+                tgt = max(allies, key=lambda u: (u.hp_max, -u.uid))
+                _grant_lingdun(tgt, 1.0)
+                engine.set_focus(tgt, "集中·全体", enemy_pr_turns=2)

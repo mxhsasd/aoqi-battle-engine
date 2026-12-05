@@ -228,9 +228,19 @@ class BwikiAutoHandler(SkillHandler):
 
         m_heal = re.search(r"恢复自身(\d+)%基础生命", self.super_safe)
         self.super_heal_pct = float(m_heal.group(1)) / 100.0 if m_heal else 0.0
+        # 出手后获得[生命补给·X%]：等价于按基础生命回复 X%（如阿瑞斯 25%）。
+        if self.super_heal_pct == 0.0:
+            m_sup = re.search(r"出手后[^；。]*?\[生命补给·(\d+)%\]", self.super_safe)
+            if m_sup:
+                self.super_heal_pct = float(m_sup.group(1)) / 100.0
 
         m_ssh = re.search(r"出手后[^；。]*?获得(?:自身)?(\d+)%[^；。]*?灵盾", self.super_safe)
         self.super_shield_pct = float(m_ssh.group(1)) / 100.0 if m_ssh else 0.0
+        # 出手后令「己阵生命上限最高的1位…精灵」获得自身X%基础生命值上限的灵盾值（如阿瑞斯 100%）。
+        if self.super_shield_pct == 0.0:
+            m_ssh2 = re.search(r"获得自身(\d+)%基础生命值?上限的灵盾值", self.super_safe)
+            if m_ssh2:
+                self.super_shield_pct = float(m_ssh2.group(1)) / 100.0
 
         m_srev = re.search(r"出手后[^；。]*?获得1次\[死亡复生·(\d+)%\]", self.super_safe)
         self.super_revive_pct = float(m_srev.group(1)) / 100.0 if m_srev else 0.0

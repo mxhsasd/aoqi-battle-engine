@@ -40,6 +40,8 @@ def apply_trial_build(unit, record):
     s=calculate_trial_build(record)
     unit.flags.discard("trial_hero_306486_applied")
     unit.flags.discard("trial_hero_aura_applied")
+    # 试用面板「生命」= 基础生命上限（不含英雄光环等入场加成），映射到 base_hp_max；
+    # 真实战斗血量 hp_max 仍取战报 cts.maxHp（权威观测值，见 data_loader 战前快照跳过）。
     mapping={'生命':'base_hp_max','超物攻':'patk','超魔攻':'matk','超物防':'pdef','超魔防':'mdef','速度':'speed',
              '命中率':'hit_rate','闪避率':'dodge_rate','破击率':'pierce_rate','格挡率':'block_rate','暴击率':'crit_rate','防暴率':'anti_crit_rate','强化之力':'enhance_point','抵抗之力':'resist_point'}
     for key,field in mapping.items():setattr(unit,field,s[key])
