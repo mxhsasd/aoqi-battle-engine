@@ -919,29 +919,33 @@ class NuoyaLingchuHandler(SkillHandler):
         if is_super:
             for t in targets:
                 # R31: 防暴率降低 80 个百分点（加法，非乘法），持续 4 次受击。
-                # 同一目标已有[星辉予愿]时只刷新剩余次数、不重复扣防暴（不叠到 -160%）。
+                # 官方实测(诺雅超杀 vs 阿瑞斯 182 段命中, crit 140=76.9%)：前 1~3 段不暴、之后全暴，
+                # 前导不暴段数分布 0×5/1×15/2×9/3×3 —— 是"每次超杀出手叠加 -0.80"的 ramp，不是一次性×0.2。
+                # 叠减模型 anti 2.18→1.38→0.58→0，诺雅 crit_prob 0.04→0.84→1.0，与官方吻合。
                 existing = next(
                     (s for s in t.statuses if s.name == "星辉予愿" and s.timing_unit == "hits"),
                     None,
                 )
-                if existing is not None:
-                    existing.remaining_turns = 4
-                    continue
                 orig = t.anti_crit_rate
-                # 防暴率降低80% 按乘法（×0.2）结算：官方 seq3 起稳定暴击，
-                # 若按减法(-0.80)则 2.18→1.38，诺雅 1.42 只剩 0.04 暴击率，与官方不符。
-                reduced = orig * 0.20
+                reduced = max(0.0, orig - 0.80)
                 t.anti_crit_rate = reduced
-                t.add_status(
-                    StatusInstance(
-                        name="星辉予愿",
-                        tier=EffectTier.LINGCHU,
-                        polarity="lingchu_neg",
-                        remaining_turns=4,
-                        timing_unit="hits",
-                        meta={"anti_crit_delta": orig - reduced},
+                if existing is not None:
+                    # 已有星辉予愿：刷新剩余次数，并累加已扣防暴量（供到期恢复用）。
+                    existing.remaining_turns = 4
+                    existing.meta["anti_crit_delta"] = (
+                        existing.meta.get("anti_crit_delta", 0.0) + (orig - reduced)
                     )
-                )
+                else:
+                    t.add_status(
+                        StatusInstance(
+                            name="星辉予愿",
+                            tier=EffectTier.LINGCHU,
+                            polarity="lingchu_neg",
+                            remaining_turns=4,
+                            timing_unit="hits",
+                            meta={"anti_crit_delta": orig - reduced},
+                        )
+                    )
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
         engine.add_soul(1 - unit.team_id, -2, f"{unit.name}出手后降魂")
