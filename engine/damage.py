@@ -18,6 +18,14 @@ MATRIX: Dict[DamageKind, Dict[str, bool]] = {
 }
 
 
+# atk < def 分支的攻方放大系数（灵初2.0 官方实测）
+# 反解来源：回放26 的 7 组「3337 天刑罪裁·龙尊(atk 1,148,162) → 3400 魔霸天王(def 2,052,584)」
+#   ① att_hps 残值 + 坚固防御 2,000,000 反推 raw：A = 2.4847 / 2.4890 / 2.4927 / 2.4960
+#   ② ab_hps 绝对值 2,120,238（si=207346, 200%）反推 raw：A = 2.526368
+#   均值 2.500061，极差 2.4847~2.5264 → 取 2.5
+ATK_LOW_BRANCH_A = 2.5
+
+
 def _roll(prob: float, rng: Optional[random.Random]) -> bool:
     if prob <= 0.0:
         return False
@@ -117,7 +125,14 @@ def strike(
     # ① 基础区 / 自身区 / 暴击区 / 属性区 / 固伤区（灵初2.0逐区 floor 取整）
     if kind == DamageKind.ATTACK:
         atk_val, def_val = att.effective_atk_and_def(tgt, attack_type)
-        base_zone = max(1, math.floor(max(1.0, atk_val - def_val) * mult_ratio))
+        # 攻击力 < 防御力：官方走另一支路，base = atk*ATK_LOW_BRANCH_A - def
+        # （从回放26 的 7 组「3337 龙尊 vs 3400 魔霸天王」独立反解得 A 均值 2.500061，
+        #   极差 2.4847~2.5264；等价写法 atk - 0.4*def 只在 def/atk 固定时成立，故用 2.5 形态）
+        if atk_val < def_val:
+            _base = atk_val * ATK_LOW_BRANCH_A - def_val
+        else:
+            _base = atk_val - def_val
+        base_zone = max(1, math.floor(max(1.0, _base) * mult_ratio))
 
         vig_mult = (vigour_used / 100.0) if is_super else 1.0
         hero_a = 1.25 if att.hero_atk_boost else 1.0
@@ -264,18 +279,36 @@ def strike(
         blocked = False
         if M["dodge"] and not terminal_power and not att.has_status("无视格挡"):
             cost = mult_pct
-            if force_block is not None:
-                blocked = force_block
-                if blocked and tgt.block_point >= cost:
+            _bv = __import__('os').environ.get('AOQI_BLOCK_VARIANT', '')
+            if _bv == 'bp_only':
+                # V4: units with block_point block ONLY by spending bp (no rate fallback)
+                if tgt.block_point > 0:
+                    if force_block is not None:
+                        blocked = force_block
+                        if blocked and tgt.block_point >= cost:
+                            tgt.block_point -= cost; res.block_cost += cost
+                    elif tgt.block_point >= cost and cost > 0:
+                        blocked = True; tgt.block_point -= cost; res.block_cost += cost
+                elif tgt.block_rate > 0:
+                    block_prob = max(0.0, tgt.block_rate - att.pierce_rate)
+                    blocked = _roll(block_prob, rng)
+            elif _bv == 'pure_rate':
+                if tgt.block_rate > 0:
+                    block_prob = max(0.0, tgt.block_rate - att.pierce_rate)
+                    blocked = _roll(block_prob, rng)
+            else:
+                if force_block is not None:
+                    blocked = force_block
+                    if blocked and tgt.block_point >= cost:
+                        tgt.block_point -= cost
+                        res.block_cost += cost
+                elif tgt.block_point >= cost and cost > 0:
+                    blocked = True
                     tgt.block_point -= cost
                     res.block_cost += cost
-            elif tgt.block_point >= cost and cost > 0:
-                blocked = True
-                tgt.block_point -= cost
-                res.block_cost += cost
-            elif tgt.block_rate > 0:
-                block_prob = max(0.0, tgt.block_rate - att.pierce_rate)
-                blocked = _roll(block_prob, rng)
+                elif tgt.block_rate > 0:
+                    block_prob = max(0.0, tgt.block_rate - att.pierce_rate)
+                    blocked = _roll(block_prob, rng)
 
             if blocked:
                 res.is_block = True
