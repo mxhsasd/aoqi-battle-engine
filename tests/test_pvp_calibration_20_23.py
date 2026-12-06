@@ -134,7 +134,9 @@ class PvpCalibration2023Tests(unittest.TestCase):
     def test_q28_replay21_and_26_observed_preemptive_openers(self):
         replay_dir = Path(__file__).resolve().parents[2]
         for number, count, start, sides in ((21, 9, 4, (0, 1)), (26, 8, 5, (0,))):
-            path = replay_dir / f"\u6218\u6597\u56de\u653e{number}.json"
+            path = replay_dir / "replays" / f"\u6218\u6597\u56de\u653e{number}.json"
+            if not path.is_file():
+                path = replay_dir / f"\u6218\u6597\u56de\u653e{number}.json"
             if not path.is_file():
                 self.skipTest(f"Missing source replay: {path}")
             expected = [(side, 3337, 107238, 1) for side in sides]

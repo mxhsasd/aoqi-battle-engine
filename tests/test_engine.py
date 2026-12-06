@@ -1268,7 +1268,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertTrue(all(s.is_super for s in cn_steps))
 
         # 3. 当前战斗回放9.json 的修尔挑战胜负（文件曾被替换，不能沿用旧PVP UID）。
-        replay9 = r"F:\奥奇传说\战斗回放9.json"
+        replay9 = r"F:\奥奇传说\replays\战斗回放9.json"
         if not os.path.exists(replay9):
             replay9 = r"F:\奥奇传说\战斗回9.json"
         if os.path.exists(replay9):
@@ -1305,7 +1305,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(len(eng_nm.log.steps[0].hits), 3)
 
         # 3. 当前回放11使用自身挑战、英雄技与速度配置对拍。
-        replay11 = r"F:\奥奇传说\战斗回放11.json"
+        replay11 = r"F:\奥奇传说\replays\战斗回放11.json"
         if os.path.exists(replay11):
             b = load_battle_from_replay(replay11, 0)
             e11 = BattleEngine(b.team0_units, b.team1_units, soul0=b.soul0, soul1=b.soul1,
@@ -1357,7 +1357,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertTrue(all(s.is_super for s in eng_cn.log.steps))
 
         # 2. 当前回放12使用自身挑战、英雄技与速度配置对拍。
-        replay12 = r"F:\奥奇传说\战斗回放12.json"
+        replay12 = r"F:\奥奇传说\replays\战斗回放12.json"
         if os.path.exists(replay12):
             b = load_battle_from_replay(replay12, 0)
             e12 = BattleEngine(b.team0_units, b.team1_units, soul0=b.soul0, soul1=b.soul1,

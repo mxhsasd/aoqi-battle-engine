@@ -33,7 +33,11 @@ SEED = 42
 DEFAULT_MIN_RATIO = 0.95
 # 已知数据缺失、不可修的场次（缺精灵六维），用于计算「有效一致率」。
 KNOWN_MISSING = {"战斗回放24.json"}
-DEFAULT_PATTERNS = ("F:/奥奇传说/战斗回放*.json", "C:/keqi/config64/brush/战斗回放*.json")
+DEFAULT_PATTERNS = (
+    "F:/奥奇传说/replays/战斗回放*.json",
+    "F:/奥奇传说/战斗回放*.json",
+    "C:/keqi/config64/brush/战斗回放*.json",
+)
 
 
 def _pick_glob(explicit):

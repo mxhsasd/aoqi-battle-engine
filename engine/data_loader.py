@@ -287,6 +287,10 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = 
     的试用面板（swf_lingchu_set3）覆盖旧 pet_stats 表，并套用试用团队英雄光环。
     试用战报的 atk/破击/暴击/生命等面板与旧表不同，必须走这条路径才对得上伤害。
     """
+    if not os.path.exists(txt_path):
+        alt_path = os.path.join(os.path.dirname(txt_path), "replays", os.path.basename(txt_path))
+        if os.path.exists(alt_path):
+            txt_path = alt_path
     with open(txt_path, "r", encoding="utf-8-sig") as f:
         reports = extract_reports(json.load(f))
     # 战前快照跳过：部分战报的 record 0 是「战前准备」帧（英雄加成尚未生效，

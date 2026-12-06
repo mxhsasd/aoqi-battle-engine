@@ -9,7 +9,7 @@ from engine.runner import BattleEngine
 
 class PvpCalibration1619Tests(unittest.TestCase):
     def test_replay19_preemptive_turn_grants_official_two_soul(self):
-        replay = load_battle_from_replay(r"F:\奥奇传说\战斗回放19.json", 0)
+        replay = load_battle_from_replay(r"F:\奥奇传说\replays\战斗回放19.json", 0)
         engine = BattleEngine(
             replay.team0_units,
             replay.team1_units,
@@ -33,7 +33,7 @@ class PvpCalibration1619Tests(unittest.TestCase):
         self.assertIn("究回合末神无极+2魂", engine.souls[0].log[-1])
 
     def test_replay19_nuoya_cast_and_death_both_reduce_enemy_soul(self):
-        replay = load_battle_from_replay(r"F:\奥奇传说\战斗回放19.json", 0)
+        replay = load_battle_from_replay(r"F:\奥奇传说\replays\战斗回放19.json", 0)
         engine = BattleEngine(
             replay.team0_units,
             replay.team1_units,
@@ -54,7 +54,7 @@ class PvpCalibration1619Tests(unittest.TestCase):
         self.assertTrue(any("幻月绽星·诺雅受击后降魂" in entry for entry in soul_log))
 
     def test_replay19_full_team_death_stops_resonance_chain(self):
-        replay = load_battle_from_replay(r"F:\奥奇传说\战斗回放19.json", 0)
+        replay = load_battle_from_replay(r"F:\奥奇传说\replays\战斗回放19.json", 0)
         engine = BattleEngine(
             replay.team0_units,
             replay.team1_units,
@@ -96,7 +96,7 @@ class PvpCalibration1619Tests(unittest.TestCase):
         self.assertEqual(focused.focus_enemy_pr_left, 1)
 
     def test_replay19_dragon_super_is_not_redirected_after_two_enemy_prs(self):
-        replay = load_battle_from_replay(r"F:\奥奇传说\战斗回放19.json", 0)
+        replay = load_battle_from_replay(r"F:\奥奇传说\replays\战斗回放19.json", 0)
         engine = BattleEngine(
             replay.team0_units,
             replay.team1_units,
@@ -119,7 +119,7 @@ class PvpCalibration1619Tests(unittest.TestCase):
         self.assertIsNone(little_luyin.focus_enemy_pr_left)
 
     def test_jieshen_longzun_super_has_two_extra_attacks(self):
-        replay = load_battle_from_replay(r"F:\奥奇传说\战斗回放17.json", 0)
+        replay = load_battle_from_replay(r"F:\奥奇传说\replays\战斗回放17.json", 0)
         for race_id, uid, super_id, normal_id in (
             (7546, 3378, 207546, 107546),
             (7545, 3377, 207545, 107545),
@@ -151,7 +151,7 @@ class PvpCalibration1619Tests(unittest.TestCase):
                 self.assertEqual(casts, [super_id, normal_id, normal_id])
 
     def test_yi_without_longzun_has_no_conditional_double_hit(self):
-        replay = load_battle_from_replay(r"F:\奥奇传说\战斗回放17.json", 0)
+        replay = load_battle_from_replay(r"F:\奥奇传说\replays\战斗回放17.json", 0)
         engine = BattleEngine(
             replay.team0_units,
             replay.team1_units,
@@ -174,7 +174,7 @@ class PvpCalibration1619Tests(unittest.TestCase):
         self.assertFalse(any(u.uid == yi.uid for u in engine._extra_hit_queue))
 
     def test_jieshen_priority_ignores_focus_redirection(self):
-        replay = load_battle_from_replay(r"F:\奥奇传说\战斗回放17.json", 0)
+        replay = load_battle_from_replay(r"F:\奥奇传说\replays\战斗回放17.json", 0)
         engine = BattleEngine(
             replay.team0_units,
             replay.team1_units,
@@ -202,7 +202,7 @@ class PvpCalibration1619Tests(unittest.TestCase):
         self.assertEqual(opening.hits[0].target_uid, 3378)
 
     def test_datian_shi_206853_is_a_targetless_support_cast(self):
-        replay = load_battle_from_replay(r"F:\奥奇传说\战斗回放18.json", 0)
+        replay = load_battle_from_replay(r"F:\奥奇传说\replays\战斗回放18.json", 0)
         engine = BattleEngine(
             replay.team0_units,
             replay.team1_units,

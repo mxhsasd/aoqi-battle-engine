@@ -30,7 +30,7 @@ if ROOT not in sys.path:
 from workbench import server as WB_SERVER
 from workbench import service
 
-REPLAY_DIRS = ("F:/奥奇传说", "C:/keqi/config64/brush")
+REPLAY_DIRS = ("F:/奥奇传说/replays", "F:/奥奇传说", "C:/keqi/config64/brush")
 
 
 def _first_replay():

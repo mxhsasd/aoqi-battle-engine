@@ -54,6 +54,7 @@ from tools.solve_pvp import (
 
 # ---------------------------------------------------------------- 常量
 DEFAULT_REPLAY_DIRS: Tuple[str, ...] = (
+    "F:/奥奇传说/replays",
     "F:/奥奇传说",
     "C:/keqi/config64/brush",
 )
