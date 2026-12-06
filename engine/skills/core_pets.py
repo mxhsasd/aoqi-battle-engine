@@ -1629,6 +1629,11 @@ class YiHandler(SkillHandler):
         _add_death_revive(unit, 0.50, "死亡复生·50%")
         if "龙尊权能" not in unit.flags:
             return
+        # Q31: 龙尊觉醒增伤 ×1.492（官方实测反解总伤害比=1.492 -> boost=0.492）。
+        # 原 soul_awake_boost 全仓库无赋值点恒为 0，导致解神超杀伤害偏低约 33%。
+        # 注意：该增伤作用于「最终总伤害」（含破击固伤 extra_no_cg），故在 damage.py
+        # 作为末尾独立乘区施加，而非基础区（基础区会漏掉破击固伤，实测仅 1.433×）。
+        unit.soul_awake_boost = max(unit.soul_awake_boost, 0.492)
         unit.add_status(StatusInstance(name="隐身", tier=EffectTier.LINGCHU, polarity="lingchu_pos",
                                        remaining_turns=3, timing_unit="big_round"))
         unit.add_status(StatusInstance(name=JIESHEN_CONTROL, tier=EffectTier.LINGCHU,

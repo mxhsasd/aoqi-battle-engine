@@ -136,7 +136,8 @@ def strike(
 
         vig_mult = (vigour_used / 100.0) if is_super else 1.0
         hero_a = 1.25 if att.hero_atk_boost else 1.0
-        awake_a = 1.0 + att.soul_awake_boost
+        # Q31: 龙尊觉醒增伤已改为末尾独立乘区（见下方 soul_awake_final），此处不再计入基础区。
+        awake_a = 1.0
         res_atk_bonus = 0.40 if ("元素共鸣" in att.flags and not weak) else 0.0
         boost = min(att.get_total_atk_boost() + el_atk + res_atk_bonus, 1.50)
         cut = min(att.get_total_atk_cut(), 0.60)
@@ -315,6 +316,13 @@ def strike(
                 res.log.append("格挡×0.5")
 
         # ④ & ⑤ 目标区 + 护盾 + 固伤区
+        # Q31: 龙尊觉醒增伤作为「最终总伤害」独立乘区（含破击固伤 extra_no_cg），
+        # 在扣盾/扣血前施加，仅当 att.soul_awake_boost>0（目前仅解神龙尊觉醒设置）。
+        if kind == DamageKind.ATTACK and att.soul_awake_boost > 0:
+            _awake_final = 1.0 + att.soul_awake_boost
+            base_d *= _awake_final
+            extra_no_cg *= _awake_final
+            res.log.append(f"龙尊觉醒增伤×{_awake_final}")
         settled_before_shield = kind == DamageKind.ATTACK and tgt.star_guard_mode == "settled_before_shield"
         if settled_before_shield:
             # Experimental ordering: target multipliers and fixed zone before all shields.
