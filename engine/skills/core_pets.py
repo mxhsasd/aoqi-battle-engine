@@ -2293,7 +2293,7 @@ class OrderLongzunHandler(SkillHandler):
                     if tgt and tgt.alive:
                         if tgt.resist_point >= 165.0:
                             tgt.resist_point -= 165.0
-                        else:
+                        elif "immune_vigour_down" not in tgt.flags:
                             tgt.vigour = max(0, tgt.vigour - 100)
                 engine.add_soul(1 - unit.team_id, -3, f"{unit.name}异灵协战降敌3魂")
             else:

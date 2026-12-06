@@ -10,7 +10,12 @@ from typing import Any, Deque, Dict, FrozenSet, List, Optional, Tuple
 
 from .challenge import ChallengeRule
 from . import hero_skills as hero_fx
-from .damage import HitResult, strike
+from .damage import (
+    IMMUNE_VIGOUR_DOWN_FLAG,
+    REVIVE_VIGOUR_GUARD_FLAG,
+    HitResult,
+    strike,
+)
 from .field import Side, redirect_targets
 from .models import ComboToken, DamageKind, EffectTier, StatusInstance, Unit, check_attr_relation
 from .skills.core_pets import (
@@ -451,6 +456,30 @@ class BattleEngine:
     ) -> None:
         if not unit.alive:
             return
+        _guard_targets: List[Unit] = []
+        try:
+            self._execute_cast_body(
+                unit,
+                force_normal=force_normal,
+                fbs=fbs,
+                pr=pr,
+                is_resonance=is_resonance,
+                guard_targets=_guard_targets,
+            )
+        finally:
+            # 复生降气势豁免只在「触发复生的这一受击步」有效：本步结束立即 discard。
+            self._clear_revive_vigour_guards([unit, *_guard_targets])
+
+    def _execute_cast_body(
+        self,
+        unit: Unit,
+        *,
+        force_normal: bool = False,
+        fbs: bool = True,
+        pr: int = 1,
+        is_resonance: bool = False,
+        guard_targets: Optional[List[Unit]] = None,
+    ) -> None:
 
         if unit.team_id in self._jieshen_confuse_pending:
             self._jieshen_confuse_pending.remove(unit.team_id)
@@ -609,9 +638,15 @@ class BattleEngine:
 
         hits: List[HitResult] = []
         newly_dead: List[Unit] = []
+        # 复生当步降气势豁免：本步内被复生的单位立即挂 immune_vigour_down，
+        # 使同一施放里后续的 vigour_absorb 结算也豁免（回放34 rec0 rl5 即此形态）。
+        revive_guarded: List[Unit] = []
         for idx, tgt in enumerate(actual_targets):
             if not tgt.alive:
                 continue
+            # 本步已被复生的单位：挂当步降气势豁免，覆盖同一次施放内后续目标的吸收结算。
+            if tgt in revive_guarded:
+                tgt.flags.add(IMMUNE_VIGOUR_DOWN_FLAG)
             target_mult = spec.secondary_mult_pct if idx > 0 and spec.secondary_mult_pct is not None else default_mult
             per_mult = max(target_mult, attack_floor) if attack_floor is not None else target_mult
             body = next((u for u in self.sides[unit.team_id].units if u.race_id == 7355), None) if unit.race_id == 7356 else None
@@ -667,6 +702,10 @@ class BattleEngine:
             finally:
                 tgt.attr = original_attr
             hits.append(hr)
+            if hr.revived:
+                revive_guarded.append(tgt)
+                if guard_targets is not None:
+                    guard_targets.append(tgt)
             att_soul = self.souls.get(unit.team_id)
             if att_soul and att_soul.rule.pbid in (220482, 220483) and spec.kind == DamageKind.ATTACK and countered and not hr.dodged:
                 # 钻石版按本次实际攻击倍率累计（含450%战意）；黑金版保持既有口径。
@@ -699,6 +738,9 @@ class BattleEngine:
                 # 官方口径：只吸目标实际拥有的气势（min(目标气势, 吸收量)），
                 # 目标气势不足时吸多少算多少，不是固定满额转移。
                 if {"免疫气势降低", "immune_vigour_down"} & tgt.flags:
+                    absorbed = 0
+                elif tgt in revive_guarded:
+                    # 本步刚被复生：豁免该次降气势（保留原值），当步结束由 finally discard。
                     absorbed = 0
                 else:
                     absorbed = min(tgt.vigour, absorb)
@@ -829,6 +871,20 @@ class BattleEngine:
                     self._execute_cast(envoy, is_resonance=False)
                 finally:
                     self._in_envoy_followup = False
+
+    @staticmethod
+    def _clear_revive_vigour_guards(units) -> None:
+        """当步受击结算结束时 discard 复生降气势豁免 flag。
+
+        官方口径：复生只豁免「触发复生的那一受击步」附带的降气势，气势原值保留；
+        该步结束后豁免必须立即失效，恢复单位下一次出手照常耗气（回放34 rec0 rl8
+        0:3277 放完 si=206874 后 cn.avg=0 即为该口径）。
+        """
+        for u in units:
+            if u is None:
+                continue
+            u.flags.discard(REVIVE_VIGOUR_GUARD_FLAG)
+            u.flags.discard(IMMUNE_VIGOUR_DOWN_FLAG)
 
     @staticmethod
     def _cast_skill_id(unit: Unit, is_super: bool) -> Optional[int]:

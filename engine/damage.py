@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
 from .hero_skills import anti_crit_penalty, record_mult_taken
 from .models import DamageKind, EffectTier, ReviveCharge, Unit
@@ -57,6 +57,28 @@ class HitResult:
     log: List[str] = field(default_factory=list)
     target_uid: Optional[int] = None
     target_team: Optional[int] = None
+
+
+# [时朔复生] 复生当步的降气势豁免（`F:\奥奇传说\战斗回放.json` rec0 rl5/rl8 官方帧实锤）：
+#   死前 0:3277（race 6874 时朔天神·诺亚）带气贯星河 = 130 气势；
+#   rl1 1:3389（race 7356 异灵）当步 -100 把 130 扣成 30；
+#   rl5 该异灵再次出手（si=207356），官方帧 0:3277 仍记 `avg=130` —— 这一笔降气势被豁免；
+#   rl8 0:3277 自身出手 si=206874（超杀），`cn.avg=0` —— 气势正常消耗到 0。
+# 因此不是「复生复位 130」，而是「复生当步免疫该次降气势、保留原值」，且 flag 当步即失效。
+REVIVE_VIGOUR_GUARD_RACES: FrozenSet[int] = frozenset({6874, 6877})
+REVIVE_VIGOUR_GUARD_FLAG = "revive_vigour_guard"
+IMMUNE_VIGOUR_DOWN_FLAG = "immune_vigour_down"
+
+
+def _on_revived(tgt: "Unit") -> None:
+    """死亡复生结算后，给时朔系单位挂「本次受击步免疫降气势」的临时豁免。
+
+    只记录豁免意图，不改动气势值；豁免 flag 由 runner 在本步结算结束前 discard，
+    保证复生单位不会被永久保住气势（下一次出手照常按官方规则耗气）。
+    """
+    if tgt.race_id in REVIVE_VIGOUR_GUARD_RACES:
+        tgt.flags.add(REVIVE_VIGOUR_GUARD_FLAG)
+        tgt.flags.add(IMMUNE_VIGOUR_DOWN_FLAG)
 
 
 def strike(
@@ -521,6 +543,7 @@ def strike(
                         revive_source=charge.name,
                     )
                     if healed > 0:
+                        _on_revived(tgt)
                         tgt.flags.add(f"revived:{charge.name}")
                         res.revived = True
                         res.revive_heal += healed
@@ -622,6 +645,7 @@ def apply_splash_damage(
                     revive_source=charge.name,
                 )
                 if healed > 0:
+                    _on_revived(tgt)
                     tgt.flags.add(f"revived:{charge.name}")
                     res.revived = True
                     res.revive_heal += healed
