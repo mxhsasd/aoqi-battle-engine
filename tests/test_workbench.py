@@ -1,0 +1,428 @@
+# -*- coding: utf-8 -*-
+"""奥奇传说战斗引擎 · 本地可视化工作台 + 统一 CLI 验收。
+
+覆盖：
+  A. 服务层（workbench/service.py）：精灵库检索、战报加载对比、九宫格多 seed 模拟、
+     求解任务启动与结果查询。
+  B. HTTP API（workbench/server.py）：静态首页 200 + 全部 JSON 接口。
+  C. CLI（tools/aoqi_cli.py）：--help 与四个子命令冒烟。
+
+不依赖 Web 前端做断言，纯标准库 unittest。
+"""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from workbench import server as WB_SERVER
+from workbench import service
+
+REPLAY_DIRS = ("F:/奥奇传说", "C:/keqi/config64/brush")
+
+
+def _first_replay():
+    for d in REPLAY_DIRS:
+        if not os.path.isdir(d):
+            continue
+        for name in sorted(os.listdir(d)):
+            if name.startswith("战斗回放") and name.lower().endswith((".json", ".txt")):
+                return os.path.join(d, name)
+    return None
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _http_get(url: str):
+    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return resp.status, resp.read(), resp.headers.get("Content-Type", "")
+
+
+def _http_post(url: str, payload: dict):
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(
+        url, data=data, headers={"Content-Type": "application/json"}, method="POST"
+    )
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return resp.status, resp.read()
+
+
+def _wait_job(job_id: str, timeout: float = 120) -> dict:
+    deadline = time.time() + timeout
+    st = {}
+    while time.time() < deadline:
+        st = service.solve_status(job_id)
+        if st.get("status") in ("done", "error", "cancelled"):
+            return st
+        time.sleep(0.15)
+    return st
+
+
+class ServiceTests(unittest.TestCase):
+    """A. 服务层。"""
+
+    @classmethod
+    def setUpClass(cls):
+        service.ensure_library()
+
+    # ------------------------------------------------ 精灵库检索
+    def test_library_loaded_and_idempotent(self):
+        before = len(service.PET_DB["pets"])
+        service.ensure_library()
+        self.assertEqual(len(service.PET_DB["pets"]), before)
+        self.assertGreater(before, 100)
+        self.assertTrue(service.CNAME_TO_RID)
+
+    def test_list_pets_search_fields_and_cap(self):
+        rows = service.list_pets(query="龙尊", limit=5)
+        self.assertTrue(rows)
+        self.assertLessEqual(len(rows), 5)
+        for r in rows:
+            self.assertIn("龙尊", r["name"])
+            for key in ("name", "race_id", "attr", "role", "hp", "atk", "speed"):
+                self.assertIn(key, r)
+
+    def test_list_pets_miss_returns_empty(self):
+        self.assertEqual(service.list_pets(query="这个名字肯定不存在XYZ"), [])
+
+    def test_list_pets_attr_filter(self):
+        attrs = service.pet_facets()["attrs"]
+        self.assertTrue(attrs)
+        rows = service.list_pets(attr=attrs[0], limit=5)
+        self.assertTrue(rows)
+        self.assertTrue(all(r["attr"] == attrs[0] for r in rows))
+
+    def test_suggest_pool(self):
+        pool = service.suggest_pool(6)
+        self.assertEqual(len(pool), 6)
+        self.assertTrue(all(isinstance(n, str) and n for n in pool))
+
+    # ------------------------------------------------ 战报加载与对比
+    @unittest.skipUnless(_first_replay(), "本地无战报目录")
+    def test_list_replays(self):
+        items = service.list_replays()
+        self.assertTrue(items)
+        for it in items:
+            for key in ("path", "name", "dir", "report_count"):
+                self.assertIn(key, it)
+
+    @unittest.skipUnless(_first_replay(), "本地无战报目录")
+    def test_replay_detail(self):
+        detail = service.replay_detail(_first_replay(), 0)
+        self.assertEqual(len(detail["team0"]) + len(detail["team1"]) > 0, True)
+        for u in detail["team0"] + detail["team1"]:
+            for key in ("uid", "name", "race_id", "x", "y", "hp_max", "vigour"):
+                self.assertIn(key, u)
+
+    @unittest.skipUnless(_first_replay(), "本地无战报目录")
+    def test_compare_replay_structure(self):
+        res = service.compare_replay(_first_replay(), 0, 42)
+        self.assertIn("winner_matches", res)
+        self.assertIsInstance(res["timeline"], list)
+        self.assertEqual(set(res["action_count"]), {"official", "engine"})
+        for row in res["timeline"]:
+            self.assertIn("divergent", row)
+            self.assertIn("official", row)
+            self.assertIn("engine", row)
+
+    # ------------------------------------------------ 九宫格模拟
+    def test_simulate_rejects_empty(self):
+        with self.assertRaises(ValueError):
+            service.simulate([], seeds=1)
+
+    def test_normalize_lineup_dedupes(self):
+        raw = [
+            {"name": "恒规秩序·龙尊", "x": 0, "y": 0},
+            {"name": "恒规秩序·龙尊", "x": 1, "y": 0},   # 重复精灵
+            {"name": "万灵神冕·究", "x": 0, "y": 0},     # 重复格位
+            {"name": "不存在XYZ", "x": 2, "y": 2},       # 不在库
+            {"name": "万灵神冕·究", "x": 5, "y": 5},     # 越界
+        ]
+        self.assertEqual(len(service._normalize_lineup(raw)), 1)
+
+    def test_simulate_accepts_dict_and_tuple(self):
+        a = service.simulate([{"name": "恒规秩序·龙尊", "x": 1, "y": 1}], seeds=1, base_seed=7)
+        b = service.simulate([["恒规秩序·龙尊", 1, 1]], seeds=1, base_seed=7)
+        self.assertEqual(a["games"][0]["winner"], b["games"][0]["winner"])
+        self.assertEqual(a["games"][0]["rounds"], b["games"][0]["rounds"])
+
+    def test_simulate_single_seed_detail(self):
+        res = service.simulate([{"name": "恒规秩序·龙尊", "x": 1, "y": 1}], seeds=1, base_seed=42)
+        self.assertEqual(len(res["games"]), 1)
+        self.assertIn(res["games"][0]["winner"], (0, 1, -1))
+        self.assertIsNotNone(res["detail"])
+        log = res["detail"]["log"]
+        self.assertTrue(log)
+        for st in log:
+            for key in ("big_round", "team_id", "actor_name", "skill_id", "hits"):
+                self.assertIn(key, st)
+
+    def test_simulate_multi_seed(self):
+        res = service.simulate([{"name": "恒规秩序·龙尊", "x": 1, "y": 1}], seeds=3, base_seed=42)
+        self.assertEqual(len(res["games"]), 3)
+        self.assertEqual(len({g["seed"] for g in res["games"]}), 3)
+        self.assertEqual(res["wins"] + res["losses"], 3)
+        self.assertTrue(res["detail"] and res["detail"]["log"])
+
+    def test_simulate_with_explicit_enemy_lineup(self):
+        res = service.simulate(
+            [{"name": "恒规秩序·龙尊", "x": 1, "y": 1}],
+            seeds=1,
+            enemy_lineup=[{"name": "万血之冠·薇斯佩拉", "x": 0, "y": 0}],
+        )
+        self.assertEqual(res["enemy_source"], "lineup")
+        self.assertIn(res["games"][0]["winner"], (0, 1, -1))
+
+    # ------------------------------------------------ 求解任务
+    def test_solve_status_unknown(self):
+        res = service.solve_status("no-such-job")
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["error"], "job_not_found")
+
+    def test_solve_cancel_unknown(self):
+        self.assertFalse(service.solve_cancel("nope")["ok"])
+
+    def test_solve_job_lifecycle(self):
+        start = service.solve_start(
+            pool=service.suggest_pool(8),
+            iterations=2,
+            time_limit=30.0,
+            verify_seeds=1,
+            search_seeds=1,
+        )
+        self.assertTrue(start["job_id"])
+        st = _wait_job(start["job_id"])
+        self.assertEqual(st.get("status"), "done", st)
+        self.assertGreaterEqual(st["evaluated"], 1)
+        self.assertLessEqual(len(st["top"]), 5)
+
+    def test_solve_returns_verified_top5(self):
+        """回归：候选必须能被真实复现 —— verify 局数>0 且无异常。"""
+        start = service.solve_start(
+            pool=service.suggest_pool(10),
+            iterations=4,
+            time_limit=60.0,
+            verify_seeds=2,
+            search_seeds=1,
+        )
+        st = _wait_job(start["job_id"])
+        self.assertEqual(st.get("status"), "done", st)
+        self.assertTrue(st["top"], "搜索应当至少产出一条候选")
+        for cand in st["top"]:
+            self.assertIn("lineup", cand)
+            self.assertIn("verify_win_rate", cand)
+            self.assertGreater(cand["verify_games"], 0)
+            self.assertEqual(cand.get("verify_errors", 0), 0, cand)
+            self.assertGreaterEqual(len(cand["lineup"]), 1)
+
+    # ------------------------------------------------ 顶层面板
+    def test_overview_shape(self):
+        ov = service.overview()
+        self.assertGreater(ov["pet_count"], 100)
+        self.assertEqual(len(ov["default_enemy"]), 7)
+        self.assertEqual(len(ov["slots"]), 9)
+
+
+class HttpApiTests(unittest.TestCase):
+    """B. HTTP API（临时端口）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.port = _free_port()
+        cls.httpd = WB_SERVER.build_server("127.0.0.1", cls.port, warm=False)
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.base = f"http://127.0.0.1:{cls.port}"
+        for _ in range(120):
+            try:
+                _http_get(cls.base + "/api/overview")
+                return
+            except Exception:
+                time.sleep(0.05)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.thread.join(timeout=5)
+
+    def test_index_html(self):
+        req = urllib.request.Request(self.base + "/")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertIn("text/html", resp.headers.get("Content-Type", ""))
+            self.assertIn("奥奇传说", resp.read().decode("utf-8"))
+
+    def test_static_js(self):
+        status, body, ctype = _http_get(self.base + "/static/app.js")
+        self.assertEqual(status, 200)
+        self.assertIn("javascript", ctype)
+        self.assertIn(b"function init", body)
+
+    def test_api_overview(self):
+        status, body, _ = _http_get(self.base + "/api/overview")
+        data = json.loads(body.decode("utf-8"))
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        self.assertGreater(data["pet_count"], 100)
+
+    def test_api_pets(self):
+        q = urllib.parse.urlencode({"q": "龙尊", "limit": 5})
+        status, body, _ = _http_get(self.base + "/api/pets?" + q)
+        data = json.loads(body.decode("utf-8"))
+        self.assertTrue(data["ok"])
+        self.assertTrue(1 <= len(data["pets"]) <= 5)
+
+    def test_api_replays(self):
+        status, body, _ = _http_get(self.base + "/api/replays")
+        data = json.loads(body.decode("utf-8"))
+        self.assertTrue(data["ok"])
+        self.assertIsInstance(data["replays"], list)
+
+    def test_api_pool(self):
+        status, body, _ = _http_get(self.base + "/api/pool")
+        data = json.loads(body.decode("utf-8"))
+        self.assertTrue(data["ok"])
+        self.assertTrue(data["pool"])
+
+    def test_api_simulate(self):
+        status, body = _http_post(
+            self.base + "/api/simulate",
+            {"lineup": [{"name": "恒规秩序·龙尊", "x": 1, "y": 1}], "seeds": 2},
+        )
+        data = json.loads(body.decode("utf-8"))
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+        self.assertEqual(len(data["games"]), 2)
+
+    def test_api_simulate_rejects_empty(self):
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            _http_post(self.base + "/api/simulate", {"lineup": []})
+        self.assertIn(ctx.exception.code, (400, 500))
+
+    def test_api_solve_flow(self):
+        status, body = _http_post(
+            self.base + "/api/solve",
+            {
+                "pool": service.suggest_pool(6),
+                "iterations": 2,
+                "time_limit": 30,
+                "verify_seeds": 1,
+                "search_seeds": 1,
+            },
+        )
+        data = json.loads(body.decode("utf-8"))
+        self.assertEqual(status, 200)
+        job_id = data["job_id"]
+        deadline = time.time() + 90
+        st = {}
+        while time.time() < deadline:
+            _, b2, _ = _http_get(self.base + "/api/solve?job_id=" + job_id)
+            st = json.loads(b2.decode("utf-8"))
+            if st.get("status") in ("done", "error", "cancelled"):
+                break
+            time.sleep(0.2)
+        self.assertEqual(st.get("status"), "done", st)
+        self.assertLessEqual(len(st.get("top") or []), 5)
+
+    def test_api_solve_cancel(self):
+        status, body = _http_post(self.base + "/api/solve/cancel", {"job_id": "nope"})
+        data = json.loads(body.decode("utf-8"))
+        self.assertFalse(data["ok"])
+
+    def test_api_errors_have_status(self):
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            _http_get(self.base + "/api/compare")
+        self.assertEqual(ctx.exception.code, 400)
+        with self.assertRaises(urllib.error.HTTPError) as ctx2:
+            _http_get(self.base + "/api/nope")
+        self.assertEqual(ctx2.exception.code, 404)
+        with self.assertRaises(urllib.error.HTTPError) as ctx3:
+            _http_get(self.base + "/static/../service.py")
+        self.assertIn(ctx3.exception.code, (403, 404))
+
+    @unittest.skipUnless(_first_replay(), "本地无战报目录")
+    def test_api_compare_and_replay(self):
+        path = _first_replay()
+        q = urllib.parse.urlencode({"path": path, "report_index": 0, "seed": 42})
+        status, body, _ = _http_get(self.base + "/api/compare?" + q)
+        data = json.loads(body.decode("utf-8"))
+        self.assertTrue(data["ok"])
+        self.assertIn("timeline", data)
+        status, body, _ = _http_get(
+            self.base + "/api/replay?" + urllib.parse.urlencode({"path": path, "report_index": 0})
+        )
+        self.assertTrue(json.loads(body.decode("utf-8"))["ok"])
+
+
+class CliTests(unittest.TestCase):
+    """C. CLI 子命令。"""
+
+    CLI = os.path.join(ROOT, "tools", "aoqi_cli.py")
+
+    def _run(self, args, timeout=240):
+        return subprocess.run(
+            [sys.executable, "-B", self.CLI, *args],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
+
+    def test_help_lists_all_subcommands(self):
+        out = self._run(["--help"])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        for sub in ("serve", "compare", "sim", "solve"):
+            self.assertIn(sub, out.stdout)
+
+    def test_subcommand_help(self):
+        for sub in ("serve", "compare", "sim", "solve"):
+            out = self._run([sub, "--help"])
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertIn("usage", out.stdout.lower())
+
+    def test_sim_smoke(self):
+        out = self._run(["sim", "--lineup", "恒规秩序·龙尊@1,1", "--seeds", "1"])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("胜率", out.stdout)
+        self.assertIn("恒规秩序·龙尊", out.stdout)
+
+    def test_sim_rejects_empty_lineup(self):
+        self.assertNotEqual(self._run(["sim", "--lineup"]).returncode, 0)
+
+    def test_solve_smoke(self):
+        out = self._run(
+            ["solve", "--iterations", "2", "--time-limit", "30",
+             "--verify-seeds", "1", "--search-seeds", "1"]
+        )
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("Top-", out.stdout)
+
+    @unittest.skipUnless(_first_replay(), "本地无战报目录")
+    def test_compare_smoke(self):
+        out = self._run(["compare", "--replay", _first_replay(), "--index", "0", "--head", "3"])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("首个分叉", out.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -24,3 +24,6 @@ work/v14_*
 work/v15_*
 work/v20_23_*
 work/v24_26_*
+
+# 工作台/临时产物
+work/_wb_*.py
