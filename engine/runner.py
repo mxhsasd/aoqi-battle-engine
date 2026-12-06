@@ -321,7 +321,6 @@ class BattleEngine:
                             b_blk = u.base_block_rate if u.base_block_rate is not None else u.block_rate
                             if b_blk > 0:
                                 u.block_point = float(math.ceil(b_blk * 600.0))
-                                u.block_point_max = u.block_point
                     entry_crit = u.base_crit_rate if u.base_crit_rate is not None else u.crit_rate
                     if u.is_lingchu() and entry_crit >= 1.50:
                         self._entry_crit_growth_units.add((u.team_id, u.uid))
@@ -375,10 +374,6 @@ class BattleEngine:
             for u in self.sides[tid].alive_units():
                 u.big_round_casts = 0
                 u.reset_resist_for_big_round()
-                # [格挡之力] 每个大回合回满：官方实测同一单位逐回合格挡次数封顶 ~4 次、
-                # 下回合重新可挡（战斗回放17/27 的 3258 每回合 `..BB` 复现，池不会被永久扣空）。
-                if u.block_point_max > 0 and big_round >= 2:
-                    u.block_point = u.block_point_max
                 if big_round >= 2 and u.is_lingchu():
                     u.vigour = max(u.vigour, 100)
                 # 配装增量独立于灵初回满；初始气势已经由阵容/战报提供，不再叠加。

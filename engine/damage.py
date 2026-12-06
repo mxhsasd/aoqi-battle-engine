@@ -288,37 +288,22 @@ def strike(
         # ③ 格挡判定（与暴击完全独立，可同次触发）
         blocked = False
         if M["dodge"] and not terminal_power and not att.has_status("无视格挡"):
-            cost = mult_pct
-            _bv = __import__('os').environ.get('AOQI_BLOCK_VARIANT', '')
-            if _bv == 'bp_only':
-                # V4: units with block_point block ONLY by spending bp (no rate fallback)
-                if tgt.block_point > 0:
-                    if force_block is not None:
-                        blocked = force_block
-                        if blocked and tgt.block_point >= cost:
-                            tgt.block_point -= cost; res.block_cost += cost
-                    elif tgt.block_point >= cost and cost > 0:
-                        blocked = True; tgt.block_point -= cost; res.block_cost += cost
-                elif tgt.block_rate > 0:
-                    block_prob = max(0.0, tgt.block_rate - att.pierce_rate)
-                    blocked = _roll(block_prob, rng)
-            elif _bv == 'pure_rate':
-                if tgt.block_rate > 0:
-                    block_prob = max(0.0, tgt.block_rate - att.pierce_rate)
-                    blocked = _roll(block_prob, rng)
-            else:
-                if force_block is not None:
-                    blocked = force_block
-                    if blocked and tgt.block_point >= cost:
-                        tgt.block_point -= cost
-                        res.block_cost += cost
-                elif tgt.block_point >= cost and cost > 0:
-                    blocked = True
+            # 消耗与倍率解耦：封顶 300/次（超杀 400 倍率线性扣 400 会吃掉 948 池的 42%，
+            # 官方同一单位逐击可挡远超 4 次，故超杀不再线性放大消耗）。
+            cost = min(mult_pct, 300.0)
+            if force_block is not None:
+                blocked = force_block
+                if blocked and tgt.block_point >= cost:
                     tgt.block_point -= cost
                     res.block_cost += cost
-                elif tgt.block_rate > 0:
-                    block_prob = max(0.0, tgt.block_rate - att.pierce_rate)
-                    blocked = _roll(block_prob, rng)
+            elif tgt.block_point >= cost and cost > 0:
+                blocked = True
+                tgt.block_point -= cost
+                res.block_cost += cost
+            elif tgt.block_point <= 0 and tgt.block_rate > 0:
+                # 池空后才退回概率格挡；池尚存时不走概率，避免「多格挡(extra)」。
+                block_prob = max(0.0, tgt.block_rate - att.pierce_rate)
+                blocked = _roll(block_prob, rng)
 
             if blocked:
                 res.is_block = True
