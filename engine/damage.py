@@ -269,6 +269,22 @@ def strike(
             tgt.no_damage -= 1
             res.immune = True
             res.log.append("免伤")
+            # 免伤帧仍需登记格挡判定（官方战报：免伤命中仍可 isbl=True）。
+            # 免伤分支在格挡段之前 continue，若不在此补判则 block 恒为 False。
+            # 用 tgt.block_rate 原值（不减 pierce_rate，避免概率-倍数量纲错配）。
+            if M["dodge"] and not att.has_status("无视格挡"):
+                fb = force_block
+                blocked = False
+                if fb is not None:
+                    blocked = fb
+                elif tgt.block_point >= min(mult_pct, 300.0) and mult_pct > 0:
+                    blocked = True
+                    tgt.block_point -= min(mult_pct, 300.0)
+                elif tgt.block_point <= 0 and tgt.block_rate > 0:
+                    blocked = _roll(tgt.block_rate, rng)
+                if blocked:
+                    res.is_block = True
+                    res.log.append("格挡(免伤帧)")
             continue
 
         # [噬神灵界]：受到攻击前获得100万点噬神护盾（每大回合限5次），受到攻击后剩余部分转为
