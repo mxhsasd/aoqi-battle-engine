@@ -56,7 +56,16 @@ class PvpCalibration2023Tests(unittest.TestCase):
         self.assertEqual((fox.vigour, target.vigour), (100, 0))
         self.assertEqual(soul.points, 5)
 
-    def test_huguang_super_gains_full_amount_when_target_is_short(self):
+    def test_huguang_super_absorbs_only_target_actual_vigour(self):
+        """官方口径：吸收量 = min(目标当前气势, 吸收值)，目标气势不足时吸多少算多少。
+
+        依据 commit 81b87c0（Q49）：狐光超杀 vigour_absorb=100，官方实测「目标气势0
+        仍凭空得100」是偏差，改为按目标实际气势转移。战报证据 战斗回放22.json
+        rec0 fr0 si=205992：目标 2552 tn.avg=0 且 ab_vgs=-1_-100_4（目标气势已被
+        清零、无 -100 可扣），攻击方 cn.avg 仍为 100 —— 说明攻击方得的是目标实有
+        气势而非固定满额。原断言「fox.vigour==100、target.vigour==25」属于 Q49 之前
+        的旧预期，与上述官方帧冲突，已同步更新。
+        """
         for initial in (0, 25):
             with self.subTest(initial=initial):
                 fox = make_unit(3152, race=5992, vigour=130, crit_rate=0)
@@ -66,8 +75,10 @@ class PvpCalibration2023Tests(unittest.TestCase):
                 engine._execute_cast(fox)
 
                 self.assertTrue(target.alive)
-                self.assertEqual(fox.vigour, 100)
-                self.assertEqual(target.vigour, 25)  # Absorb first, then natural hit gain.
+                # 攻击方只拿到目标实有气势：initial=0 时 0，initial=25 时 25。
+                self.assertEqual(fox.vigour, initial)
+                # 目标先被吸干，再按普通受击回气 +25。
+                self.assertEqual(target.vigour, 25)
 
     def test_q56_datianshi_healing_budget_waits_for_threshold_and_is_used_once(self):
         angel = make_unit(1, race=6853)
