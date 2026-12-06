@@ -6,7 +6,7 @@ import random
 import weakref
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any, Deque, Dict, List, Optional, Tuple
+from typing import Any, Deque, Dict, FrozenSet, List, Optional, Tuple
 
 from .challenge import ChallengeRule
 from . import hero_skills as hero_fx
@@ -24,6 +24,15 @@ from .skills.registry import DEFAULT_HANDLER, get_handler_for_unit, resolve_atta
 from .soul import SoulState
 
 PREEMPTIVE_STATUS = "\u62a2\u5360\u5148\u673a"
+
+# R1: 7 个 team0 超杀技带「独立固定区伤害」500000/次（不随 atk/mult 缩放、绕过格挡）。
+# 铁证：34 份官方回放里全部 496 条 ab_hps 含 -500000 的记录，si 100% 落在这 7 个值上
+# （207356:139 / 207616:108 / 207532:71 / 207355:62 / 206862:42 / 207215:41 / 207078:33），
+# 且全为 tti=1 打敌方，其中 87 条 att_hps=0（被格挡）时 HP 实扣恰好 500000。
+# 「每次施放只加一次」而非每段一次：(总段数, 含 500000 的段数) = (1,1)/(2,1)/(4,1)，
+# 含 500000 的段数恒为 1。实现见 damage.strike 的 super_kill_flat 分支（i == 0 才加）。
+SUPER_KILL_FLAT: FrozenSet[int] = frozenset({207356, 207616, 207532, 207355, 206862, 207215, 207078})
+SUPER_KILL_FLAT_VALUE: float = 500_000.0
 
 # [龙尊觉醒] 全量 15 只灵初精灵及官方极限战斗力
 LONGZUN_AWAKENING_FP: Dict[str, int] = {
@@ -622,6 +631,14 @@ class BattleEngine:
                         unit.statuses.pop(idx_s)
                         break
             try:
+                # R1: 仅 7 个白名单超杀技带 500000/段 的独立固定区伤害。
+                # 技能 ID 取本次施法实际使用的 si（与 StepEvent.skill_id 同源）。
+                cast_si = self._cast_skill_id(unit, is_super)
+                super_kill_flat = (
+                    SUPER_KILL_FLAT_VALUE
+                    if (cast_si is not None and cast_si in SUPER_KILL_FLAT)
+                    else 0.0
+                )
                 hr = strike(
                     unit,
                     tgt,
@@ -633,6 +650,7 @@ class BattleEngine:
                     weak=weak,
                     rng=self.rng,
                     instant_kill_flat=spec.instant_kill_flat,
+                    super_kill_flat=super_kill_flat,
                     defending_side=self.sides[tgt.team_id],
                     vigour_used=vigour_used,
                     is_super=is_super,

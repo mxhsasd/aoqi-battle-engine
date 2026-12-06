@@ -74,6 +74,7 @@ def strike(
     force_dodge: Optional[bool] = None,
     ignore_att_shield: bool = False,
     instant_kill_flat: float = 0.0,
+    super_kill_flat: float = 0.0,
     defending_side: Optional[Any] = None,
     vigour_used: int = 100,
     is_super: bool = False,
@@ -187,6 +188,14 @@ def strike(
             extra_no_cg += mult_pct * flat_b
         if instant_kill_flat > 0:
             extra_no_cg += instant_kill_flat
+    # R1: 7 个 team0 超杀技的「独立固定区伤害」通道（不随 atk/mult 缩放，绕过格挡）。
+    # 回放实锤（499 条 ab_hps 含 -500000 的记录全量统计）：
+    #   (ab_hps 总段数, 其中含 500000 的段数) = (1,1)=445 / (2,1)=41 / (4,1)=29
+    #   => 500000 恒为「每次施放一次」的定值，不是每段一次。
+    # 因此绝不能累进 extra_no_cg（第 207 行 `res.raw = (base_d + extra_no_cg) * seg`
+    # 会把它乘上 seg，SEG=4 时多打 1,500,000）。正确落点：在 ④⑤ 目标区计算时
+    # 只对第 1 段（i == 0）加进 fixed_zone，见下方 seg 循环内的 super_kill_flat 分支。
+    # 白名单由 runner 按本次实际施放 si 精确匹配后传入，非白名单恒 0。
 
     # Experimental SWF star effects. No RNG draws: distribution and sampling scope are unknown.
     if kind == DamageKind.ATTACK and att.star_shilu_boost:
@@ -340,6 +349,10 @@ def strike(
                     badge_total *= factor
             body = math.floor(base_d * block_m * hero_d * (1.0-red) * (1.0+amp) * badge_body)
             fixed = extra_no_cg - mult_pct * tgt.get_total_flat_reduce() - tgt.get_solid_defense()
+            # R1: 每次施放只加一次，故限第 1 段
+            if super_kill_flat > 0 and i == 0:
+                fixed += super_kill_flat
+                res.log.append(f"超杀固伤+{super_kill_flat:,.0f}")
             d = max(0.0, body + round(fixed)) * badge_total * (1.0-tgt.star_guard_rate)
             if badge_body != 1.0 or badge_total != 1.0:
                 res.log.append(f"实验元魂: 攻防区×{badge_body},含破击总区×{badge_total}")
@@ -386,6 +399,11 @@ def strike(
                 solid_def = tgt.get_solid_defense()
                 if solid_def > 0:
                     fixed_zone -= solid_def
+            # R1: 7 个 team0 超杀技的独立固定区伤害 —— 每次施放只加一次，故限第 1 段。
+            # 回放实锤：ab_hps 含 500000 的段数恒为 1（无论总段数 1/2/4）。
+            if super_kill_flat > 0 and i == 0:
+                fixed_zone += super_kill_flat
+                res.log.append(f"超杀固伤+{super_kill_flat:,.0f}")
             d = max(0.0, d_body + float(round(fixed_zone)))
             if shishen_left > 0:
                 # Settle this one-hit layer after target modifiers. The report's
