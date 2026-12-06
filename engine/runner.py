@@ -33,6 +33,10 @@ PREEMPTIVE_STATUS = "\u62a2\u5360\u5148\u673a"
 # 含 500000 的段数恒为 1。实现见 damage.strike 的 super_kill_flat 分支（i == 0 才加）。
 SUPER_KILL_FLAT: FrozenSet[int] = frozenset({207356, 207616, 207532, 207355, 206862, 207215, 207078})
 SUPER_KILL_FLAT_VALUE: float = 500_000.0
+# R1b 收窄：能真正触发该固伤的施放者 raceId 只有这 7 只灵初/璨金精灵。
+# 实测 2570 次 si∈S7 的敌方命中：race∈本集合 => TPR 1.0000(499/499)，剔除 156 次误伤
+# （修尔 166932 / 火次元 166852 / 恩德 166196，共 156 次命中，0 次带 500000）。
+SUPER_KILL_RACES: FrozenSet[int] = frozenset({7616, 6862, 7532, 7356, 7355, 7078, 7215})
 
 # [龙尊觉醒] 全量 15 只灵初精灵及官方极限战斗力
 LONGZUN_AWAKENING_FP: Dict[str, int] = {
@@ -317,6 +321,7 @@ class BattleEngine:
                             b_blk = u.base_block_rate if u.base_block_rate is not None else u.block_rate
                             if b_blk > 0:
                                 u.block_point = float(math.ceil(b_blk * 600.0))
+                                u.block_point_max = u.block_point
                     entry_crit = u.base_crit_rate if u.base_crit_rate is not None else u.crit_rate
                     if u.is_lingchu() and entry_crit >= 1.50:
                         self._entry_crit_growth_units.add((u.team_id, u.uid))
@@ -370,6 +375,10 @@ class BattleEngine:
             for u in self.sides[tid].alive_units():
                 u.big_round_casts = 0
                 u.reset_resist_for_big_round()
+                # [格挡之力] 每个大回合回满：官方实测同一单位逐回合格挡次数封顶 ~4 次、
+                # 下回合重新可挡（战斗回放17/27 的 3258 每回合 `..BB` 复现，池不会被永久扣空）。
+                if u.block_point_max > 0 and big_round >= 2:
+                    u.block_point = u.block_point_max
                 if big_round >= 2 and u.is_lingchu():
                     u.vigour = max(u.vigour, 100)
                 # 配装增量独立于灵初回满；初始气势已经由阵容/战报提供，不再叠加。
@@ -631,12 +640,17 @@ class BattleEngine:
                         unit.statuses.pop(idx_s)
                         break
             try:
-                # R1: 仅 7 个白名单超杀技带 500000/段 的独立固定区伤害。
+                # R1: 仅 7 个白名单超杀技带 500000/次 的独立固定区伤害。
                 # 技能 ID 取本次施法实际使用的 si（与 StepEvent.skill_id 同源）。
+                # R1b：再限定施放者 race_id ∈ SUPER_KILL_RACES（剔除 156 次零命中的假阳性）。
+                # 注：目标无盾（bd_bfs 为空）实测也能剔除 107 条，但会丢 3 条真召回，
+                # 收益/代价不划算，故不落地；该假设记录在单测里留待运行期数据验证。
                 cast_si = self._cast_skill_id(unit, is_super)
                 super_kill_flat = (
                     SUPER_KILL_FLAT_VALUE
-                    if (cast_si is not None and cast_si in SUPER_KILL_FLAT)
+                    if (cast_si is not None
+                        and cast_si in SUPER_KILL_FLAT
+                        and unit.race_id in SUPER_KILL_RACES)
                     else 0.0
                 )
                 hr = strike(

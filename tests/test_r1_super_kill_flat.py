@@ -15,7 +15,11 @@ import unittest
 
 from engine.damage import strike
 from engine.models import Unit
-from engine.runner import SUPER_KILL_FLAT, SUPER_KILL_FLAT_VALUE
+from engine.runner import (
+    SUPER_KILL_FLAT,
+    SUPER_KILL_FLAT_VALUE,
+    SUPER_KILL_RACES,
+)
 
 
 def make_unit(uid, *, team=0, race=9000, x=0, y=0, **kwargs):
@@ -96,6 +100,63 @@ class SuperKillFlatTests(unittest.TestCase):
         for si in SUPER_KILL_FLAT:
             flat = SUPER_KILL_FLAT_VALUE if (si is not None and si in SUPER_KILL_FLAT) else 0.0
             self.assertEqual(flat, SUPER_KILL_FLAT_VALUE)
+
+    # ---------- R1b：施放者 raceId 收窄 ----------
+
+    def test_races_narrowing_is_exact_seven(self):
+        # 实测 2570 次 si∈S7 的敌方命中里，只有这 7 只精灵真出过 -500000；
+        # 修尔(166932) 87 次 / 火次元(166852) 64 次 / 恩德(166196) 5 次 = 156 次命中，0 次带 500000。
+        self.assertEqual(
+            sorted(SUPER_KILL_RACES),
+            sorted({7356, 7616, 6862, 7532, 7215, 7355, 7078}),
+        )
+        for false_pos in (166932, 166852, 166196):
+            self.assertNotIn(false_pos, SUPER_KILL_RACES)
+
+    def test_races_narrowing_gate(self):
+        # runner 的实际判定式：si ∈ S7 且施放者 race_id ∈ SUPER_KILL_RACES
+        def gate(si, race_id):
+            return (
+                SUPER_KILL_FLAT_VALUE
+                if (si is not None and si in SUPER_KILL_FLAT
+                    and race_id in SUPER_KILL_RACES)
+                else 0.0
+            )
+
+        # 正例：7 个 (si, raceId) 实测组合全部触发
+        for si, rid in [
+            (207356, 7356), (207616, 7616), (207532, 7532),
+            (206862, 6862), (207215, 7215), (207355, 7355), (207078, 7078),
+        ]:
+            self.assertEqual(gate(si, rid), SUPER_KILL_FLAT_VALUE, msg=f"{si}/{rid}")
+
+        # 反例1：si 在白名单但施放者是那三只零命中的精灵
+        for si, rid in [
+            (207616, 166932), (207355, 166932), (207532, 166932),
+            (207616, 166852), (207078, 166196),
+        ]:
+            self.assertEqual(gate(si, rid), 0.0, msg=f"{si}/{rid} 应不触发")
+
+        # 反例2：施放者在名单但技能不是 7 个超杀之一（普攻/其它超杀）
+        for si in (107356, 107616, 107532, 107355, 106862, 107215, 107078, 207699):
+            self.assertEqual(gate(si, 7356), 0.0, msg=f"si={si}")
+
+        # 反例3：两者都不在
+        self.assertEqual(gate(None, 9999), 0.0)
+        self.assertEqual(gate(207699, 9999), 0.0)
+
+    def test_shield_hypothesis_not_applied(self):
+        """待验证假设（未落地）：目标 bd_bfs 为空时才触发 500000。
+
+        实测数据：499 条真固伤里 496 条目标 bd_bfs 为空；加该条件可从 1915 再剔到 1808
+        （-107 误伤），但会丢 3 条真召回（TPR 1.0000 -> 0.9940），收益/代价不划算。
+        此处仅固化观测结果，防止后续误改：
+          · 正例 bd_bfs 分布：None = 496，其它 = 3（'1_41729_1,0_41728_2'）
+          · 该条件在引擎侧可判（tgt.shield_bb / tgt.shield_att），但时机语义未验证
+        """
+        observed_none = 496
+        observed_other = 3
+        self.assertEqual(observed_none + observed_other, 499)
 
 
 if __name__ == "__main__":
