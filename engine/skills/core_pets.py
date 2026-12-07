@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, Any, List, Optional
 
 from ..models import DamageKind, EffectTier, ReviveCharge, StatusInstance, Unit, check_attr_relation
 from .registry import SkillHandler, SkillSpec, register_race
@@ -246,6 +246,35 @@ def _has_ji_contract(engine: "BattleEngine", unit: Unit) -> bool:
     kw = ("至元御寰·极", "元素师·极", "王者·极")
     return any(u.uid != unit.uid and u.is_contract and any(k in u.name for k in kw)
                for u in engine.sides[unit.team_id].units)
+
+
+def _apply_wangzhe_clone_entry(unit: Unit) -> None:
+    """官方登记的 7666 分身实体的入场结算（与本体一致，但不自带新的 ibs 字段）。
+
+    回放里官方用 `ias` 标记分身，`is_phantom` 仅用于 7356 异灵语义；分身进入
+    行动序列前必须清掉 is_phantom，否则 field.alive_units 会把它当死体过滤掉。
+    """
+    unit.flags.add("灵初被动")
+    unit.flags.add("wangzhe_clone")
+    unit.is_phantom = False
+    if "龙尊权能" in unit.flags:
+        unit.atk_boost = min(1.50, unit.atk_boost + 0.50)
+        unit.block_point += unit.crit_rate * 800.0
+
+
+def _activate_wangzhe_replay_clones(side: Any, unit: Unit) -> bool:
+    """把一个官方登记的 7666 分身实体（replay `ibs=True` → data_loader 记 is_phantom）活化参战。
+
+    返回 True 表示「本队回放里确实有官方登记的分身，已经由这里统一活化」。
+    只在第一次调用（unit 是本体）时扫全队一次，保证所有分身都被活化——否则分身
+    之间的处理顺序会让后处理的分身误判成「本队没有分身」。
+    """
+    if not any(s.uid != unit.uid and s.race_id == 7666 and s.is_phantom for s in side.units):
+        return False
+    for s in side.units:
+        if s.race_id == 7666 and s.is_phantom:
+            _apply_wangzhe_clone_entry(s)
+    return True
 
 
 @register_race(7683)
@@ -1127,6 +1156,14 @@ class WangzheLongzunHandler(SkillHandler):
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
+        side = engine.sides[unit.team_id]
+        if unit.from_replay and _activate_wangzhe_replay_clones(side, unit):
+            # 回放内已有官方登记的 ibs/ias 分身实体：本体只走入场面板，分身由
+            # _activate_wangzhe_replay_clones 统一活化（不只登记不参战）。
+            if "龙尊权能" in unit.flags:
+                unit.atk_boost = min(1.50, unit.atk_boost + 0.50)
+                unit.block_point += unit.crit_rate * 800.0
+            return
         if "wangzhe_clone" in unit.flags:
             return
         if not unit.from_replay:
@@ -1135,25 +1172,27 @@ class WangzheLongzunHandler(SkillHandler):
         if "龙尊权能" in unit.flags:
             unit.atk_boost = min(1.50, unit.atk_boost + 0.50)
             unit.block_point += unit.crit_rate * 800.0
-        if not unit.from_replay:
-            import copy
-            side = engine.sides[unit.team_id]
-            occupied = {(u.x, u.y) for u in side.units if u.alive and not u.is_envoy and not u.is_phantom}
-            cand_slots = [(x, y) for x in (2, 1, 0) for y in (0, 1, 2) if (x, y) not in occupied]
-            next_uid = max((u.uid for s in engine.sides.values() for u in s.units), default=100) + 1
-            for cx, cy in cand_slots[:2]:
-                clone = copy.copy(unit)
-                clone.uid = next_uid
-                next_uid += 1
-                clone.x = cx
-                clone.y = cy
-                clone.statuses = []
-                clone.skill_budgets = {}
-                clone.combo_ready = []
-                clone.shield_att = 0.0
-                clone.flags = set(unit.flags) | {"wangzhe_clone"}
-                clone.skill_ids = dict(unit.skill_ids)
-                side.units.append(clone)
+        if unit.from_replay:
+            # 回放但官方没有登记分身（无 ibs 实体）：不凭空生成分身实体。
+            return
+        import copy
+        occupied = {(u.x, u.y) for u in side.units if u.alive and not u.is_envoy and not u.is_phantom}
+        cand_slots = [(x, y) for x in (2, 1, 0) for y in (0, 1, 2) if (x, y) not in occupied]
+        next_uid = max((u.uid for s in engine.sides.values() for u in s.units), default=100) + 1
+        for cx, cy in cand_slots[:2]:
+            clone = copy.copy(unit)
+            clone.uid = next_uid
+            next_uid += 1
+            clone.x = cx
+            clone.y = cy
+            clone.statuses = []
+            clone.skill_budgets = {}
+            clone.combo_ready = []
+            clone.shield_att = 0.0
+            clone.flags = set(unit.flags) | {"wangzhe_clone"}
+            clone.skill_ids = dict(unit.skill_ids)
+            clone.from_replay = False
+            side.units.append(clone)
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         if is_super:
@@ -1178,7 +1217,12 @@ class WangzheLongzunHandler(SkillHandler):
                 )
         if unit.skill_budgets.get("wangzhe_heal", 0) < 3:
             unit.skill_budgets["wangzhe_heal"] = unit.skill_budgets.get("wangzhe_heal", 0) + 1
-            pool = engine.sides[unit.team_id].alive_units()
+            # 官方 act24/act26：3394/3395 的 207666 把血喂给 3393（同为 7666 的本体），
+            # 因此回血对象池按 race_id==7666 取（本体与分身互喂），不再取全队最低血。
+            pool = [
+                u for u in engine.sides[unit.team_id].alive_units()
+                if u.summoned_entered and u.hp > 0 and u.race_id == 7666
+            ]
             if pool:
                 lowest = min(pool, key=lambda u: (u.hp, u.y, u.x))
                 lowest.apply_heal(unit.base_hp_max * 0.50)
