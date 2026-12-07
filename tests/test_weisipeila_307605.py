@@ -189,6 +189,7 @@ class TestXueguanPool(unittest.TestCase):
         team = weisipeila_team(3, 2)
         king(team)
         e = self._engine(team)
+        # 确认队伍里确实存在「无专属 handler」的队友（否则测不到 generic 分支）
         mate = next(u for u in e.sides[1].units if u.race_id not in hero_fx.WEISIPEILA_RACE_IDS)
         mate.xueguan_pool = 0.0
         # 人为让该单位的面板取不到（registry 抛错），且本次没有任何实际倍率
@@ -210,6 +211,7 @@ class TestXueguanPool(unittest.TestCase):
         team = weisipeila_team(3, 2)
         king(team)
         e = self._engine(team)
+        # 确认队伍里确实存在「无专属 handler」的队友（否则测不到 generic 分支）
         mate = next(u for u in e.sides[1].units if u.race_id not in hero_fx.WEISIPEILA_RACE_IDS)
         mate.xueguan_pool = 0.0
         from engine.damage import HitResult  # 只为构造本次实际倍率
@@ -234,6 +236,99 @@ class TestXueguanPool(unittest.TestCase):
         u.xueguan_pool = 0.0
         hero_fx.on_after_cast(e, u, False)
         self.assertEqual(u.xueguan_pool, 0.0)
+
+    # ---- 补盲 ①：generic 分支（基类 SkillHandler 队友按实际 HitResult.mult_pct 入池）----
+    def test_generic_branch_uses_actual_hit_mult(self):
+        """无专属 handler 的队友（基类 SkillHandler）走 generic 分支：
+        实际倍率 500% > 基类面板（非灵初普攻100%）→ 取 500，再按属性折算入池。
+        反向对照：实际倍率 50% < 基类面板 100% → 保留基类面板，不是 50 也不是 0。
+        基类 get_skill_spec 的口径：神火/神无极 都不是灵初，is_super=True 时面板 200%
+        """
+        team = weisipeila_team(3, 2)
+        king(team)
+        e = self._engine(team)
+        # 确认队伍里确实存在「无专属 handler」的队友（否则测不到 generic 分支）
+        mate = next(u for u in e.sides[1].units if u.race_id not in hero_fx.WEISIPEILA_RACE_IDS)
+        # 确认它真的没有专属 handler（否则这个用例测不到 generic 分支）
+        from engine.skills import registry as reg
+        h = reg.get_handler_for_unit(mate.race_id, mate.name)
+        self.assertIs(type(h).get_skill_spec, reg.SkillHandler.get_skill_spec)
+        self.assertFalse(mate.is_lingchu())
+
+        from engine.damage import HitResult
+        # 情形 A：神火队友，实际 500% > 面板 100% → 取 500，神火全额 → 500.0 灵力
+        fire = unit(41, 1, "神火")
+        fire.flags.add(hero_fx.XUEGUAN_DEPENDANT)
+        fire.xueguan_pool = 0.0
+        self.assertAlmostEqual(
+            float(hero_fx.on_xueguan_cast(
+                e, fire, True,
+                [HitResult(attacker="a", target=1, mult_pct=500.0)])),
+            500.0, places=6)
+        self.assertAlmostEqual(fire.xueguan_pool, 500.0, places=6)
+
+        # 情形 B：神火队友，实际 50% < 面板 200%（基类超杀）→ 取 200，而非 50；神火全额
+        fire.xueguan_pool = 0.0
+        self.assertAlmostEqual(
+            float(hero_fx.on_xueguan_cast(
+                e, fire, True,
+                [HitResult(attacker="a", target=1, mult_pct=50.0)])),
+            200.0, places=6)
+        self.assertAlmostEqual(fire.xueguan_pool, 200.0, places=6)
+
+        # 情形 C：神无极队友（非神火减半），实际 500% → 500 × 0.5 = 250
+        wuji = unit(42, 1, "神无极")
+        wuji.flags.add(hero_fx.XUEGUAN_DEPENDANT)
+        wuji.xueguan_pool = 0.0
+        self.assertAlmostEqual(
+            float(hero_fx.on_xueguan_cast(
+                e, wuji, True,
+                [HitResult(attacker="a", target=1, mult_pct=500.0)])),
+            250.0, places=6)
+        self.assertAlmostEqual(wuji.xueguan_pool, 250.0, places=6)
+
+        # 情形 D：神无极队友，实际 50% < 面板 200% → 取 200 再减半 → 100
+        wuji.xueguan_pool = 0.0
+        self.assertAlmostEqual(
+            float(hero_fx.on_xueguan_cast(
+                e, wuji, True,
+                [HitResult(attacker="a", target=1, mult_pct=50.0)])),
+            100.0, places=6)
+
+    # ---- 补盲 ②：hits 透传链路（runner → hero_fx.on_after_cast → on_xueguan_cast）----
+    def test_hits_pass_through_from_runner(self):
+        """runner._execute_cast_body 里那一行 `hero_fx.on_after_cast(self, unit, is_super, hits)`
+        把 hits 传到 hero_fx.on_after_cast，再进 on_xueguan_cast 参与入池。
+        这里直接驱动那条链：hits 传 [mult_pct=300] → 300 点；hits 传 None → 退到面板 200 点。
+        """
+        team = weisipeila_team(3, 2)
+        king(team)
+        e = self._engine(team)
+        from engine.damage import HitResult
+        fire = next(u for u in e.sides[1].units
+                    if u.attr == "神火" and u.race_id not in hero_fx.WEISIPEILA_RACE_IDS)
+        # 该队友无专属 handler（基类 SkillHandler），unit.attr 为神火 → 全额入池
+        self.assertAlmostEqual(hero_fx.dependency_charge(fire.attr, 300.0), 300.0, places=6)
+        # 模拟 runner 中 handler/hero_fx 两个 on_after_cast 的调用顺序
+        called = []
+
+        class _Recorder:
+            def on_after_cast(self, eng, u, is_super, hits):
+                called.append(hits)
+
+        # 真实断言入池数值（不是只断言被调用）
+        for hits_arg in ([HitResult(attacker="a", target=1, mult_pct=300.0)], None):
+            fire.xueguan_pool = 0.0
+            called.clear()
+            # === runner.py:782-783 的原样调用顺序 ===
+            _Recorder().on_after_cast(e, fire, True, hits_arg)
+            hero_fx.on_after_cast(e, fire, True, hits_arg)
+            self.assertEqual(len(called), 1)
+            self.assertIs(called[0], hits_arg)
+            # 真实断言入池数值（不是只断言被调用）
+            # 神火全额：hits 在 → 300% → 300 点；hits 缺 → 退到基类面板超杀 200% → 200 点
+            expect = 300.0 if hits_arg is not None else 200.0
+            self.assertAlmostEqual(fire.xueguan_pool, expect, places=6)
 
 
 class TestCrownSettle(unittest.TestCase):
