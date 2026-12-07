@@ -33,6 +33,8 @@ SEED = 42
 DEFAULT_MIN_RATIO = 0.95
 # 已知数据缺失、不可修的场次（缺精灵六维），用于计算「有效一致率」。
 KNOWN_MISSING = {"战斗回放24.json"}
+# 独立盲测集：不进主基线统计，单独一行输出结果，保持主基线 293 场口径可比。
+BLIND_REPLAYS = {"战斗回放34.json"}
 DEFAULT_PATTERNS = (
     "F:/奥奇传说/replays/战斗回放*.json",
     "F:/奥奇传说/战斗回放*.json",
@@ -75,8 +77,12 @@ def run(pattern=None, quiet=False):
         print(f"[FAIL] 找不到战报。试过：{list(DEFAULT_PATTERNS)}")
         return {"ok": False, "reason": "no_replay_files"}
 
+    # 盲测集单列，不进主基线统计。
+    main_paths = [p for p in paths if os.path.basename(p) not in BLIND_REPLAYS]
+    blind_paths = [p for p in paths if os.path.basename(p) in BLIND_REPLAYS]
+
     results, errors = [], []
-    for path in paths:
+    for path in main_paths:
         name = os.path.basename(path)
         for idx in range(_report_count(path)):
             label = f"{name}#{idx}"
@@ -99,6 +105,29 @@ def run(pattern=None, quiet=False):
                 field = (fd or {}).get("field")
                 print(f"  [x] {label:28s} {field}")
 
+    # 盲测集单独跑，单独统计。
+    blind_total = 0
+    blind_matches = 0
+    blind_errors = []
+    for path in blind_paths:
+        name = os.path.basename(path)
+        for idx in range(_report_count(path)):
+            label = f"{name}#{idx}"
+            blind_total += 1
+            try:
+                bundle = load_battle_from_replay(path, idx)
+                out = compare_bundle(bundle, SEED, None)
+            except Exception as exc:  # noqa: BLE001
+                blind_errors.append({"battle": label, "error": f"{type(exc).__name__}: {exc}",
+                                     "trace": traceback.format_exc(limit=3)})
+                continue
+            if out.get("winner_matches"):
+                blind_matches += 1
+            elif not quiet:
+                fd = out.get("first_divergence")
+                field = (fd or {}).get("field")
+                print(f"  [x] {label:28s} {field}")
+
     total = len(results)
     matches = sum(1 for r in results if r["winner_matches"])
     ratio = (matches / total) if total else 0.0
@@ -109,7 +138,7 @@ def run(pattern=None, quiet=False):
 
     summary = {
         "pattern": pattern,
-        "files": len(paths),
+        "files": len(main_paths),
         "total": total,
         "matches": matches,
         "ratio": round(ratio, 4),
@@ -118,6 +147,9 @@ def run(pattern=None, quiet=False):
         "valid_ratio": round(valid_ratio, 4),
         "errors": errors,
         "wrong": [r for r in results if not r["winner_matches"]],
+        "blind_total": blind_total,
+        "blind_matches": blind_matches,
+        "blind_errors": blind_errors,
     }
 
     print("-" * 68)
@@ -126,6 +158,8 @@ def run(pattern=None, quiet=False):
     if errors:
         print(f"[WARN] {len(errors)} 场执行异常，见 --json 输出")
     print("-" * 68)
+    blind_name = "、".join(sorted(BLIND_REPLAYS)) if BLIND_REPLAYS else "（空）"
+    print(f"盲测集（{blind_name}）：{blind_matches}/{blind_total}")
     return summary
 
 
