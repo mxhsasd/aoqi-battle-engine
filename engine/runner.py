@@ -226,7 +226,7 @@ class BattleEngine:
         """同一次完整出手内的连击 / 二段连击（连续多次出手时无法叠加）"""
         if not unit.alive or count <= 0:
             return
-        if any(u.uid == unit.uid for u in self._extra_hit_queue):
+        if any((u.team_id, u.uid) == (unit.team_id, unit.uid) for u in self._extra_hit_queue):
             return
         for _ in range(count):
             self._extra_hit_queue.append(unit)
@@ -918,7 +918,8 @@ class BattleEngine:
                 if s.name == "热血焚火" and u.alive:
                     caster = None
                     if s.source_unit_id is not None:
-                        for cand in self.sides[1 - ended_team_id].units:
+                        source_team = s.source_team_id if s.source_team_id is not None else 1 - ended_team_id
+                        for cand in self.sides[source_team].units:
                             if cand.uid == s.source_unit_id:
                                 caster = cand
                                 break
@@ -957,11 +958,11 @@ class BattleEngine:
                 u.statuses = kept
 
     def _pop_next_combo(self, last_actor_uid: Optional[int],
-                       team_id: Optional[int] = None) -> Tuple[Unit, ComboToken]:
+                       team_id: int) -> Tuple[Unit, ComboToken]:
         """R16/R18/R19: chain 优先 -> direct 自身优先 -> 其余按站位 1-9 顺位"""
         q_list = list(self._combo_queue)
         eligible = [i for i, (u, _) in enumerate(q_list)
-                    if team_id is None or u.team_id == team_id]
+                    if u.team_id == team_id]
         if not eligible:
             raise ValueError('No combo belongs to the current full-turn team')
         chosen_idx = None
@@ -1217,15 +1218,15 @@ class BattleEngine:
 
             seq0 = self.sides[first_team].action_sequence(include_dead=True)
             seq1 = self.sides[second_team].action_sequence(include_dead=True)
-            acted_uids = set()
+            acted_uids: set[tuple[int, int]] = set()
             i0 = i1 = 0
 
             while i0 < len(seq0) or i1 < len(seq1):
                 while i0 < len(seq0):
                     u0 = seq0[i0]
                     i0 += 1
-                    if u0.uid not in acted_uids and u0.alive:
-                        acted_uids.add(u0.uid)
+                    if (u0.team_id, u0.uid) not in acted_uids and u0.alive:
+                        acted_uids.add((u0.team_id, u0.uid))
                         self._run_full_turn(first_team, u0)
                         self._try_trigger_resonance_chain()
                         break
@@ -1235,9 +1236,9 @@ class BattleEngine:
                     ft = self._battle_frenzy_team
                     self._battle_frenzy_team = None
                     f_seq = seq0 if ft == first_team else seq1
-                    next_u = next((ux for ux in f_seq if ux.uid not in acted_uids and ux.alive), None)
+                    next_u = next((ux for ux in f_seq if (ux.team_id, ux.uid) not in acted_uids and ux.alive), None)
                     if next_u is not None:
-                        acted_uids.add(next_u.uid)
+                        acted_uids.add((next_u.team_id, next_u.uid))
                         self._run_full_turn(ft, next_u)
                         self._try_trigger_resonance_chain()
                 if self._check_winner() is not None:
@@ -1245,8 +1246,8 @@ class BattleEngine:
                 while i1 < len(seq1):
                     u1 = seq1[i1]
                     i1 += 1
-                    if u1.uid not in acted_uids and u1.alive:
-                        acted_uids.add(u1.uid)
+                    if (u1.team_id, u1.uid) not in acted_uids and u1.alive:
+                        acted_uids.add((u1.team_id, u1.uid))
                         self._run_full_turn(second_team, u1)
                         self._try_trigger_resonance_chain()
                         break
@@ -1256,9 +1257,9 @@ class BattleEngine:
                     ft = self._battle_frenzy_team
                     self._battle_frenzy_team = None
                     f_seq = seq0 if ft == first_team else seq1
-                    next_u = next((ux for ux in f_seq if ux.uid not in acted_uids and ux.alive), None)
+                    next_u = next((ux for ux in f_seq if (ux.team_id, ux.uid) not in acted_uids and ux.alive), None)
                     if next_u is not None:
-                        acted_uids.add(next_u.uid)
+                        acted_uids.add((next_u.team_id, next_u.uid))
                         self._run_full_turn(ft, next_u)
                         self._try_trigger_resonance_chain()
                 if self._check_winner() is not None:

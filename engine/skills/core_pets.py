@@ -111,8 +111,11 @@ class HuanglinNoahHandler(SkillHandler):
         if not unit.skill_budgets.get("huanglin_vigour_targets") and results:
             unit.skill_budgets["huanglin_vigour_targets"] = 1
             # Focus can merge both hits onto one protector. Drain each target once.
-            for uid in dict.fromkeys(r.target_uid for r in results if not r.dodged):
-                target = next((u for u in engine.sides[1 - unit.team_id].units if u.uid == uid), None)
+            for team_id, uid in dict.fromkeys(
+                (r.target_team, r.target_uid) for r in results
+                if not r.dodged and r.target_team == 1 - unit.team_id
+            ):
+                target = next((u for u in engine.sides[team_id].units if u.uid == uid), None)
                 if target is None or {"免疫气势降低", "immune_vigour_down"} & target.flags:
                     continue
                 if target.resist_point >= 165.0:
@@ -394,7 +397,8 @@ class AnheiHandler(SkillHandler):
         last_step = engine.log.steps[-1] if engine.log.steps else None
         if last_step is not None and any("跳过" in n for n in last_step.notes):
             return
-        if last_step is not None and "通灵" in last_step.notes and last_step.actor_uid == unit.uid:
+        if (last_step is not None and "通灵" in last_step.notes
+                and (last_step.team_id, last_step.actor_uid) == (unit.team_id, unit.uid)):
             return
         if last_step is not None and not any(k in last_step.actor_name for k in _DREAM_KW):
             return
@@ -575,6 +579,7 @@ class QingyunLingchuHandler(SkillHandler):
                         tier=EffectTier.LINGCHU,
                         polarity="lingchu_neg",
                         source_unit_id=unit.uid,
+                        source_team_id=unit.team_id,
                         source_base_hp=unit.base_hp_max,
                     )
                 )
@@ -617,6 +622,7 @@ class QingyunShenyunHandler(SkillHandler):
                         tier=EffectTier.LINGCHU,
                         polarity="lingchu_neg",
                         source_unit_id=unit.uid,
+                        source_team_id=unit.team_id,
                         source_base_hp=unit.base_hp_max,
                     )
                 )
@@ -1132,6 +1138,7 @@ class RexueHandler(SkillHandler):
                         tier=EffectTier.LINGCHU,
                         polarity="other",
                         source_unit_id=unit.uid,
+                        source_team_id=unit.team_id,
                         remaining_turns=3,
                         timing_unit="own_full_turn",
                         independent=False,
@@ -1178,7 +1185,7 @@ class WangzheLongzunHandler(SkillHandler):
         import copy
         occupied = {(u.x, u.y) for u in side.units if u.alive and not u.is_envoy and not u.is_phantom}
         cand_slots = [(x, y) for x in (2, 1, 0) for y in (0, 1, 2) if (x, y) not in occupied]
-        next_uid = max((u.uid for s in engine.sides.values() for u in s.units), default=100) + 1
+        next_uid = max((u.uid for u in side.units), default=100) + 1
         for cx, cy in cand_slots[:2]:
             clone = copy.copy(unit)
             clone.uid = next_uid
@@ -1576,7 +1583,7 @@ class LeiHandler(SkillHandler):
         if enemies:
             prio = {"神盾": 0, "神平衡": 1, "神攻": 2, "神速": 3}
             duel_tgt = min(enemies, key=lambda e: (prio.get(e.base_role(), 9), -e.fight_power, e.uid))
-            duel_tgt.flags.add(f"决战之敌:{unit.uid}")
+            duel_tgt.flags.add(f"决战之敌:{unit.team_id}:{unit.uid}")
         if "龙尊权能" in unit.flags:
             unit.flags.add("战神领域")
             unit.skill_budgets["lei_zhanyi"] = 0
@@ -1586,7 +1593,7 @@ class LeiHandler(SkillHandler):
         return SkillSpec(mult_pct=333.0)
 
     def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
-        if any(f"决战之敌:{unit.uid}" in t.flags for t in targets):
+        if any(f"决战之敌:{unit.team_id}:{unit.uid}" in t.flags for t in targets):
             unit.add_status(
                 StatusInstance(
                     name="固伤提升",
@@ -1666,13 +1673,15 @@ class YiHandler(SkillHandler):
         unit.add_status(StatusInstance(name="隐身", tier=EffectTier.LINGCHU, polarity="lingchu_pos",
                                        remaining_turns=3, timing_unit="big_round"))
         unit.add_status(StatusInstance(name=JIESHEN_CONTROL, tier=EffectTier.LINGCHU,
-                                       polarity="lingchu_pos", source_unit_id=unit.uid))
+                                       polarity="lingchu_pos", source_unit_id=unit.uid,
+                                       source_team_id=unit.team_id))
         enemies = [e for e in engine.sides[1 - unit.team_id].alive_units() if e.race_id != 7356]
         pool = [e for e in enemies if e.base_role() in ("神攻", "神速")] or enemies
         if pool:
             tgt = max(pool, key=lambda e: (e.fight_power, -e.x, -e.y, -e.uid))
             tgt.add_status(StatusInstance(name=JIESHEN_MARK, tier=EffectTier.LINGCHU,
-                                          polarity="lingchu_neg", source_unit_id=unit.uid))
+                                          polarity="lingchu_neg", source_unit_id=unit.uid,
+                                          source_team_id=unit.team_id))
             engine.log.events.append(f"解神印记: T{tgt.team_id} uid={tgt.uid} <- T{unit.team_id} uid={unit.uid}")
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
@@ -1769,6 +1778,7 @@ class DuolaHandler(SkillHandler):
                     timing_unit="own_full_turn",
                     applied_before_cast=False,
                     source_unit_id=unit.uid,
+                    source_team_id=unit.team_id,
                     refresh_on_reapply=True,
                 )
             )
@@ -2036,7 +2046,8 @@ class MobatianwangHandler(SkillHandler):
             return
         unit.statuses = [
             s for s in unit.statuses
-            if not (s.source_unit_id == unit.uid and s.name in ("受伤降低", "防暴提升"))
+            if not ((s.source_team_id, s.source_unit_id) == (unit.team_id, unit.uid)
+                    and s.name in ("受伤降低", "防暴提升"))
         ]
         unit.add_status(
             StatusInstance(
@@ -2047,6 +2058,7 @@ class MobatianwangHandler(SkillHandler):
                 remaining_turns=4,
                 timing_unit="hits",
                 source_unit_id=unit.uid,
+                source_team_id=unit.team_id,
             )
         )
         unit.add_status(
@@ -2058,6 +2070,7 @@ class MobatianwangHandler(SkillHandler):
                 remaining_turns=4,
                 timing_unit="hits",
                 source_unit_id=unit.uid,
+                source_team_id=unit.team_id,
             )
         )
 
@@ -2468,6 +2481,7 @@ class ZhengliHandler(SkillHandler):
                         tier=EffectTier.LINGCHU,
                         polarity="lingchu_neg",
                         source_unit_id=unit.uid,
+                        source_team_id=unit.team_id,
                         source_base_hp=unit.base_hp_max,
                     )
                 )
@@ -2607,6 +2621,7 @@ class XiuerShixiuHandler(SkillHandler):
                     tier=EffectTier.LINGCHU,
                     polarity="lingchu_neg",
                     source_unit_id=unit.uid,
+                    source_team_id=unit.team_id,
                     source_base_hp=unit.base_hp_max,
                 )
             )

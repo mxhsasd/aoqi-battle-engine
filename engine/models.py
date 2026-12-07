@@ -81,6 +81,7 @@ class StatusInstance:
     just_applied_this_turn: bool = False
     refresh_on_reapply: bool = False       # R36/R37: 同源再次施加刷新持续时间不叠加
     meta: Dict[str, Any] = field(default_factory=dict)
+    source_team_id: Optional[int] = None  # Paired with source_unit_id; appended for positional compatibility.
 
 
 @dataclass
@@ -365,7 +366,8 @@ class Unit:
 
         if status.refresh_on_reapply:
             existing = next(
-                (s for s in self.statuses if s.name == status.name and s.source_unit_id == status.source_unit_id),
+                (s for s in self.statuses if s.name == status.name
+                 and (s.source_team_id, s.source_unit_id) == (status.source_team_id, status.source_unit_id)),
                 None,
             )
             if existing:
@@ -375,7 +377,7 @@ class Unit:
                 self._notify_battle_engine("status_gained", status.name)
                 return True
 
-        if status.independent:
+        if status.independent or status.refresh_on_reapply:
             self.statuses.append(status)
         else:
             existing = next((s for s in self.statuses if s.name == status.name), None)

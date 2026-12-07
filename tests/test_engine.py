@@ -283,7 +283,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
                 order.append(("extra", x.uid))
                 last_uid = x.uid
             else:
-                x, _ = eng._pop_next_combo(last_uid)
+                x, _ = eng._pop_next_combo(last_uid, team_id=0)
                 order.append(("combo", x.uid))
                 last_uid = x.uid
         self.assertEqual(order, [("extra", 1), ("combo", 1), ("combo", 2), ("combo", 3)])

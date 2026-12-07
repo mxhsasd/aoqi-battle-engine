@@ -497,6 +497,7 @@ class BwikiAutoHandler(SkillHandler):
                         tier=EffectTier.LINGCHU,
                         polarity="lingchu_neg",
                         source_unit_id=unit.uid,
+                        source_team_id=unit.team_id,
                         source_base_hp=unit.base_hp_max,
                     )
                 )
@@ -516,14 +517,15 @@ class BwikiAutoHandler(SkillHandler):
             rkey = f"bwiki_vdrop_r{engine.current_big_round}"
             used_r = unit.skill_budgets.get(rkey, 0)
             if self.after_attack_vigour_drop_per_round == 0 or used_r < self.after_attack_vigour_drop_per_round:
-                enemy_map = {u.uid: u for u in engine.sides[1 - unit.team_id].units}
+                enemy_map = {(u.team_id, u.uid): u for u in engine.sides[1 - unit.team_id].units}
                 seen_uids = set()
                 applied = False
                 for hit in results:
-                    if hit.target_uid in seen_uids:
+                    target_key = (hit.target_team, hit.target_uid)
+                    if target_key in seen_uids:
                         continue
-                    seen_uids.add(hit.target_uid)
-                    t = enemy_map.get(hit.target_uid)
+                    seen_uids.add(target_key)
+                    t = enemy_map.get(target_key)
                     if t is None or not t.alive or t.team_id == unit.team_id:
                         continue
                     applied = True
@@ -598,9 +600,10 @@ class BwikiAutoHandler(SkillHandler):
         elif self.super_combo and unit.alive:
             engine.grant_combo(unit, source_id=unit.uid)
 
-        if self.cname == "煌耀璨金·龙尊" and results:
+        if (self.cname == "煌耀璨金·龙尊" and results
+                and results[0].target_team == 1 - unit.team_id):
             target = next(
-                (u for u in engine.sides[1 - unit.team_id].units if u.uid == results[0].target_uid),
+                (u for u in engine.sides[results[0].target_team].units if u.uid == results[0].target_uid),
                 None,
             )
             if target is not None:

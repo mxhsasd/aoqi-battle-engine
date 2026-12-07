@@ -448,6 +448,7 @@ def on_before_cast(engine: "BattleEngine", unit: Unit, targets: Iterable[Unit]) 
             # value 记录已叠加的防暴降低次数（0..3）
             t.add_status(StatusInstance(MARK, value=0.0, tier=EffectTier.LINGCHU,
                                         polarity="lingchu_neg", source_unit_id=unit.uid,
+                                        source_team_id=unit.team_id,
                                         remaining_turns=1, timing_unit="big_round"))
             engine.log.events.append(f"凰临印记: T{t.team_id} uid={t.uid}")
 
