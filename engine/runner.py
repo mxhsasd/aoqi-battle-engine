@@ -676,11 +676,14 @@ class BattleEngine:
                 # 注：目标无盾（bd_bfs 为空）实测也能剔除 107 条，但会丢 3 条真召回，
                 # 收益/代价不划算，故不落地；该假设记录在单测里留待运行期数据验证。
                 cast_si = self._cast_skill_id(unit, is_super)
+                # The 500k channel was observed in challenge reports. Ordinary
+                # battles record these same skills without that extra HP delta.
                 super_kill_flat = (
                     SUPER_KILL_FLAT_VALUE
                     if (cast_si is not None
                         and cast_si in SUPER_KILL_FLAT
-                        and unit.race_id in SUPER_KILL_RACES)
+                        and unit.race_id in SUPER_KILL_RACES
+                        and self.challenge is not None)
                     else 0.0
                 )
                 hr = strike(
@@ -708,11 +711,14 @@ class BattleEngine:
                     guard_targets.append(tgt)
             att_soul = self.souls.get(unit.team_id)
             if att_soul and att_soul.rule.pbid in (220482, 220483) and spec.kind == DamageKind.ATTACK and countered and not hr.dodged:
-                # 钻石版按本次实际攻击倍率累计（含450%战意）；黑金版保持既有口径。
-                att_soul.counter_mult_acc += hr.mult_pct if att_soul.rule.pbid == 220482 else per_mult
-                while att_soul.counter_mult_acc >= 600.0:
-                    att_soul.counter_mult_acc -= 600.0
-                    self.add_soul(unit.team_id, 6, "究全阵600%克制伤+6魂")
+                # Ordinary battles collect the actual countered attack, including
+                # battle intent. Preserve the older challenge skill variant.
+                actual_mult = att_soul.rule.pbid == 220482 or self.challenge is None
+                att_soul.counter_mult_acc += hr.mult_pct if actual_mult else per_mult
+                if not (att_soul.rule.pbid == 220483 and self.challenge is None):
+                    while att_soul.counter_mult_acc >= 600.0:
+                        att_soul.counter_mult_acc -= 600.0
+                        self.add_soul(unit.team_id, 6, "究全阵600%克制伤+6魂")
             def_soul = self.souls.get(tgt.team_id)
             if def_soul and def_soul.rule.pbid == 220475 and spec.kind == DamageKind.ATTACK and hr.immune and not hr.dodged:
                 def_soul.counter_mult_acc += per_mult
@@ -1108,6 +1114,11 @@ class BattleEngine:
         turn_soul = self.souls.get(team_id)
         if not turn_soul:
             return
+        if (turn_soul.rule.pbid == 220483 and self.challenge is None
+                and turn_soul.counter_mult_acc >= 600.0):
+            gain = int(turn_soul.counter_mult_acc // 100)
+            turn_soul.counter_mult_acc -= gain * 100
+            self.add_soul(team_id, gain, f"究完整出手克制伤+{gain}魂")
         if turn_soul.rule.pbid in (220482, 220483):
             wuji_cnt = sum(1 for u in self.sides[team_id].alive_units()
                            if u.entry_snapshot.get("attr", u.attr) in ("27", "神无极"))

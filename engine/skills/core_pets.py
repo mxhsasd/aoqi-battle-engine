@@ -2330,13 +2330,20 @@ class OrderLongzunHandler(SkillHandler):
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
         if is_super:
             if unit.race_id == 7356:
-                for r in results:
-                    tgt = next((u for u in engine.sides[r.target_team].units if u.uid == r.target_uid), None)
-                    if tgt and tgt.alive:
-                        if tgt.resist_point >= 165.0:
-                            tgt.resist_point -= 165.0
-                        elif "immune_vigour_down" not in tgt.flags:
-                            tgt.vigour = max(0, tgt.vigour - 100)
+                # Ordinary ally-super assists use the 7355 spirit branch. Legacy
+                # challenge reports explicitly record the resistible -100 effect.
+                is_assist = (
+                    getattr(engine, "_in_order_assist", False)
+                    and getattr(engine, "challenge", None) is None
+                )
+                if not is_assist:
+                    for r in results:
+                        tgt = next((u for u in engine.sides[r.target_team].units if u.uid == r.target_uid), None)
+                        if tgt and tgt.alive:
+                            if tgt.resist_point >= 165.0:
+                                tgt.resist_point -= 165.0
+                            elif "immune_vigour_down" not in tgt.flags:
+                                tgt.vigour = max(0, tgt.vigour - 100)
                 engine.add_soul(1 - unit.team_id, -3, f"{unit.name}异灵协战降敌3魂")
             else:
                 engine.add_soul(1 - unit.team_id, -6, f"{unit.name}超杀降敌6魂")
@@ -2363,8 +2370,8 @@ class OrderLongzunHandler(SkillHandler):
             or body.skill_budgets.get("order_assist_turn", 0) > 0
         ):
             return
-        # The spirit is an execution proxy: refresh its complete live build/buffs from Longzun,
-        # while keeping its non-targetable identity and independent temporary cast state.
+        # Refresh the spirit's build, but keep targeting links and one-cast
+        # battle intent attached to the body that actually received them.
         for field in (
             "attr", "base_hp_max", "hp_max", "hp", "speed", "atk", "patk", "matk",
             "pdef", "mdef", "def_val", "crit_rate", "anti_crit_rate", "crit_mult",
@@ -2376,7 +2383,10 @@ class OrderLongzunHandler(SkillHandler):
         ):
             setattr(unit, field, getattr(body, field))
         unit.role = ""
-        unit.statuses = deepcopy(body.statuses)
+        unit.statuses = deepcopy([
+            status for status in body.statuses
+            if status.name not in (JIESHEN_CONTROL, JIESHEN_MARK, "战意激增")
+        ])
         body.skill_budgets["order_assist_br"] = body.skill_budgets.get("order_assist_br", 0) + 1
         body.skill_budgets["order_assist_turn"] = 1
         body.skill_budgets["order_soul"] -= 1
