@@ -1,13 +1,25 @@
-"""一键全量回归：293 场官方战报 vs 引擎胜负比对。
+"""一键全量回归：全部可选官方战报 vs 引擎胜负比对（全集口径 v3）。
 
 用法：
-    python -B tools/regress_all.py                  # 跑全部 293 场，打印一致率
+    python -B tools/regress_all.py                  # 跑全部可选战报，打印一致率
     python -B tools/regress_all.py --json out.json  # 附带把逐场结果写盘
     python -B tools/regress_all.py --quiet          # 只打印汇总行
 
-基线（HEAD bd3b7dc，tag baseline-279-of-293）：
-    279/293 = 95.2%  零回归
-    剔除 战斗回放24.json 缺六维的 6 场后 279/287 = 97.2%
+口径（v3，2026-12 返工 307605 时重定）：
+    * 主基线 = 全部可选战报（DEFAULT_PATTERNS 里所有真实存在、按文件名合并去重后的
+      全部 report），**不再把盲测集从分母里抽走**。历史上的「293 场」其中 293 是
+      F:/奥奇传说 全量战报的场地数；磁盘现有文件按名去重后为 35 个文件、265 场。
+    * 盲测集（战斗回放34/1/2）**仍计入上方全集分母**，只是额外单列一行结果，
+      方便看「从未参与过调参的场次」有没有被带坏。绝不重复计数，绝不缩分母。
+    * 为什么改：旧版把 战斗回放1/2 抽进盲测集单独统计，主基线分母 265→255，
+      正好把坏场挤出主基线，用分母缩水掩盖回归。
+
+基线数字（全集口径，父提交 252c165 实测）：248/265 = 93.6%。
+    父代码 known wrong（17 条，含回放1 全 4 场与回放2#0）：
+        战斗回放1.json#0-3、战斗回放2.json#0、
+        战斗回放21.json#4/#5/#7、战斗回放24.json#0-6、
+        战斗回放3.json#1/#67
+    战斗回放24.json 为缺精灵六维的已知缺失，只从「有效一致率」里剔除。
 
 退出码：一致率低于 --min-ratio（默认 0.95）时返回 1，可直接进 CI。
 """
@@ -33,7 +45,7 @@ SEED = 42
 DEFAULT_MIN_RATIO = 0.95
 # 已知数据缺失、不可修的场次（缺精灵六维），用于计算「有效一致率」。
 KNOWN_MISSING = {"战斗回放24.json"}
-# 独立盲测集：不进主基线统计，单独一行输出结果，保持主基线 293 场口径可比。
+# 独立盲测集：**仍计入全集分母**（不再从主基线抽走），只是额外单列一行输出。
 BLIND_REPLAYS = {"战斗回放34.json", "战斗回放1.json", "战斗回放2.json"}
 DEFAULT_PATTERNS = (
     "F:/奥奇传说/replays/战斗回放*.json",
@@ -43,18 +55,17 @@ DEFAULT_PATTERNS = (
 
 
 def _pick_glob(explicit):
-    """优先命令行显式给的 pattern，其次退到默认位置里真实存在的那个。"""
+    """合并所有 pattern 命中的战报，按文件名去重（同名的 root/replays 两份只留第一份）。"""
     cands = list(explicit) if explicit else list(DEFAULT_PATTERNS)
-    merged, seen_paths = [], set()
+    merged, seen = [], set()
     for pattern in cands:
         for hit in sorted(glob.glob(pattern)):
-            if hit in seen_paths:
+            name = os.path.basename(hit)
+            if name in seen:
                 continue
-            seen_paths.add(hit)
+            seen.add(name)
             merged.append(hit)
-    if merged:
-        return (explicit[0] if explicit else " + ".join(DEFAULT_PATTERNS)), merged
-    return None, []
+    return (cands[0] if cands else None), merged
 
 
 def _report_count(path):
@@ -82,24 +93,8 @@ def run(pattern=None, quiet=False):
         print(f"[FAIL] 找不到战报。试过：{list(DEFAULT_PATTERNS)}")
         return {"ok": False, "reason": "no_replay_files"}
 
-    # 盲测集单列，不进主基线统计。
-    # 主基线统计：归档副本与原件按文件内容去重，避免 duplicates 翻倍分母。
-    def _fp(p):
-        try:
-            return (os.path.basename(p), os.path.getsize(p), os.path.getmtime(p))
-        except OSError:
-            return (os.path.basename(p), None, None)
-
-    main_paths, _seen_main = [], {}
-    for p in paths:
-        if os.path.basename(p) in BLIND_REPLAYS:
-            continue
-        key = _fp(p)
-        if key in _seen_main:
-            continue
-        _seen_main[key] = p
-        main_paths.append(p)
-    blind_paths = [p for p in paths if os.path.basename(p) in BLIND_REPLAYS]
+    # 全集口径：盲测集也在里面，不缩分母。
+    main_paths = list(paths)
 
     results, errors = [], []
     for path in main_paths:
@@ -125,29 +120,6 @@ def run(pattern=None, quiet=False):
                 field = (fd or {}).get("field")
                 print(f"  [x] {label:28s} {field}")
 
-    # 盲测集单独跑，单独统计。
-    blind_total = 0
-    blind_matches = 0
-    blind_errors = []
-    for path in blind_paths:
-        name = os.path.basename(path)
-        for idx in range(_report_count(path)):
-            label = f"{name}#{idx}"
-            blind_total += 1
-            try:
-                bundle = load_battle_from_replay(path, idx)
-                out = compare_bundle(bundle, SEED, None)
-            except Exception as exc:  # noqa: BLE001
-                blind_errors.append({"battle": label, "error": f"{type(exc).__name__}: {exc}",
-                                     "trace": traceback.format_exc(limit=3)})
-                continue
-            if out.get("winner_matches"):
-                blind_matches += 1
-            elif not quiet:
-                fd = out.get("first_divergence")
-                field = (fd or {}).get("field")
-                print(f"  [x] {label:28s} {field}")
-
     total = len(results)
     matches = sum(1 for r in results if r["winner_matches"])
     ratio = (matches / total) if total else 0.0
@@ -155,6 +127,13 @@ def run(pattern=None, quiet=False):
     valid_total = total - len(missing)
     valid_matches = sum(1 for r in results if r["winner_matches"] and r not in missing)
     valid_ratio = (valid_matches / valid_total) if valid_total else 0.0
+
+    # 盲测集只做统计切片，不重跑、不重复计数。
+    blind_rows = [r for r in results if os.path.basename(r["battle"].rsplit("#", 1)[0]) in BLIND_REPLAYS]
+    blind_total = len(blind_rows)
+    blind_matches = sum(1 for r in blind_rows if r["winner_matches"])
+    blind_errors = [e for e in errors
+                    if os.path.basename(e["battle"].rsplit("#", 1)[0]) in BLIND_REPLAYS]
 
     summary = {
         "pattern": pattern,
@@ -170,21 +149,25 @@ def run(pattern=None, quiet=False):
         "blind_total": blind_total,
         "blind_matches": blind_matches,
         "blind_errors": blind_errors,
+        "blind": blind_rows,
     }
 
     print("-" * 68)
-    print(f"胜负比对：{matches}/{total} = {ratio:.1%}")
+    print(f"全集口径（全部可选战报，含盲测集）：{matches}/{total} = {ratio:.1%}")
     print(f"剔除缺数据场次：{valid_matches}/{valid_total} = {valid_ratio:.1%}")
     if errors:
         print(f"[WARN] {len(errors)} 场执行异常，见 --json 输出")
     print("-" * 68)
     blind_name = "、".join(sorted(BLIND_REPLAYS)) if BLIND_REPLAYS else "（空）"
-    print(f"盲测集（{blind_name}）：{blind_matches}/{blind_total}")
+    print(f"盲测集（{blind_name}，已计入上方全集）：{blind_matches}/{blind_total}")
+    for r in blind_rows:
+        mark = "ok" if r["winner_matches"] else "WRONG"
+        print(f"    {r['battle']:24s} {mark}")
     return summary
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="293 场全量胜负回归")
+    ap = argparse.ArgumentParser(description="全量胜负回归（全集口径 v3）")
     ap.add_argument("--glob", dest="pattern", help="战报 glob，默认自动探测 F:/C: 两处")
     ap.add_argument("--json", dest="json_out", help="把逐场结果写盘")
     ap.add_argument("--quiet", action="store_true", help="只打印汇总")

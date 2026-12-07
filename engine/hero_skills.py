@@ -194,17 +194,56 @@ def xueguan_pool_of(unit: Unit) -> float:
     return float(unit.xueguan_pool)
 
 
-def on_xueguan_cast(engine: "BattleEngine", unit: Unit, is_super: bool) -> float:
-    """[血冠眷属] 出手钩：按本次攻击伤害倍率入池（神火全额，其余减半，封顶1200）。"""
+def on_xueguan_cast(engine: "BattleEngine", unit: Unit, is_super: bool,
+                    hits: Optional[Iterable] = None) -> float:
+    """[血冠眷属] 出手钩：按本次攻击伤害倍率入池（神火全额，其余减半，封顶1200）。
+
+    入池量口径（返工 307605 收紧，「获得等于本次攻击伤害倍率」）：
+      - 每个单位（含薇斯佩拉本体）都按**该单位自己**的技能倍率入池，而不是
+        统一套本体的 400/200：先取该单位 handler 的 SkillSpec.mult_pct；
+        若该 unit 的 spec 恰是 registry.SkillHandler 基类默认值
+        （灵初 400/200、非灵初 200/100），再与 runner 传入的本次实际
+        HitResult.mult_pct 取较大值 —— 覆盖 total_share 分伤、战意激增等
+        真正生效的倍率，且不会被单个 0 命中目标冲淡。
+      - 薇斯佩拉本体（race 7605/7606/7631）恒按 400/200 面板口径，
+        不因实际命中目标数降低。
+      - 非本体队友拿不到任何自身倍率时入池 0，**绝不把本体的 400/200 塞给队友**。
+    """
     if XUEGUAN_DEPENDANT not in unit.flags or not unit.alive:
         return 0.0
-    from .skills.registry import get_handler_for_unit  # 局部导入：registry 依赖 field/models，避免环
+    from .skills import registry as _reg  # 局部导入：registry 依赖 field/models，避免环
+    from .skills.registry import get_handler_for_unit
 
+    is_king = unit.race_id in WEISIPEILA_RACE_IDS
+    mult_pct: Optional[float] = None
     try:
-        spec = get_handler_for_unit(unit.race_id, unit.name).get_skill_spec(engine, unit, is_super)
-        mult_pct = float(spec.mult_pct)
-    except Exception:  # 面板缺失时退回常规倍率口径
-        mult_pct = 400.0 if is_super else 200.0
+        handler = get_handler_for_unit(unit.race_id, unit.name)
+        spec_mult = float(handler.get_skill_spec(engine, unit, is_super).mult_pct)
+        generic = type(handler).get_skill_spec is _reg.SkillHandler.get_skill_spec
+    except Exception:
+        spec_mult, generic = 0.0, True
+        handler = None
+
+    actual_mult = 0.0
+    for hr in hits or ():
+        m = float(getattr(hr, "mult_pct", 0.0) or 0.0)
+        if m > actual_mult:
+            actual_mult = m
+
+    if is_king:
+        mult_pct = spec_mult if spec_mult > 0 else (400.0 if is_super else 200.0)
+    elif generic:
+        # 无专属 handler：以本次实际生效倍率为准，其次才是基类默认（本单位口径）
+        if actual_mult > 0:
+            mult_pct = max(actual_mult, spec_mult)
+        elif spec_mult > 0:
+            mult_pct = spec_mult
+    elif spec_mult > 0:
+        mult_pct = spec_mult
+    else:
+        mult_pct = actual_mult if actual_mult > 0 else 0.0
+    if mult_pct is None or mult_pct <= 0:
+        return 0.0
     gained = add_xueguan_pool(unit, dependency_charge(unit.attr, mult_pct))
     if gained <= 0:
         return 0.0
@@ -396,13 +435,14 @@ def on_before_cast(engine: "BattleEngine", unit: Unit, targets: Iterable[Unit]) 
             engine.log.events.append(f"凰临印记: T{t.team_id} uid={t.uid}")
 
 
-def on_after_cast(engine: "BattleEngine", unit: Unit, is_super: bool) -> None:
-    """[血冠眷属] 出手后：按本次攻击伤害倍率入灵力池（神火全额 / 其余减半 / 上限1200）。"""
+def on_after_cast(engine: "BattleEngine", unit: Unit, is_super: bool,
+                  hits: Optional[Iterable] = None) -> None:
+    """[血冠眷属] 出手后：按本次实际攻击伤害倍率入灵力池（神火全额 / 其余减半 / 上限1200）。"""
     if unit is None or not unit.alive:
         return
     if XUEGUAN_DEPENDANT not in unit.flags:
         return
-    on_xueguan_cast(engine, unit, is_super)
+    on_xueguan_cast(engine, unit, is_super, hits)
 
 
 def on_after_hit(engine: "BattleEngine", tgt: Unit, hit: bool) -> None:

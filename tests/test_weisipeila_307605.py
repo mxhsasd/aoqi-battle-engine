@@ -162,8 +162,9 @@ class TestXueguanPool(unittest.TestCase):
         e = self._engine(team)
         fire = next(u for u in e.sides[1].units if u.attr == "神火" and u.uid != k.uid)
         wuji = next(u for u in e.sides[1].units if u.attr == "神无极" and u.uid != k.uid)
-        # registry.SkillSpec.get_skill_spec: 非灵初普攻 mult_pct=100.0，灵初普攻 200.0，
-        # 超杀再去半/翻倍（400/200）。灵力 = 本次伤害倍率（神火全额，其余减半）。
+        # 入池口径（返工 307605 收紧）：每个单位按自己的倍率入池。
+        # registry.SkillHandler.get_skill_spec 基类：非灵初 普攻100/超杀200，灵初 普攻200/超杀400。
+        # 灵力 = 本次伤害倍率（神火全额，其余减半）。
         fire.xueguan_pool = 0.0
         wuji.xueguan_pool = 0.0
         hero_fx.on_after_cast(e, fire, False)
@@ -174,10 +175,47 @@ class TestXueguanPool(unittest.TestCase):
         # 超杀 200% 再叠加 → 100 + 200 = 300
         hero_fx.on_after_cast(e, fire, True)
         self.assertAlmostEqual(fire.xueguan_pool, 300.0, places=6)
-        # 灵初单位（万血之冠本人）普攻 200% → 神火全额 200
+        # 薇斯佩拉本体（灵初）普攻 200% → 神火全额 200
         k.xueguan_pool = 0.0
         hero_fx.on_after_cast(e, k, False)
         self.assertAlmostEqual(k.xueguan_pool, 200.0, places=6)
+        # 本体超杀：core_pets.WeisipeilaHandler 面板 mult_pct=200（不是基类 400），
+        # 200 + 200 = 400 —— 入池量始终等于该单位自己的面板倍率。
+        hero_fx.on_after_cast(e, k, True)
+        self.assertAlmostEqual(k.xueguan_pool, 400.0, places=6)
+
+    def test_teammate_never_gets_king_mult(self):
+        """非本体队友拿不到自身倍率时入池 0，绝不套本体的 400/200。"""
+        team = weisipeila_team(3, 2)
+        king(team)
+        e = self._engine(team)
+        mate = next(u for u in e.sides[1].units if u.race_id not in hero_fx.WEISIPEILA_RACE_IDS)
+        mate.xueguan_pool = 0.0
+        # 人为让该单位的面板取不到（registry 抛错），且本次没有任何实际倍率
+        import engine.skills.registry as reg
+        saved = reg.get_handler_for_unit
+
+        def _boom(*a, **kw):
+            raise RuntimeError("no spec")
+
+        reg.get_handler_for_unit = _boom
+        try:
+            hero_fx.on_after_cast(e, mate, True)
+            self.assertAlmostEqual(mate.xueguan_pool, 0.0, places=6)
+        finally:
+            reg.get_handler_for_unit = saved
+
+    def test_teammate_charges_own_actual_mult(self):
+        """队友按自己本次实际生效倍率入池（total_share 分伤后 500% → 500 点，而非本体 400）。"""
+        team = weisipeila_team(3, 2)
+        king(team)
+        e = self._engine(team)
+        mate = next(u for u in e.sides[1].units if u.race_id not in hero_fx.WEISIPEILA_RACE_IDS)
+        mate.xueguan_pool = 0.0
+        from engine.damage import HitResult  # 只为构造本次实际倍率
+        hits = [HitResult(attacker="a", target=mate.uid, mult_pct=500.0)]
+        hero_fx.on_after_cast(e, mate, True, hits)
+        self.assertAlmostEqual(mate.xueguan_pool, 500.0, places=6)
 
     def test_reset_on_big_round_start(self):
         team = weisipeila_team(3, 2)
