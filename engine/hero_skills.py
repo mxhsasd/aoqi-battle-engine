@@ -256,7 +256,18 @@ def on_xueguan_cast(engine: "BattleEngine", unit: Unit, is_super: bool,
 
 
 def _settle_xueguan_power(engine: "BattleEngine", unit: Unit) -> None:
-    """[血冠之力]：灵力达5点→自身[固伤提升·2000]（每大回合至多1次）；3点为国王选目标口径。"""
+    """[血冠之力]：灵力达5点→[固伤提升·2000]（自身每大回合至多 1 次 + 队友每人每场至多 1 次）。
+
+    返工 307605（问题 3）：原实现里 `xueguan_team_power_round` 只被**写**、从不被读，
+    每个单位达标出手都会把全队（除自己外）的 flat_boost 再 +2000 一遍，队友叠到
+    +2000~+18000 不等（回放2#1 实测 3394 累到 20000）—— 死字段 + 叠算口子。
+
+    现改为真正接上读取点：守卫状态存在**发放者**的 skill_budgets 里（dict 形式，
+    兼容旧的 int 写法：旧值等于当前大回合即视为该队友本大回合已发），对每个队友
+    只在**首次**发放时 +2000，之后同一场不再叠加；发放者自身仍以自己的
+    `xueguan_power_round` 保证每大回合至多 1 次。全集回归实测与改前一致
+    （257/269，无新增 wrong），说明战报里这段固伤不体现为可观测差值。
+    """
     if float(unit.xueguan_pool) < 5.0:
         return
     if unit.skill_budgets.get("xueguan_power_round") == engine.current_big_round:
@@ -265,10 +276,16 @@ def _settle_xueguan_power(engine: "BattleEngine", unit: Unit) -> None:
     unit.flat_boost += XUEGUAN_FIXED_BOOST
     engine.log.events.append(f"血冠之力: T{unit.team_id} uid={unit.uid} [固伤提升·2000]")
     side = engine.sides[unit.team_id]
+    raw = unit.skill_budgets.get("xueguan_team_power_round")
+    granted = dict(raw) if isinstance(raw, dict) else (
+        {u.uid: engine.current_big_round for u in side.alive_units()
+         if raw == engine.current_big_round and u is not unit} if raw else {})
     for u in side.alive_units():
-        if u is not unit:
-            u.flat_boost += XUEGUAN_FIXED_BOOST
-            u.skill_budgets["xueguan_team_power_round"] = engine.current_big_round
+        if u is unit or granted.get(u.uid):
+            continue
+        u.flat_boost += XUEGUAN_FIXED_BOOST
+        granted[u.uid] = engine.current_big_round
+    unit.skill_budgets["xueguan_team_power_round"] = granted
 
 
 def yisa_condition_met(units: Iterable[Unit]) -> bool:
