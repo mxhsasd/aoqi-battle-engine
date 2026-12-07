@@ -24,6 +24,20 @@ conditional "技能效果" part.
 [裂空炎狱] (BWIKI 词条百科):
   完整出手后，令敌阵生命值最少的1位精灵受到自身100%双攻最大值的毁灭伤害（若自身
   同横排所有精灵都存活，则强化至200%）
+
+307605 王血不朽·薇斯佩拉 (skill_text.json['skills']['307605']):
+  属性效果（+50000面板 / 伤害提升25% / 受伤降低20%）由 trial_stats.apply_trial_team_auras
+  单独生效，本模块**不重复挂 setattr / hero_atk_boost / hero_dmg_red**（否则双重计减）。
+  技能效果：己阵 神火+神无极 >= 5 位时触发——进入战斗时令己阵所有精灵获得[血冠眷属]
+  （持续3个大回合）并获得暴击率提升20%，令灵初薇斯佩拉获得[万血之冠]（持续3个大回合）。
+[血冠眷属] (bwiki_glossary.sections.lingchu_exclusive):
+  出手后，获得等于本次攻击伤害倍率的[血冠灵力]（非神火精灵获得量减半；上限1200点，
+  每个大回合开始时重置）。
+[万血之冠] (同词条):
+  己阵完整回合结束后，可消耗2000点[血冠灵力]（自身死亡则4000点），令己阵生命值最低的
+  2位精灵（优先神盾、神平衡）恢复其75%基础生命上限。
+[血冠之力]（同词条，本模块可选部分）：灵力3点→国王优先打后排末位；5点→全队
+  [固伤提升·2000]。当前仅提供 watcher 常量与判定，不影响结算。
 """
 from __future__ import annotations
 
@@ -59,6 +73,163 @@ LONGSHEN_RACE_ID = 7434
 
 YISA_HERO_SKILL = 307006
 YISA_ATTRS = frozenset({"神灵", "神无极"})
+
+
+# ---- 307605 王血不朽·薇斯佩拉（[血冠眷属] / [万血之冠] 灵力机制） ----
+WEISIPEILA_HERO_SKILL = 307605
+WEISIPEILA_ATTRS = frozenset({"神火", "神无极"})
+WEISIPEILA_THRESHOLD = 5
+WEISIPEILA_POOL_CAP = 1200.0
+WEISIPEILA_COST = 2000.0
+WEISIPEILA_COST_DEAD = 4000.0
+WEISIPEILA_HEAL_PCT = 0.75
+WEISIPEILA_DURATION = 3
+WEISIPEILA_CRIT_BOOST = 0.20
+WEISIPEILA_RACE_IDS = frozenset({7605, 7606, 7631})
+WEISIPEILA_KING_RACE_ID = 7605           # 灵初国王·薇斯佩拉本体
+WEISIPEILA_KING_NAME = "薇斯佩拉"
+WEISIPEILA_LINGCHU = "灵初"
+XUEGUAN_DEPENDANT = "血冠眷属"
+XUEGUAN_CROWN = "万血之冠"
+XUEGUAN_SHIELD_BALANCE = frozenset({"神盾", "神平衡"})
+XUEGUAN_HEAL_PCT = WEISIPEILA_HEAL_PCT
+XUEGUAN_FIXED_BOOST = 2000.0             # [血冠之力] 5点：全队[固伤提升·2000]
+XUEGUAN_BACK_ROW_PTS = 3.0               # [血冠之力] 3点：国王优先打后排末位
+
+
+def weisipeila_condition_met(units: Iterable[Unit]) -> bool:
+    """己阵「使用」的精灵中 神火+神无极 数量 >= WEISIPEILA_THRESHOLD。"""
+    return sum(1 for u in _used_units(units) if normalize_attr(u.attr) in WEISIPEILA_ATTRS) >= WEISIPEILA_THRESHOLD
+
+
+def _is_weisipeila_king(u: Unit) -> bool:
+    if u.race_id in WEISIPEILA_RACE_IDS:
+        return True
+    return WEISIPEILA_KING_NAME in (u.name or "") and WEISIPEILA_LINGCHU in (u.name or "")
+
+
+def dependency_charge(attr: Optional[str], mult_pct: float) -> float:
+    """[血冠眷属] 单次出手的灵力入量：本次攻击伤害倍率，非神火减半。"""
+    if mult_pct <= 0:
+        return 0.0
+    return mult_pct if normalize_attr(attr or "") == "神火" else mult_pct * 0.5
+
+
+def add_xueguan_pool(unit: Unit, points: float) -> float:
+    """累加灵力池，封顶 WEISIPEILA_POOL_CAP；返回实际入量。"""
+    if points <= 0:
+        return 0.0
+    before = float(unit.xueguan_pool)
+    unit.xueguan_pool = min(WEISIPEILA_POOL_CAP, before + points)
+    return unit.xueguan_pool - before
+
+
+def _crown_active(unit: Unit) -> bool:
+    return unit.has_status(XUEGUAN_CROWN) and "万血之冠" in unit.flags
+
+
+def xueguan_cost_for(unit: Unit) -> float:
+    """[万血之冠] 单次结算消耗：自身存活 2000 / 自身死亡 4000。"""
+    return WEISIPEILA_COST if unit.alive else WEISIPEILA_COST_DEAD
+
+
+def xueguan_heal_targets(side, count: int = 2) -> List[Unit]:
+    """己阵生命值最低的 count 位存活精灵；优先神盾/神平衡职业。"""
+    alive = [u for u in side.alive_units() if not u.is_envoy and u.race_id != 7356]
+    优先 = [u for u in alive if u.base_role() in XUEGUAN_SHIELD_BALANCE]
+    rest = [u for u in alive if u.base_role() not in XUEGUAN_SHIELD_BALANCE]
+    ordered = sorted(优先, key=lambda u: (u.hp, u.y, u.x, u.uid)) + \
+        sorted(rest, key=lambda u: (u.hp, u.y, u.x, u.uid))
+    return ordered[:count]
+
+
+def grant_xueguan(engine: "BattleEngine", team_id: int) -> bool:
+    """307605 触发结算：全队[血冠眷属]+暴击率20%，薇斯佩拉[万血之冠]，灵力池按大回合重置。"""
+    side = engine.sides[team_id]
+    king = next((u for u in side.units if _is_weisipeila_king(u)), None)
+    for u in side.alive_units():
+        u.flags.add(XUEGUAN_DEPENDANT)
+        if not u.has_status(XUEGUAN_DEPENDANT):
+            # 持续3个大回合；刷新型（同源再次获得刷新而非叠加）
+            u.add_status(StatusInstance(
+                XUEGUAN_DEPENDANT,
+                tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos",
+                remaining_turns=WEISIPEILA_DURATION,
+                timing_unit="big_round",
+                independent=False,
+                refresh_on_reapply=True,
+            ))
+        if u.skill_budgets.get("xueguan_crit_granted") != engine.current_big_round:
+            u.skill_budgets["xueguan_crit_granted"] = engine.current_big_round
+            u.crit_rate += WEISIPEILA_CRIT_BOOST
+            u.skill_budgets["xueguan_crit_boost"] = float(u.skill_budgets.get("xueguan_crit_boost", 0.0)) + WEISIPEILA_CRIT_BOOST
+        if u is king:
+            u.flags.add(XUEGUAN_CROWN)
+            if not u.has_status(XUEGUAN_CROWN):
+                u.add_status(StatusInstance(
+                    XUEGUAN_CROWN,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=WEISIPEILA_DURATION,
+                    timing_unit="big_round",
+                    independent=False,
+                    refresh_on_reapply=True,
+                ))
+    if king is not None:
+        engine.log.events.append(
+            f"王血不朽: T{team_id} 触发 [血冠眷属]×{len(side.alive_units())} 暴击+20% "
+            f"king=uid{king.uid} [万血之冠]"
+        )
+    return king is not None
+
+
+def _reset_xueguan_pool(engine: "BattleEngine", team_id: int) -> None:
+    for u in engine.sides[team_id].units:
+        if u.xueguan_pool:
+            u.xueguan_pool = 0.0
+
+
+def xueguan_pool_of(unit: Unit) -> float:
+    return float(unit.xueguan_pool)
+
+
+def on_xueguan_cast(engine: "BattleEngine", unit: Unit, is_super: bool) -> float:
+    """[血冠眷属] 出手钩：按本次攻击伤害倍率入池（神火全额，其余减半，封顶1200）。"""
+    if XUEGUAN_DEPENDANT not in unit.flags or not unit.alive:
+        return 0.0
+    from .skills.registry import get_handler_for_unit  # 局部导入：registry 依赖 field/models，避免环
+
+    try:
+        spec = get_handler_for_unit(unit.race_id, unit.name).get_skill_spec(engine, unit, is_super)
+        mult_pct = float(spec.mult_pct)
+    except Exception:  # 面板缺失时退回常规倍率口径
+        mult_pct = 400.0 if is_super else 200.0
+    gained = add_xueguan_pool(unit, dependency_charge(unit.attr, mult_pct))
+    if gained <= 0:
+        return 0.0
+    engine.log.events.append(
+        f"血冠眷属: T{unit.team_id} uid={unit.uid} +{gained:.0f}灵力 "
+        f"(倍率{mult_pct:.0f}% → 池{unit.xueguan_pool:.0f}/{WEISIPEILA_POOL_CAP:.0f})"
+    )
+    _settle_xueguan_power(engine, unit)
+    return gained
+
+
+def _settle_xueguan_power(engine: "BattleEngine", unit: Unit) -> None:
+    """[血冠之力]：灵力达5点→自身[固伤提升·2000]（每大回合至多1次）；3点为国王选目标口径。"""
+    if float(unit.xueguan_pool) < 5.0:
+        return
+    if unit.skill_budgets.get("xueguan_power_round") == engine.current_big_round:
+        return
+    unit.skill_budgets["xueguan_power_round"] = engine.current_big_round
+    unit.flat_boost += XUEGUAN_FIXED_BOOST
+    engine.log.events.append(f"血冠之力: T{unit.team_id} uid={unit.uid} [固伤提升·2000]")
+    side = engine.sides[unit.team_id]
+    for u in side.alive_units():
+        if u is not unit:
+            u.flat_boost += XUEGUAN_FIXED_BOOST
+            u.skill_budgets["xueguan_team_power_round"] = engine.current_big_round
 
 
 def yisa_condition_met(units: Iterable[Unit]) -> bool:
@@ -172,6 +343,12 @@ def on_big_round_start(engine: "BattleEngine", team_id: int) -> None:
     elif hs == SHENGMO_HERO_SKILL and engine.current_big_round <= 1:
         if shengmo_condition_met(side.units):
             grant_shengmo_protection(engine, team_id, 3)
+    elif hs == WEISIPEILA_HERO_SKILL:
+        # 每个大回合开始：灵力池重置（上限 1200 / 大回合）
+        _reset_xueguan_pool(engine, team_id)
+        if not weisipeila_condition_met(side.units):
+            return
+        grant_xueguan(engine, team_id)
     elif hs == LONGSHEN_HERO_SKILL and engine.current_big_round <= 1:
         st = _state(engine)
         granted = st.setdefault("longshen_granted", {})
@@ -217,6 +394,15 @@ def on_before_cast(engine: "BattleEngine", unit: Unit, targets: Iterable[Unit]) 
                                         polarity="lingchu_neg", source_unit_id=unit.uid,
                                         remaining_turns=1, timing_unit="big_round"))
             engine.log.events.append(f"凰临印记: T{t.team_id} uid={t.uid}")
+
+
+def on_after_cast(engine: "BattleEngine", unit: Unit, is_super: bool) -> None:
+    """[血冠眷属] 出手后：按本次攻击伤害倍率入灵力池（神火全额 / 其余减半 / 上限1200）。"""
+    if unit is None or not unit.alive:
+        return
+    if XUEGUAN_DEPENDANT not in unit.flags:
+        return
+    on_xueguan_cast(engine, unit, is_super)
 
 
 def on_after_hit(engine: "BattleEngine", tgt: Unit, hit: bool) -> None:
@@ -306,3 +492,46 @@ def on_full_turn_end(engine: "BattleEngine", team_id: int, actor: Optional[Unit]
                     engine._handle_true_deaths([tgt])
     for tid in (0, 1):
         check_biqiong(engine, tid)
+    if engine.hero_skills.get(team_id) == WEISIPEILA_HERO_SKILL:
+        settle_xueguan_crown(engine, team_id)
+
+
+def resolve_xueguan_crown(engine: "BattleEngine", team_id: int) -> Optional[list]:
+    """[万血之冠] 结算：消耗灵力（存活 2000 / 死亡 4000），治疗己阵最低血 2 位
+    （优先神盾/神平衡）各 75% 基础生命上限。灵力不足/状态缺失/胜负已定返回 None。"""
+    side = engine.sides[team_id]
+    king = next((u for u in side.units if _is_weisipeila_king(u)), None)
+    if king is None or not _crown_active(king):
+        return None
+    cost = xueguan_cost_for(king)
+    if float(king.xueguan_pool) < cost:
+        return None
+    if engine._check_winner() is not None:
+        return None
+    king.xueguan_pool = max(0.0, float(king.xueguan_pool) - cost)
+    healed_uids = []
+    for u in xueguan_heal_targets(side, 2):
+        actual = u.apply_heal(float(u.base_hp_max) * XUEGUAN_HEAL_PCT)
+        healed_uids.append(u.uid)
+        engine.log.events.append(
+            f"万血之冠: T{team_id} uid={u.uid} 回复{actual}({XUEGUAN_HEAL_PCT:.0%}基础生命) "
+            f"耗灵力{cost:.0f} 余{king.xueguan_pool:.0f}"
+        )
+    return healed_uids
+
+
+def settle_xueguan_crown(engine: "BattleEngine", team_id: int) -> bool:
+    """己阵完整回合结束：[万血之冠] 每完整回合至多结算 1 次。返回是否结算。"""
+    side = engine.sides[team_id]
+    king = next((u for u in side.units if _is_weisipeila_king(u)), None)
+    if king is None or not _crown_active(king):
+        return False
+    st = _state(engine)
+    used = st.setdefault("xueguan_crown_fired", {})
+    key = (team_id, engine.current_big_round)
+    if used.get(key):
+        return False
+    if resolve_xueguan_crown(engine, team_id) is None:
+        return False
+    used[key] = True
+    return True

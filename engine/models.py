@@ -126,6 +126,7 @@ class Unit:
     pr_damage_cap: float = 0.0
     pr_damage_taken: float = 0.0
     big_round_mult_taken: float = 0.0  # 英雄技307616：本大回合受到的攻击/毁灭伤害倍率合计(%)
+    xueguan_pool: float = 0.0  # 英雄技307605：[血冠灵力]池（上限1200，每大回合开始重置）
     has_summon_on_cast_starwheel: bool = False  # R54: 出手召唤星轮
     summoned_entered: bool = True               # 契约兽开局是否已入场
     unentered_dead: bool = False                # R55: 未入场前即被特判置死，无法再召唤

@@ -780,6 +780,7 @@ class BattleEngine:
                     break
 
         handler.on_after_cast(self, unit, is_super, hits)
+        hero_fx.on_after_cast(self, unit, is_super)
         if unit.is_elite and unit.transformed_from is not None:
             get_handler_for_unit(unit.transformed_from).on_after_cast(self, unit, is_super, hits)
 

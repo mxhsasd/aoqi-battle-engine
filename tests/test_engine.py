@@ -890,20 +890,40 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(int(eng_spd.speeds[0]), 1500)
         self.assertEqual(int(eng_spd.speeds[1]), 1600)
 
-        # 2. 薇斯佩拉入场 +200% 血上限且满足5神火/无极门槛时回合末拉起阵亡队友
+        # 2. 薇斯佩拉入场 +200% 血上限；307605 灵力机制：
+        #    大回合开始给全队[血冠眷属]+暴击20%并给自身[万血之冠]，
+        #    灵力池够 2000 时己阵完整回合结束治疗生命值最低的 2 位存活精灵（75%基础生命上限），
+        #    阵亡单位不再被复活（旧实现已废弃）。
         w = make_unit(10, "[灵初]万血之冠·薇斯佩拉", team=0, race_id=7605, attr="神火", hp=1_000_000, hp_max=1_000_000)
         dead_ally = make_unit(11, "阵亡队友", team=0, attr="神无极", hp=0.0, hp_max=3_000_000)
         a2 = make_unit(12, "友2", team=0, attr="神无极")
         a3 = make_unit(13, "友3", team=0, attr="神无极")
         a4 = make_unit(14, "友4", team=0, attr="神火")
-        eng_w = BattleEngine([w, dead_ally, a2, a3, a4], [make_unit(20, "靶", team=1)])
+        a5 = make_unit(15, "友5", team=0, attr="神火")
+        eng_w = BattleEngine([w, dead_ally, a2, a3, a4, a5], [make_unit(20, "靶", team=1)],
+                             hero_skills={0: 307605})
         eng_w._phase_battle_enter()
         self.assertEqual(int(w.hp_max), 3_000_000)
-        self.assertIn("万血之冠", w.flags)
         eng_w.current_big_round = 1
+        eng_w._phase_big_round_start(1)
         eng_w._tick_statuses_on_full_turn_end(0)
-        self.assertTrue(dead_ally.alive)
-        self.assertGreater(dead_ally.hp, 0)
+        # 5 位神火/神无极门槛达成 → 全队[血冠眷属]，自身[万血之冠]
+        self.assertIn("血冠眷属", a2.flags)
+        self.assertIn("血冠眷属", a4.flags)
+        self.assertIn("万血之冠", w.flags)
+        self.assertFalse(dead_ally.alive)
+        # 灵力不足 2000 → 不治疗
+        w.xueguan_pool = 1999.0
+        for u in (a2, a3, a4):
+            u.hp = 100.0
+        eng_w._tick_statuses_on_full_turn_end(0)
+        self.assertEqual(a2.hp, 100.0)
+        # 灵力够 2000 → 治疗最低血 2 位（存活）
+        w.xueguan_pool = 2000.0
+        eng_w._tick_statuses_on_full_turn_end(0)
+        self.assertGreater(a2.hp, 100.0)
+        self.assertGreater(a3.hp, 100.0)
+        self.assertAlmostEqual(w.xueguan_pool, 0.0, places=6)
 
     def test_45_xiayin_envoy_and_no_free_ally_combo(self):
         from engine.soul import SoulState, get_resonance_rule
@@ -1680,16 +1700,23 @@ class TestAoqiBattleEngine(unittest.TestCase):
         e_kw._run_full_turn(0, kw)
         self.assertEqual(len(e_kw.log.steps), 2)
 
-        # 3. 薇斯佩拉(7606) 5神火/无极时给己方神火队友 +20% 暴击与 血冠眷属
+        # 3. 薇斯佩拉(7606) 5神火/无极时（307605）→ 大回合开始给全队[血冠眷属] +20% 暴击
         w = make_unit(20, "月下玫瑰·薇斯佩拉", team=0, race_id=7606, attr="神火")
         f1 = make_unit(21, "火1", team=0, attr="神火", crit_rate=0.30)
         f2 = make_unit(22, "火2", team=0, attr="神火")
         f3 = make_unit(23, "火3", team=0, attr="神火")
         f4 = make_unit(24, "火4", team=0, attr="神火")
-        e_w = BattleEngine([w, f1, f2, f3, f4], [make_unit(25, "靶", team=1)])
+        gn = make_unit(26, "无极1", team=0, attr="神无极", crit_rate=0.0)
+        e_w = BattleEngine([w, f1, f2, f3, f4, gn], [make_unit(25, "靶", team=1)],
+                           hero_skills={0: 307605})
         e_w._phase_battle_enter()
+        e_w.current_big_round = 1
+        e_w._phase_big_round_start(1)
         self.assertIn("血冠眷属", f1.flags)
         self.assertAlmostEqual(f1.crit_rate, 0.50, places=4)
+        # 暴击 +20% 给全员（不只神火）
+        self.assertIn("血冠眷属", gn.flags)
+        self.assertAlmostEqual(gn.crit_rate, 0.20, places=4)
 
     def test_63_elemental_resonance_and_lei_zhanyi_revive(self):
         from engine.damage import strike

@@ -34,7 +34,7 @@ DEFAULT_MIN_RATIO = 0.95
 # 已知数据缺失、不可修的场次（缺精灵六维），用于计算「有效一致率」。
 KNOWN_MISSING = {"战斗回放24.json"}
 # 独立盲测集：不进主基线统计，单独一行输出结果，保持主基线 293 场口径可比。
-BLIND_REPLAYS = {"战斗回放34.json"}
+BLIND_REPLAYS = {"战斗回放34.json", "战斗回放1.json", "战斗回放2.json"}
 DEFAULT_PATTERNS = (
     "F:/奥奇传说/replays/战斗回放*.json",
     "F:/奥奇传说/战斗回放*.json",
@@ -45,10 +45,15 @@ DEFAULT_PATTERNS = (
 def _pick_glob(explicit):
     """优先命令行显式给的 pattern，其次退到默认位置里真实存在的那个。"""
     cands = list(explicit) if explicit else list(DEFAULT_PATTERNS)
+    merged, seen_paths = [], set()
     for pattern in cands:
-        hits = sorted(glob.glob(pattern))
-        if hits:
-            return pattern, hits
+        for hit in sorted(glob.glob(pattern)):
+            if hit in seen_paths:
+                continue
+            seen_paths.add(hit)
+            merged.append(hit)
+    if merged:
+        return (explicit[0] if explicit else " + ".join(DEFAULT_PATTERNS)), merged
     return None, []
 
 
@@ -78,7 +83,22 @@ def run(pattern=None, quiet=False):
         return {"ok": False, "reason": "no_replay_files"}
 
     # 盲测集单列，不进主基线统计。
-    main_paths = [p for p in paths if os.path.basename(p) not in BLIND_REPLAYS]
+    # 主基线统计：归档副本与原件按文件内容去重，避免 duplicates 翻倍分母。
+    def _fp(p):
+        try:
+            return (os.path.basename(p), os.path.getsize(p), os.path.getmtime(p))
+        except OSError:
+            return (os.path.basename(p), None, None)
+
+    main_paths, _seen_main = [], {}
+    for p in paths:
+        if os.path.basename(p) in BLIND_REPLAYS:
+            continue
+        key = _fp(p)
+        if key in _seen_main:
+            continue
+        _seen_main[key] = p
+        main_paths.append(p)
     blind_paths = [p for p in paths if os.path.basename(p) in BLIND_REPLAYS]
 
     results, errors = [], []

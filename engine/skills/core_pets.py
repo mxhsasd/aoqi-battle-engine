@@ -1439,7 +1439,12 @@ class JiZhiyuanHandler(SkillHandler):
 
 @register_race(7605, 7606, 7631)
 class WeisipeilaHandler(SkillHandler):
-    """[灵初]万血之冠·薇斯佩拉：+200%血+[坚固防御·200]，超杀身后+300%战意，[万血之冠]回合末拉起最多3名阵亡队友"""
+    """[灵初]万血之冠·薇斯佩拉：+200%血+[坚固防御·200]，超杀身后+300%战意。
+
+    [血冠眷属] / [万血之冠] 的灵力池机制由英雄技 307605 分支
+    （engine/hero_skills.on_big_round_start / on_after_cast / settle_xueguan_crown）
+    统一结算，本 handler 只负责入场面板、超杀战意与「自身完整回合末主动结算一次」。
+    """
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
@@ -1455,13 +1460,6 @@ class WeisipeilaHandler(SkillHandler):
         if not unit.from_replay:
             unit.hp_max += unit.base_hp_max * 2.0
             unit.hp += unit.base_hp_max * 2.0
-        cnt = sum(1 for u in engine.sides[unit.team_id].units if _norm_attr(u.attr) in ("神火", "神无极"))
-        if cnt >= 5:
-            unit.flags.add("万血之冠")
-            for ally in engine.sides[unit.team_id].units:
-                if _norm_attr(ally.attr) == "神火":
-                    ally.flags.add("血冠眷属")
-                    ally.crit_rate += 0.20
 
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         unit.skill_budgets["wxg_revive_used"] = 0
@@ -1486,23 +1484,10 @@ class WeisipeilaHandler(SkillHandler):
                 )
 
     def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
-        if (
-            ended_team_id == unit.team_id
-            and unit.alive
-            and "万血之冠" in unit.flags
-            and engine.current_big_round <= 3
-            and unit.skill_budgets.get("wxg_revive_used", 0) == 0
-        ):
-            dead_allies = [u for u in engine.sides[unit.team_id].units if not u.alive]
-            if dead_allies:
-                unit.skill_budgets["wxg_revive_used"] = 1
-                for d_u in dead_allies[:3]:
-                    d_u.apply_heal(
-                        d_u.base_hp_max * 0.75,
-                        is_revive=True,
-                        revive_tier=EffectTier.LINGCHU,
-                        cleanses_no_heal=False,
-                    )
+        # [万血之冠]：己阵完整回合结束后消耗灵力（存活2000/死亡4000）治疗最低血2位
+        from .. import hero_skills as hero_fx
+        if ended_team_id == unit.team_id:
+            hero_fx.settle_xueguan_crown(engine, unit.team_id)
 
 
 @register_race(6553)
