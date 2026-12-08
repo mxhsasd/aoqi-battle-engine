@@ -76,6 +76,43 @@ class OrderAssistTests(unittest.TestCase):
             [(3378, 207546), (3378, 107546), (3378, 107546), (3389, 207356)],
         )
 
+    def test_dead_order_body_resets_assist_budget_at_full_turn_end(self):
+        body = pet(1, 7355, hp=0, hp_max=1_000_000)
+        body.skill_budgets.update(order_soul=1, order_assist_turn=1)
+        spirit, actor = pet(2, 7356), pet(3, 99000)
+        enemy = pet(4, 99000, team=1)
+        engine = BattleEngine([body, spirit, actor], [enemy])
+
+        engine._tick_statuses_on_full_turn_end(0)
+        OrderLongzunHandler().on_ally_after_cast(engine, spirit, actor, True, [])
+
+        self.assertEqual(body.skill_budgets['order_assist_turn'], 0)
+        self.assertEqual(len(engine._post_cast_queue), 1)
+
+    def test_order_attribute_change_overrides_jiu_defensive_relation(self):
+        spirit = pet(1, 7356, team=0, attr='22', atk=100_000,
+                     hp=1_000_000, hp_max=1_000_000, vigour=130,
+                     crit_rate=0, pierce_rate=0,
+                     skill_ids={'normal': 107356, 'super': 207356})
+        target = pet(2, 7319, team=1, attr='23', atk=100_000,
+                     hp=50_000_000, hp_max=50_000_000,
+                     crit_rate=0, anti_crit_rate=0, block_rate=0,
+                     block_point=0, dodge_rate=0)
+        target.flags.add('auto_counter_defend')
+        target.add_status(StatusInstance(
+            '秩序灵力·属性变化', remaining_turns=1, timing_unit='big_round',
+            meta={'original_attr': '27'},
+        ))
+        bodyguard = pet(9, 99000, team=0, hp=1_000_000, hp_max=1_000_000)
+        engine = BattleEngine([spirit, bodyguard], [target], rng=random.Random(42))
+        engine._phase_battle_enter()
+
+        engine._run_full_turn(0, spirit)
+
+        hit = engine.log.steps[0].hits[0]
+        self.assertIn('属性克制×1.5', hit.log)
+        self.assertNotIn('属性弱效×0.5', hit.log)
+
     def test_assist_does_not_add_challenge_fixed_damage_in_normal_battle(self):
         for challenge, expected in ((None, 600_000), (ChallengeRule('legacy'), 1_100_000)):
             with self.subTest(challenge=challenge):

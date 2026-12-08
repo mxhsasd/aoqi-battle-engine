@@ -2393,7 +2393,7 @@ class OrderLongzunHandler(SkillHandler):
             "pdef", "mdef", "def_val", "crit_rate", "anti_crit_rate", "crit_mult",
             "dodge_rate", "hit_rate", "block_rate", "block_point", "resist_point",
             "resist_base", "enhance_point", "base_crit_rate", "base_anti_crit_rate",
-            "base_block_rate", "atk_boost", "atk_cut", "dmg_red", "dmg_amp",
+            "base_block_rate", "atk_boost", "atk_cut", "dmg_red", "trial_damage_red", "dmg_amp",
             "soul_awake_boost", "hero_atk_boost", "hero_dmg_red", "enhanced_dmg_red",
             "full_boost", "flat_reduce", "flat_boost", "pierce_rate", "pierce_flat",
         ):

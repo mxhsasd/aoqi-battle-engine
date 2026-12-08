@@ -358,10 +358,12 @@ def strike(
         settled_before_shield = kind == DamageKind.ATTACK and tgt.star_guard_mode == "settled_before_shield"
         if settled_before_shield:
             # Experimental ordering: target multipliers and fixed zone before all shields.
+            trial_mode = "trial_damage_pool" in tgt.flags
             block_m = 0.5 if blocked else 1.0
-            hero_d = 0.80 if tgt.hero_dmg_red else 1.0
+            trial_hero_red = 0.20 if trial_mode and "trial_hero_aura_applied" in tgt.flags and tgt.hero_dmg_red else 0.0
+            hero_d = 1.0 if trial_mode else (0.80 if tgt.hero_dmg_red else 1.0)
             res_def_bonus = 0.30 if ("元素共鸣" in tgt.flags and not countered) else 0.0
-            red = min(tgt.get_total_dmg_red() + el_red + res_def_bonus, 0.60)
+            red = min(tgt.get_total_dmg_red() + tgt.trial_damage_red + trial_hero_red + el_red + res_def_bonus, 0.60)
             amp = min(tgt.get_total_dmg_amp(), 1.50)
             badge_body = 1.0
             badge_total = 1.0
@@ -371,7 +373,8 @@ def strike(
                 elif owner.badge_experiment_mode == "total":
                     badge_total *= factor
             body = math.floor(base_d * block_m * hero_d * (1.0-red) * (1.0+amp) * badge_body)
-            fixed = extra_no_cg - mult_pct * tgt.get_total_flat_reduce() - tgt.get_solid_defense()
+            fixed_zone = extra_no_cg * (1.0 - red) if trial_mode else extra_no_cg
+            fixed = fixed_zone - mult_pct * tgt.get_total_flat_reduce() - tgt.get_solid_defense()
             # R1: 每次施放只加一次，故限第 1 段
             if super_kill_flat > 0 and i == 0:
                 fixed += super_kill_flat
@@ -405,12 +408,14 @@ def strike(
                     if tgt.shield_att <= 0 and tgt.focus and "focus_ends_on_shield_zero" in tgt.flags:
                         tgt.focus = None
 
+            trial_mode = "trial_damage_pool" in tgt.flags
+            trial_hero_red = 0.20 if trial_mode and "trial_hero_aura_applied" in tgt.flags and tgt.hero_dmg_red else 0.0
+            hero_d = 1.0 if trial_mode else (0.80 if tgt.hero_dmg_red else 1.0)
+            res_def_bonus = 0.30 if ("元素共鸣" in tgt.flags and not countered) else 0.0
+            red = min(tgt.get_total_dmg_red() + tgt.trial_damage_red + trial_hero_red + el_red + res_def_bonus, 0.60)
+            amp = min(tgt.get_total_dmg_amp(), 1.50)
             if d_body > 0:
                 block_m = 0.5 if blocked else 1.0
-                hero_d = 0.80 if tgt.hero_dmg_red else 1.0
-                res_def_bonus = 0.30 if ("元素共鸣" in tgt.flags and not countered) else 0.0
-                red = min(tgt.get_total_dmg_red() + el_red + res_def_bonus, 0.60)
-                amp = min(tgt.get_total_dmg_amp(), 1.50)
                 tgt_mult = block_m * hero_d * (1.0 - red) * (1.0 + amp)
                 d_body = float(math.floor(d_body * tgt_mult))
 
@@ -427,6 +432,8 @@ def strike(
             if super_kill_flat > 0 and i == 0:
                 fixed_zone += super_kill_flat
                 res.log.append(f"超杀固伤+{super_kill_flat:,.0f}")
+            if "trial_damage_pool" in tgt.flags:
+                fixed_zone *= 1.0 - red
             d = max(0.0, d_body + float(round(fixed_zone)))
             if shishen_left > 0:
                 # Settle this one-hit layer after target modifiers. The report's

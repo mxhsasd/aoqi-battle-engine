@@ -8,8 +8,8 @@ from pathlib import Path
 
 def validate_profile(profile):
     p = copy.deepcopy(profile)
-    if not isinstance(p, dict) or set(p) - {'label', 'duola_rules', 'equipment', 'stats_source', 'star_experiment', 'badge_experiment', 'resist_overrides', 'target_rule', 'longzun_aux_experiment'}:
-        raise ValueError('profile 仅支持 label、duola_rules、equipment、stats_source、star_experiment、badge_experiment、resist_overrides、target_rule、longzun_aux_experiment')
+    if not isinstance(p, dict) or set(p) - {'label', 'duola_rules', 'equipment', 'stats_source', 'star_experiment', 'badge_experiment', 'resist_overrides', 'target_rule', 'longzun_aux_experiment', 'trial_damage_pool'}:
+        raise ValueError('profile 仅支持 label、duola_rules、equipment、stats_source、star_experiment、badge_experiment、resist_overrides、target_rule、longzun_aux_experiment、trial_damage_pool')
     if not isinstance(p.get('label'), str) or not p['label'].strip():
         raise ValueError('profile 需要非空 label，说明配置依据或假设')
     if p.get('duola_rules', 'june_2026') not in ('bwiki', 'local_legacy', 'june_2026'):
@@ -20,6 +20,10 @@ def validate_profile(profile):
         raise ValueError('target_rule 必须为 front_row 或 mirror_column')
     if type(p.get('longzun_aux_experiment', False)) is not bool:
         raise ValueError('longzun_aux_experiment 必须为布尔值；默认关闭')
+    if type(p.get('trial_damage_pool', False)) is not bool:
+        raise ValueError('trial_damage_pool 必须为布尔值')
+    if p.get('trial_damage_pool') and p.get('stats_source') != 'swf_lingchu_set3':
+        raise ValueError('trial_damage_pool 仅支持 swf_lingchu_set3')
     experiment = p.get('star_experiment')
     if experiment is not None:
         if p.get('stats_source') not in ('swf_trial_set3', 'swf_lingchu_set3'):
@@ -120,6 +124,13 @@ def apply_profile(bundle, profile):
         u.star_guard_mode = 'off'
         u.badge_experiment_mode = 'off'
         u.badge_attack_rate = u.badge_defense_rate = 0.0
+        u.trial_damage_red = 0.0
+        u.flags.discard('trial_damage_pool')
+    if p.get('trial_damage_pool'):
+        from .trial_stats import trial_damage_reduction
+        for u in profile_roster:
+            u.trial_damage_red = trial_damage_reduction(builds[_build_race_id(u, builds)])
+            u.flags.add('trial_damage_pool')
     experiment = p.get('star_experiment')
     if experiment:
         excluded_shilu = set(experiment.get('shilu_excluded_units', []))

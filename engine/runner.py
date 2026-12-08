@@ -667,7 +667,7 @@ class BattleEngine:
             if converted_attr is not None:
                 tgt.attr = converted_attr
             countered, weak = check_attr_relation(unit.attr, tgt.attr)
-            if "auto_counter_defend" in tgt.flags:
+            if "auto_counter_defend" in tgt.flags and not tgt.has_status("秩序灵力·属性变化"):
                 countered, weak = False, True
             if idx == 0 and unit.has_status("元素变化·进攻"):
                 countered, weak = True, False
@@ -922,7 +922,7 @@ class BattleEngine:
         """
         for tid in (0, 1):
             for u in list(self.sides[tid].units):
-                if u.alive or u.race_id in (6984, 6985, 6986, 6987, 7433):
+                if u.alive or u.race_id in (6984, 6985, 6986, 6987, 7355, 7433):
                     get_handler_for_unit(u.race_id, u.name).on_full_turn_end(self, u, ended_team_id)
 
         for u in self.sides[ended_team_id].alive_units():

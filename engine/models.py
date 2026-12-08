@@ -177,6 +177,7 @@ class Unit:
     atk_boost: float = 0.0
     atk_cut: float = 0.0
     dmg_red: float = 0.0
+    trial_damage_red: float = 0.0   # Official trial star/badge reduction pool
     dmg_amp: float = 0.0
     soul_awake_boost: float = 0.0   # 元魂觉醒增伤
     hero_atk_boost: bool = False    # 超级英雄技：自身区独立 ×1.25

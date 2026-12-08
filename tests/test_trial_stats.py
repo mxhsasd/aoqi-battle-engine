@@ -1,6 +1,9 @@
+import random
 import unittest
 from pathlib import Path
-from engine.trial_stats import load_trial_builds,calculate_trial_build
+from engine.damage import strike
+from engine.models import DamageKind,Unit
+from engine.trial_stats import load_trial_builds,calculate_trial_build,trial_damage_reduction
 from engine.profiles import apply_profile
 from engine.data_loader import load_battle_from_replay
 from engine.runner import BattleEngine
@@ -11,6 +14,23 @@ class TrialBuildTests(unittest.TestCase):
         for r in load_trial_builds().values():
             for k,v in r['totals'].items():self.assertAlmostEqual(sum(c.get(k,0) for c in r['components'].values()),v)
             self.assertEqual(calculate_trial_build(r),r['stats'])
+
+    def test_trial_damage_reduction_uses_active_star_and_badge_configuration(self):
+        builds=load_trial_builds(True)
+        self.assertAlmostEqual(trial_damage_reduction(builds['7616']),0.23)
+        self.assertEqual(trial_damage_reduction(builds['7319']),0.0)
+
+    def test_trial_hero_star_and_badge_reductions_share_trial_damage_pool(self):
+        attacker=Unit(1,7605,'[灵初]Vespera',0,0,0,attr='22',atk=1_068_781,patk=1_068_781,
+                      hero_atk_boost=True,pierce_rate=0.38,crit_rate=0)
+        target=Unit(2,7616,'[灵初]Ares',1,0,0,attr='21',atk=1_042_713,pdef=536_291,
+                    def_val=536_291,hp=5_348_035,hp_max=5_348_035,block_point=200,
+                    hero_dmg_red=True,trial_damage_red=0.23,
+                    flags={'stats_swf_trial','trial_hero_aura_applied','trial_damage_pool'})
+        hit=strike(attacker,target,200.0,kind=DamageKind.ATTACK,attack_type='physical',
+                   countered=True,rng=random.Random(42),vigour_used=130,is_super=True,
+                   force_crit=False,force_block=True,force_dodge=False)
+        self.assertAlmostEqual(hit.to_hp,787_480,delta=2)
 
     def test_trial_resource_pools_override_stale_cache_and_reset(self):
         b=load_battle_from_replay(str(Path(__file__).parent/'fixtures/trial_zhengyi_duola.json'))

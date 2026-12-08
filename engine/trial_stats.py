@@ -3,14 +3,52 @@ Inputs are extracted component contributions; never calibrated from battle damag
 Only the two documented default set3 builds are currently supported.
 """
 from collections import defaultdict
+import csv
+from functools import lru_cache
 import json
 import math
 from pathlib import Path
+import re
 
 
 def load_trial_builds(all_lingchu=False):
     filename = 'trial_all_lingchu_components.json' if all_lingchu else 'trial_set3_components.json'
     return json.loads((Path(__file__).resolve().parent.parent / 'data' / filename).read_text(encoding='utf-8'))
+
+
+@lru_cache(maxsize=1)
+def _trial_defense_sources():
+    root = Path(__file__).resolve().parent.parent
+    star_rates = {}
+    with (root / 'data/client_tables/10_星神配置表.csv').open(encoding='utf-8-sig', newline='') as fh:
+        for row in csv.DictReader(fh):
+            match = re.search(r'\{([\d.]+)%\}', row.get('desc', ''))
+            if row.get('parent_defineId') == '73' and match:
+                star_rates[int(row['level'])] = float(match.group(1)) / 100.0
+    badge_effects = json.loads(
+        (root / 'data/badge_damage_effects.json').read_text(encoding='utf-8')
+    )['effects']
+    return star_rates, badge_effects
+
+
+def trial_damage_reduction(record):
+    """Return deterministic configured trial reduction from Star 73 and active badges."""
+    raw = record.get('raw_preset') or []
+    if len(raw) < 11:
+        return 0.0
+    star_rates, badge_effects = _trial_defense_sources()
+    star_ids = set(str(raw[7]).split(','))
+    rate = star_rates.get(int(record.get('star_level') or 0), 0.0) if '73' in star_ids else 0.0
+    for slot in str(raw[10]).split('|'):
+        if '#' not in slot:
+            continue
+        badge = slot.split('#', 1)[1]
+        if ':' not in badge:
+            continue
+        badge_id, active = badge.split(':', 1)
+        if active == '1':
+            rate += float((badge_effects.get(badge_id) or {}).get('defense_rate', 0.0))
+    return rate
 
 
 def calculate_trial_build(record):

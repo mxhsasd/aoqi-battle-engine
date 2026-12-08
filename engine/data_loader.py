@@ -586,5 +586,6 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = 
             "label": "试用角色专用引擎：trial_all_lingchu 面板 + 试用英雄光环",
             "stats_source": "swf_lingchu_set3",
             "duola_rules": "local_legacy",
+            "trial_damage_pool": True,
         })
     return bundle
