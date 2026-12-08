@@ -16,6 +16,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -156,6 +157,82 @@ class ServiceTests(unittest.TestCase):
             {"name": "万灵神冕·究", "x": 5, "y": 5},     # 越界
         ]
         self.assertEqual(len(service._normalize_lineup(raw)), 1)
+
+    def test_coordinates_follow_engine_x_front_back_y_lanes(self):
+        fixture = os.path.join(ROOT, "tests", "fixtures", "trial_zhengyi_duola.json")
+        with open(fixture, "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+        pet = raw["reports"][0]["or"]["team"][0]["players"][0]["cts"][0]
+        pet["x"], pet["y"] = 2, 1
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as fh:
+            json.dump(raw, fh, ensure_ascii=False)
+            path = fh.name
+        try:
+            bundle = service.load_battle_from_replay(path)
+        finally:
+            os.unlink(path)
+        unit = next(u for u in bundle.team0_units if u.uid == int(pet["id"]))
+        self.assertEqual((unit.x, unit.y), (1, 2))
+        payload = service._grid_payload([unit], 0)[0]
+        self.assertEqual((payload["x"], payload["y"]), (1, 2))
+
+    def test_trial_mode_is_forwarded_to_both_simulated_lineups(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        player = SimpleNamespace(uid=1, team_id=0, envoy_owner_uid=None, vigour=0, hp=100, race_id=1, name="P")
+        enemy = SimpleNamespace(uid=2, team_id=0, envoy_owner_uid=None, vigour=0, hp=100, race_id=2, name="E")
+        calls = []
+
+        def build_side(*args, **kwargs):
+            calls.append(kwargs["use_swf_trial"])
+            return ([player] if len(calls) == 1 else [enemy], None)
+
+        with patch.object(service, "build_player_side", side_effect=build_side), \
+                patch.object(service, "_apply_verified_multipliers"), \
+                patch.object(service, "BattleEngine") as engine_type:
+            engine_type.return_value.run.return_value = SimpleNamespace(
+                winner=0, big_rounds_played=1, first_team=0, steps=[]
+            )
+            result = service._play_one(
+                [("P", (0, 0))], 42, None, None,
+                enemy_lineup=[("E", (2, 2))], trial=True,
+            )
+            self.assertEqual(calls, [True, True])
+            self.assertEqual((player.vigour, enemy.vigour), (0, 0))
+            calls.clear()
+            service._play_one(
+                [("P", (0, 0))], 42, None, None,
+                enemy_lineup=[("E", (2, 2))], trial=False,
+            )
+        self.assertEqual(calls, [False, False])
+        self.assertEqual(result["winner"], 0)
+
+    def test_cli_and_workbench_expose_trial_and_front_back_orientation(self):
+        from tools.aoqi_cli import _fmt_grid, build_parser
+
+        parsed = build_parser().parse_args(["sim", "--lineup", "P@0,0", "--trial"])
+        self.assertTrue(parsed.trial)
+        grid = _fmt_grid([
+            {"name": "FRONT", "x": 0, "y": 0},
+            {"name": "BACK", "x": 2, "y": 0},
+        ], mirror_x=True)
+        self.assertIn("后排(x=2) | 中排(x=1) | 前排(x=0)", grid)
+        self.assertLess(grid.index("BACK"), grid.index("FRONT"))
+        html_path = os.path.join(ROOT, "workbench", "static", "index.html")
+        js_path = os.path.join(ROOT, "workbench", "static", "app.js")
+        with open(html_path, "r", encoding="utf-8") as fh:
+            html = fh.read()
+        with open(js_path, "r", encoding="utf-8") as fh:
+            js = fh.read()
+        self.assertIn('id="trial-mode"', html)
+        self.assertIn('class="grid mirrored" id="s0"', html)
+        self.assertIn('class="grid" id="s1"', html)
+        self.assertIn('class="axis-head compact"><span></span><span>前排 x=0</span>', html)
+        self.assertEqual(html.count("中 y=1"), 5)
+        self.assertEqual(html.count("下 y=2"), 5)
+        self.assertIn("trial: $('#trial-mode').checked", js)
+        self.assertIn("trial=${trial}", js)
 
     def test_simulate_accepts_dict_and_tuple(self):
         a = service.simulate([{"name": "恒规秩序·龙尊", "x": 1, "y": 1}], seeds=1, base_seed=7)
@@ -305,12 +382,13 @@ class HttpApiTests(unittest.TestCase):
     def test_api_simulate(self):
         status, body = _http_post(
             self.base + "/api/simulate",
-            {"lineup": [{"name": "恒规秩序·龙尊", "x": 1, "y": 1}], "seeds": 2},
+            {"lineup": [{"name": "恒规秩序·龙尊", "x": 1, "y": 1}], "seeds": 2, "trial": True},
         )
         data = json.loads(body.decode("utf-8"))
         self.assertEqual(status, 200)
         self.assertTrue(data["ok"])
         self.assertEqual(len(data["games"]), 2)
+        self.assertTrue(data["trial"])
 
     def test_api_simulate_rejects_empty(self):
         with self.assertRaises(urllib.error.HTTPError) as ctx:
@@ -326,6 +404,7 @@ class HttpApiTests(unittest.TestCase):
                 "time_limit": 30,
                 "verify_seeds": 1,
                 "search_seeds": 1,
+                "trial": True,
             },
         )
         data = json.loads(body.decode("utf-8"))
@@ -340,6 +419,7 @@ class HttpApiTests(unittest.TestCase):
                 break
             time.sleep(0.2)
         self.assertEqual(st.get("status"), "done", st)
+        self.assertTrue(st.get("trial"))
         self.assertLessEqual(len(st.get("top") or []), 5)
 
     def test_api_solve_cancel(self):
@@ -401,9 +481,10 @@ class CliTests(unittest.TestCase):
             self.assertIn("usage", out.stdout.lower())
 
     def test_sim_smoke(self):
-        out = self._run(["sim", "--lineup", "恒规秩序·龙尊@1,1", "--seeds", "1"])
+        out = self._run(["sim", "--lineup", "恒规秩序·龙尊@1,1", "--seeds", "1", "--trial"])
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("胜率", out.stdout)
+        self.assertIn("面板: 官方试用", out.stdout)
         self.assertIn("恒规秩序·龙尊", out.stdout)
 
     def test_sim_rejects_empty_lineup(self):

@@ -134,8 +134,8 @@ def _count_reports(path: str) -> int:
         return 0
 
 
-def _load_bundle(path: str, report_index: int):
-    bundle = load_battle_from_replay(path, int(report_index))
+def _load_bundle(path: str, report_index: int, trial: bool = False):
+    bundle = load_battle_from_replay(path, int(report_index), trial=trial)
     with _CACHE_LOCK:
         _ENGINE_CACHE.clear()
     return bundle
@@ -237,10 +237,16 @@ def _grid_payload(units: Sequence[Unit], team_id: int) -> List[Dict[str, Any]]:
 
 
 # ---------------------------------------------------------------- 战报对比
-def compare_replay(path: str, report_index: int = 0, seed: Optional[int] = None) -> Dict[str, Any]:
+def compare_replay(
+    path: str,
+    report_index: int = 0,
+    seed: Optional[int] = None,
+    *,
+    trial: bool = False,
+) -> Dict[str, Any]:
     """官方 vs 引擎逐行动对比。"""
     seed_used = DEFAULT_BASE_SEED if seed is None else int(seed)
-    bundle = _load_bundle(path, report_index)
+    bundle = _load_bundle(path, report_index, trial=trial)
     res = RC.compare_bundle(bundle, seed_used, None)
     if not isinstance(res, dict):
         res = {"official_trace": getattr(res, "official_trace", []) or [],
@@ -273,6 +279,7 @@ def compare_replay(path: str, report_index: int = 0, seed: Optional[int] = None)
         "path": path,
         "report_index": int(report_index),
         "seed": seed_used,
+        "trial": bool(trial),
         "winner_matches": bool(res.get("winner_matches", False)),
         "official_winner": res.get("official_winner"),
         "engine_winner": res.get("engine_winner"),
@@ -407,11 +414,13 @@ def _normalize_lineup(lineup: Any) -> List[Tuple[str, Tuple[int, int]]]:
     return out
 
 
-def _enemy_side_from_replay(path: Optional[str], report_index: Optional[int]):
+def _enemy_side_from_replay(
+    path: Optional[str], report_index: Optional[int], *, trial: bool = False
+):
     """从战报一键导入敌阵（team1）。"""
     if not path:
         return None
-    bundle = _load_bundle(path, int(report_index or 0))
+    bundle = _load_bundle(path, int(report_index or 0), trial=trial)
     team = bundle.team1_units
     speed = bundle.team1_speed
     soul = bundle.soul1
@@ -420,9 +429,9 @@ def _enemy_side_from_replay(path: Optional[str], report_index: Optional[int]):
     return copy.deepcopy(team), copy.deepcopy(soul), speed
 
 
-def _default_enemy():
+def _default_enemy(*, trial: bool = False):
     pets = _pets()
-    u1, s1, spd1 = load_real_pvp_enemy(pets, CNAME_TO_RID)
+    u1, s1, spd1 = load_real_pvp_enemy(pets, CNAME_TO_RID, trial=trial)
     return u1, s1, spd1
 
 
@@ -432,24 +441,34 @@ def _play_one(
     enemy_path: Optional[str],
     enemy_index: Optional[int],
     *,
+    enemy_lineup: Optional[Sequence[Tuple[str, Tuple[int, int]]]] = None,
+    trial: bool = False,
     collect_log: bool = False,
 ) -> Dict[str, Any]:
     """跑一局。返回 winner / rounds / 剩余血量 / 可选日志。"""
     pets = _pets()
     with _LIB_LOCK:
         u0, s0 = build_player_side(
-            list(lineup), pets, CNAME_TO_RID, full_stars=True, bogaqiu_book="书灵:阿特拉斯"
+            list(lineup),
+            pets,
+            CNAME_TO_RID,
+            full_stars=True,
+            bogaqiu_book="书灵:阿特拉斯",
+            use_swf_trial=trial,
         )
-    for u in u0:
-        u.vigour = 50 if "万灵神冕·究" in u.name else 130
+    if not trial:
+        for u in u0:
+            u.vigour = 50 if "万灵神冕·究" in u.name else 130
     _apply_verified_multipliers(u0)
 
-    if enemy_path:
-        enemy = _enemy_side_from_replay(enemy_path, enemy_index)
+    if enemy_lineup:
+        enemy = _build_enemy_from_lineup(enemy_lineup, trial=trial)
+    elif enemy_path:
+        enemy = _enemy_side_from_replay(enemy_path, enemy_index, trial=trial)
     else:
-        enemy = _default_enemy()
+        enemy = _default_enemy(trial=trial)
     if enemy is None or not enemy[0]:
-        enemy = _default_enemy()
+        enemy = _default_enemy(trial=trial)
     u1, s1, spd1 = enemy
 
     eng = BattleEngine(
@@ -529,6 +548,7 @@ def simulate(
     enemy_replay: Optional[str] = None,
     enemy_report_index: Optional[int] = None,
     detail_seed: Optional[int] = None,
+    trial: bool = False,
 ) -> Dict[str, Any]:
     """九宫格多 seed 胜率模拟。enemy_lineup 为空时用官方 PVP 满配敌阵。"""
     seed_n = max(1, min(MAX_SIM_SEEDS, int(seeds or 1)))
@@ -543,18 +563,28 @@ def simulate(
     else:
         enemy_path, enemy_idx = enemy_replay, enemy_report_index
 
-    args = (enemy_path, enemy_idx)
+    def play(seed: int, *, collect_log: bool = False):
+        return _play_one(
+            player,
+            seed,
+            enemy_path,
+            enemy_idx,
+            enemy_lineup=enemy_norm or None,
+            trial=trial,
+            collect_log=collect_log,
+        )
+
     if seed_n == 1:
-        rows = [_play_one(player, seed_list[0], *args, collect_log=True)]
+        rows = [play(seed_list[0], collect_log=True)]
     else:
         with ThreadPoolExecutor(max_workers=min(SIM_MAX_WORKERS, seed_n)) as pool:
-            rows = list(pool.map(lambda sd: _play_one(player, sd, *args), seed_list))
+            rows = list(pool.map(play, seed_list))
 
     wins = sum(1 for r in rows if r["winner"] == 0)
     rounds = [r["rounds"] for r in rows if r["rounds"] > 0]
     # 详情局：始终给一局带逐行动日志的完整战报，便于前端展开单局
     detail_seed_used = seed_list[0] if detail_seed is None else int(detail_seed)
-    detail = _play_one(player, detail_seed_used, *args, collect_log=True)
+    detail = play(detail_seed_used, collect_log=True)
     for row in rows:
         if row["seed"] == detail_seed_used:
             row.pop("log", None)
@@ -562,6 +592,7 @@ def simulate(
     return {
         "player_lineup": [{"name": n, "x": s[0], "y": s[1]} for n, s in player],
         "enemy_source": "lineup" if enemy_norm else ("replay" if enemy_path else "default"),
+        "trial": bool(trial),
         "seeds": seed_list,
         "games": rows,
         "win_rate": round(wins / float(len(rows)), 4),
@@ -584,6 +615,7 @@ def _job_new(payload: Dict[str, Any]) -> str:
         _JOBS[job_id] = {
             "job_id": job_id,
             "status": "queued",
+            "trial": bool(payload.get("trial", False)),
             "progress": 0.0,
             "evaluated": 0,
             "budget": int(payload.get("iterations", 60)),
@@ -609,6 +641,7 @@ def solve_start(
     verify_seeds: int = 5,
     search_seeds: int = 2,
     base_seed: int = DEFAULT_BASE_SEED,
+    trial: bool = False,
 ) -> Dict[str, Any]:
     """启动异步破阵搜索，立即返回 job_id。"""
     payload = {
@@ -622,6 +655,7 @@ def solve_start(
         "verify_seeds": max(1, min(30, int(verify_seeds))),
         "search_seeds": max(1, min(10, int(search_seeds))),
         "base_seed": int(base_seed),
+        "trial": bool(trial),
     }
     job_id = _job_new(payload)
     _JOB_POOL.submit(_solve_worker, job_id)
@@ -666,7 +700,6 @@ def _solve_worker(job_id: str) -> None:
 
         enemy_norm = _normalize_lineup(payload["enemy_lineup"])
         if enemy_norm:
-            enemy_u, enemy_s, enemy_spd = _build_enemy_from_lineup(enemy_norm)
             enemy_arg = (None, None)
         else:
             enemy_arg = (payload["enemy_replay"], payload["enemy_report_index"])
@@ -706,7 +739,13 @@ def _solve_worker(job_id: str) -> None:
             wr_seed = [payload["base_seed"] + 1000 + s for s in range(search_seeds)]
             try:
                 verdicts = [
-                    _play_one(lineup, sd, *enemy_arg)
+                    _play_one(
+                        lineup,
+                        sd,
+                        *enemy_arg,
+                        enemy_lineup=enemy_norm or None,
+                        trial=payload["trial"],
+                    )
                     for sd in wr_seed
                 ]
             except Exception:
@@ -749,7 +788,15 @@ def _solve_worker(job_id: str) -> None:
             vs = []
             for sd in vseeds:
                 try:
-                    vs.append(_play_one(lineup_again, sd, *enemy_arg))
+                    vs.append(
+                        _play_one(
+                            lineup_again,
+                            sd,
+                            *enemy_arg,
+                            enemy_lineup=enemy_norm or None,
+                            trial=payload["trial"],
+                        )
+                    )
                 except Exception as exc:  # 单局失败不丢弃整条候选
                     vs.append(
                         {
@@ -779,18 +826,29 @@ def _solve_worker(job_id: str) -> None:
         patch(status="error", error=f"{type(exc).__name__}: {exc}")
 
 
-def _build_enemy_from_lineup(lineup: Sequence[Tuple[str, Tuple[int, int]]]):
+def _build_enemy_from_lineup(
+    lineup: Sequence[Tuple[str, Tuple[int, int]]], *, trial: bool = False
+):
     pets = _pets()
     with _LIB_LOCK:
         units, soul = build_player_side(
-            list(lineup), pets, CNAME_TO_RID, full_stars=True, bogaqiu_book=None
+            list(lineup),
+            pets,
+            CNAME_TO_RID,
+            full_stars=True,
+            bogaqiu_book=None,
+            use_swf_trial=trial,
         )
     for u in units:
         u.uid += 100
         u.team_id = 1
         if getattr(u, "envoy_owner_uid", None) is not None:
             u.envoy_owner_uid += 100
-        u.vigour = 50 if "万灵神冕·究" in u.name else 130
+        if not trial:
+            u.vigour = 50 if "万灵神冕·究" in u.name else 130
+    if soul is not None:
+        soul.team_id = 1
+        soul.owner_uid += 100
     _apply_verified_multipliers(units)
     return units, soul, None
 
@@ -812,8 +870,8 @@ def overview() -> Dict[str, Any]:
     }
 
 
-def replay_detail(path: str, report_index: int = 0) -> Dict[str, Any]:
-    bundle = _load_bundle(path, report_index)
+def replay_detail(path: str, report_index: int = 0, *, trial: bool = False) -> Dict[str, Any]:
+    bundle = _load_bundle(path, report_index, trial=trial)
     return {
         "path": path,
         "report_index": int(report_index),

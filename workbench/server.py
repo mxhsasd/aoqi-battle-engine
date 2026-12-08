@@ -11,9 +11,9 @@ API（全部 JSON，GET 取数据 / POST 提交动作）：
     GET  /api/pets?q=&attr=&role=&only_handler=1&limit=
     GET  /api/replays
     GET  /api/replay?path=&report_index=
-    GET  /api/compare?path=&report_index=&seed=
-    POST /api/simulate          {lineup, seeds, enemy_lineup|enemy_replay+enemy_report_index}
-    POST /api/solve             {enemy_lineup|enemy_replay, pool, exclude, iterations, time_limit, verify_seeds}
+    GET  /api/compare?path=&report_index=&seed=&trial=
+    POST /api/simulate          {lineup, seeds, trial, enemy_lineup|enemy_replay+enemy_report_index}
+    POST /api/solve             {trial, enemy_lineup|enemy_replay, pool, exclude, iterations, time_limit, verify_seeds}
     GET  /api/solve?job_id=     → 状态与 Top-5
     POST /api/solve/cancel      {job_id}
     GET  /api/pool              默认可选精灵池
@@ -44,6 +44,12 @@ def _service():
     from workbench import service  # 延迟导入，保证 --help 快速返回
 
     return service
+
+
+def _as_bool(value) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value or "").strip().lower() in ("1", "true", "yes", "on")
 
 
 class WorkbenchHandler(BaseHTTPRequestHandler):
@@ -124,7 +130,8 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 idx = int((qs.get("report_index") or ["0"])[0])
                 seed_s = (qs.get("seed") or [""])[0]
                 seed = int(seed_s) if seed_s.strip() else None
-                return self._json({"ok": True, **svc.compare_replay(p, idx, seed)})
+                trial = _as_bool((qs.get("trial") or [""])[0])
+                return self._json({"ok": True, **svc.compare_replay(p, idx, seed, trial=trial)})
             if path == "/api/pool":
                 return self._json({"ok": True, "pool": svc.suggest_pool(40)})
             if path == "/api/solve":
@@ -155,6 +162,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     enemy_replay=body.get("enemy_replay") or None,
                     enemy_report_index=body.get("enemy_report_index"),
                     detail_seed=body.get("detail_seed"),
+                    trial=_as_bool(body.get("trial")),
                 )
                 return self._json({"ok": True, **res})
             if path == "/api/solve":
@@ -169,6 +177,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     verify_seeds=int(body.get("verify_seeds") or 5),
                     search_seeds=int(body.get("search_seeds") or 2),
                     base_seed=int(body.get("base_seed") or svc.DEFAULT_BASE_SEED),
+                    trial=_as_bool(body.get("trial")),
                 )
                 return self._json({"ok": True, **res})
             if path == "/api/solve/cancel":

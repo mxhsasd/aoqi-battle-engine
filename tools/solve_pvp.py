@@ -63,15 +63,25 @@ def _apply_verified_multipliers(units: List[Unit]) -> None:
 def build_pvp_enemy_side(
     pets: Dict[str, Dict[str, Any]],
     cname_to_rid: Dict[str, int],
+    *,
+    use_swf_trial: bool = True,
 ) -> Tuple[List[Unit], Optional[SoulState]]:
-    units, soul = build_player_side(PVP_ENEMY_LINEUP, pets, cname_to_rid, full_stars=True, bogaqiu_book=None)
+    units, soul = build_player_side(
+        PVP_ENEMY_LINEUP,
+        pets,
+        cname_to_rid,
+        full_stars=True,
+        bogaqiu_book=None,
+        use_swf_trial=use_swf_trial,
+    )
     for idx, u in enumerate(units):
         u.uid += 100
         if u.envoy_owner_uid is not None:
             u.envoy_owner_uid += 100
         u.team_id = 1
-        # 对齐截图星神：究无气吞开局 50 气，其余 130 气
-        u.vigour = 50 if "万灵神冕·究" in u.name else 130
+        # trial 面板自带起始气势；普通面板沿用当前满配设定。
+        if not use_swf_trial:
+            u.vigour = 50 if "万灵神冕·究" in u.name else 130
     _apply_verified_multipliers(units)
     if soul is not None:
         soul.team_id = 1
@@ -79,23 +89,25 @@ def build_pvp_enemy_side(
     return units, soul
 
 
-_REAL_ENEMY_TEMPLATE: Optional[Tuple[List[Unit], Optional[SoulState], float]] = None
+_REAL_ENEMY_TEMPLATES: Dict[Tuple[bool, str], Tuple[List[Unit], Optional[SoulState], float]] = {}
 
 
 def load_real_pvp_enemy(
     pets: Dict[str, Dict[str, Any]],
     cname_to_rid: Dict[str, int],
     replay_path: str = r"F:\奥奇传说\战斗回放17.json",
+    *,
+    trial: bool = False,
 ) -> Tuple[List[Unit], Optional[SoulState], Optional[float]]:
-    global _REAL_ENEMY_TEMPLATE
-    if _REAL_ENEMY_TEMPLATE is None and os.path.exists(replay_path):
-        b = load_battle_from_replay(replay_path)
+    cache_key = (bool(trial), os.path.abspath(replay_path))
+    if cache_key not in _REAL_ENEMY_TEMPLATES and os.path.exists(replay_path):
+        b = load_battle_from_replay(replay_path, trial=trial)
         _apply_verified_multipliers(b.team1_units)
-        _REAL_ENEMY_TEMPLATE = (b.team1_units, b.soul1, float(b.team1_speed))
-    if _REAL_ENEMY_TEMPLATE is not None:
-        u1, s1, spd1 = _REAL_ENEMY_TEMPLATE
+        _REAL_ENEMY_TEMPLATES[cache_key] = (b.team1_units, b.soul1, float(b.team1_speed))
+    if cache_key in _REAL_ENEMY_TEMPLATES:
+        u1, s1, spd1 = _REAL_ENEMY_TEMPLATES[cache_key]
         return copy.deepcopy(u1), copy.deepcopy(s1), spd1
-    u1, s1 = build_pvp_enemy_side(pets, cname_to_rid)
+    u1, s1 = build_pvp_enemy_side(pets, cname_to_rid, use_swf_trial=trial)
     return u1, s1, None
 
 
@@ -104,6 +116,8 @@ def evaluate_pvp_lineup(
     pets: Dict[str, Dict[str, Any]],
     cname_to_rid: Dict[str, int],
     seeds: List[int],
+    *,
+    trial: bool = False,
 ) -> Tuple[float, float, float, float, float]:
     wins = 0
     first_strikes = 0
@@ -111,11 +125,19 @@ def evaluate_pvp_lineup(
     alive_p = 0
     rounds_sum = 0
     for sd in seeds:
-        u0, s0 = build_player_side(lineup, pets, cname_to_rid, full_stars=True, bogaqiu_book="书灵:阿特拉斯")
-        for u in u0:
-            u.vigour = 50 if "万灵神冕·究" in u.name else 130
+        u0, s0 = build_player_side(
+            lineup,
+            pets,
+            cname_to_rid,
+            full_stars=True,
+            bogaqiu_book="书灵:阿特拉斯",
+            use_swf_trial=trial,
+        )
+        if not trial:
+            for u in u0:
+                u.vigour = 50 if "万灵神冕·究" in u.name else 130
         _apply_verified_multipliers(u0)
-        u1, s1, spd1 = load_real_pvp_enemy(pets, cname_to_rid)
+        u1, s1, spd1 = load_real_pvp_enemy(pets, cname_to_rid, trial=trial)
         eng = BattleEngine(u0, u1, s0, s1, team1_speed=spd1, challenge=None, rng=random.Random(sd), duola_rules="local_legacy")
         log = eng.run()
         if log.winner == 0:
@@ -134,12 +156,22 @@ def print_pvp_debug(
     pets: Dict[str, Dict[str, Any]],
     cname_to_rid: Dict[str, int],
     seed: int = 100,
+    *,
+    trial: bool = False,
 ) -> None:
-    u0, s0 = build_player_side(lineup, pets, cname_to_rid, full_stars=True, bogaqiu_book="书灵:阿特拉斯")
-    for u in u0:
-        u.vigour = 50 if "万灵神冕·究" in u.name else 130
+    u0, s0 = build_player_side(
+        lineup,
+        pets,
+        cname_to_rid,
+        full_stars=True,
+        bogaqiu_book="书灵:阿特拉斯",
+        use_swf_trial=trial,
+    )
+    if not trial:
+        for u in u0:
+            u.vigour = 50 if "万灵神冕·究" in u.name else 130
     _apply_verified_multipliers(u0)
-    u1, s1, spd1 = load_real_pvp_enemy(pets, cname_to_rid)
+    u1, s1, spd1 = load_real_pvp_enemy(pets, cname_to_rid, trial=trial)
     eng = BattleEngine(u0, u1, s0, s1, team1_speed=spd1, challenge=None, rng=random.Random(seed), duola_rules="local_legacy")
     log = eng.run()
 
@@ -173,7 +205,9 @@ def print_pvp_debug(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--samples", type=int, default=1200, help="随机采样阵容数")
+    ap.add_argument("--trial", action="store_true", help="双方使用官方试用面板 trial=True")
     args = ap.parse_args()
+    trial_mode = args.trial
 
     t0 = time.time()
     db = load_pet_stats()
@@ -330,7 +364,7 @@ def main() -> None:
     # 第一阶段：2 种子快筛
     scored: List[Tuple[Tuple[float, float, float], List[Tuple[str, Tuple[int, int]]]]] = []
     for lu in candidates:
-        wr, fs, rem_hp, a0, _ = evaluate_pvp_lineup(lu, pets, cname_to_rid, [42, 43])
+        wr, fs, rem_hp, a0, _ = evaluate_pvp_lineup(lu, pets, cname_to_rid, [42, 43], trial=trial_mode)
         scored.append(((wr, a0, -rem_hp), lu))
 
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -340,7 +374,7 @@ def main() -> None:
     mc_seeds = list(range(100, 120))
     final_list = []
     for lu in top20:
-        wr, fs, rem_hp, a0, rds = evaluate_pvp_lineup(lu, pets, cname_to_rid, mc_seeds)
+        wr, fs, rem_hp, a0, rds = evaluate_pvp_lineup(lu, pets, cname_to_rid, mc_seeds, trial=trial_mode)
         final_list.append(((wr, a0, -rem_hp), wr, fs, rem_hp, a0, rds, lu))
 
     final_list.sort(key=lambda x: x[0], reverse=True)
@@ -358,7 +392,7 @@ def main() -> None:
                 trial = list(best_lu)
                 trial[i] = (best_lu[i][0], best_lu[j][1])
                 trial[j] = (best_lu[j][0], best_lu[i][1])
-                wr, fs, rem_hp, a0, rds = evaluate_pvp_lineup(trial, pets, cname_to_rid, mc_seeds)
+                wr, fs, rem_hp, a0, rds = evaluate_pvp_lineup(trial, pets, cname_to_rid, mc_seeds, trial=trial_mode)
                 k = (wr, a0, -rem_hp)
                 if k > best_key:
                     best_key, best_wr, best_fs, best_hp, best_a0, best_rds, best_lu = k, wr, fs, rem_hp, a0, rds, trial
@@ -373,7 +407,7 @@ def main() -> None:
                 trial[pos] = (cand_cn, slot_xy)
                 if not is_strictly_valid_lineup(trial, pets, lingchu_contracts):
                     continue
-                wr, fs, rem_hp, a0, rds = evaluate_pvp_lineup(trial, pets, cname_to_rid, mc_seeds)
+                wr, fs, rem_hp, a0, rds = evaluate_pvp_lineup(trial, pets, cname_to_rid, mc_seeds, trial=trial_mode)
                 k = (wr, a0, -rem_hp)
                 if k > best_key:
                     best_key, best_wr, best_fs, best_hp, best_a0, best_rds, best_lu = k, wr, fs, rem_hp, a0, rds, trial
@@ -407,7 +441,7 @@ def main() -> None:
         print()
 
     if final_list:
-        print_pvp_debug(final_list[0][6], pets, cname_to_rid, seed=100)
+        print_pvp_debug(final_list[0][6], pets, cname_to_rid, seed=100, trial=trial_mode)
 
 
 if __name__ == "__main__":

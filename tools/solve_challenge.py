@@ -522,6 +522,7 @@ def build_player_side(
     *,
     full_stars: bool = False,
     bogaqiu_book: Optional[str] = None,
+    use_swf_trial: bool = True,
 ) -> Tuple[List[Unit], Optional[SoulState]]:
     has_hero = any(
         "超级英雄" in pets[cn].get("role", "") or "元素英雄" in pets[cn].get("role", "")
@@ -543,6 +544,7 @@ def build_player_side(
             race_id=cname_to_rid.get(cname, 0),
             hero_boost=has_hero,
             full_stars=full_stars,
+            use_swf_trial=use_swf_trial,
         )
         if idx >= 6:
             u.is_contract = True
@@ -580,6 +582,7 @@ def build_player_side(
                     race_id=comp_rid,
                     hero_boost=has_hero,
                     full_stars=full_stars,
+                    use_swf_trial=use_swf_trial,
                 )
                 if as_envoy:
                     comp.is_envoy = True

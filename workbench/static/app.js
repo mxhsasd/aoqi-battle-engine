@@ -188,7 +188,8 @@ $('#btn-compare').addEventListener('click', async () => {
   if (!cur) return toast('请先选择战报', true);
   const seed = $('#rep-seed').value ? Number($('#rep-seed').value) : 42;
   try {
-    const data = await api(`/api/compare?path=${encodeURIComponent(cur.path)}&report_index=${cur.index}&seed=${seed}`);
+    const trial = $('#trial-mode').checked ? 'true' : 'false';
+    const data = await api(`/api/compare?path=${encodeURIComponent(cur.path)}&report_index=${cur.index}&seed=${seed}&trial=${trial}`);
     renderCompare(data);
   } catch (e) { toast('对比失败：' + e.message, true); }
 });
@@ -216,6 +217,7 @@ function renderCompare(data) {
     : '<span class="pill ok">无分叉</span>';
   $('#rep-summary').innerHTML = `
     <span class="k">文件</span><span>${escapeHtml(data.path)} · #${data.report_index} · seed ${data.seed}</span>
+    <span class="k">面板</span><span>${data.trial ? '官方试用' : '普通满配'}</span>
     <span class="k">场景</span><span>${escapeHtml(data.scene || '-')}</span>
     <span class="k">官方胜方</span><span>team${data.official_winner}</span>
     <span class="k">引擎胜方</span><span>team${data.engine_winner}</span>
@@ -368,6 +370,7 @@ $('#btn-sim').addEventListener('click', async () => {
       seeds: Number($('#sim-seeds').value),
       base_seed: Number($('#sim-seed').value || 42),
       enemy_lineup: lineupToArray(S.lineup1),
+      trial: $('#trial-mode').checked,
     });
     renderSim(data);
   } catch (e) {
@@ -384,6 +387,7 @@ function renderSim(data) {
     <span class="k">胜率</span><span><b style="color:${data.win_rate >= 0.5 ? 'var(--ok)' : 'var(--bad)'}">${wr}%</b>（${data.wins}胜 ${data.losses}负）</span>
     <span class="k">平均回合</span><span>${data.avg_rounds}</span>
     <span class="k">敌方来源</span><span>${data.enemy_source === 'lineup' ? '九宫格' : data.enemy_source === 'replay' ? '战报' : '官方满配'}</span>
+    <span class="k">面板</span><span>${data.trial ? '官方试用' : '普通满配'}</span>
     <span class="k">分布</span><span>${data.games.map((g) => `${g.winner === 0 ? '胜' : g.winner === 1 ? '负' : '平'}(R${g.rounds})`).join(' ')}</span>`;
   const tb = $('#simlog tbody');
   tb.innerHTML = '';
@@ -463,6 +467,7 @@ $('#btn-solve').addEventListener('click', async () => {
     time_limit: Number($('#solve-time').value || 60),
     search_seeds: Number($('#solve-sseeds').value || 2),
     verify_seeds: Number($('#solve-vseeds').value || 5),
+    trial: $('#trial-mode').checked,
   };
   try {
     const data = await post('/api/solve', body);
@@ -502,6 +507,7 @@ function renderJob(st) {
   $('#job-status').innerHTML = `
     <span class="k">作业</span><span>${escapeHtml(st.job_id)}</span>
     <span class="k">状态</span><span>${escapeHtml(st.status)}${st.error ? ' · ' + escapeHtml(st.error) : ''}</span>
+    <span class="k">面板</span><span>${st.trial ? '官方试用' : '普通满配'}</span>
     <span class="k">已评估</span><span>${st.evaluated}</span>
     <span class="k">耗时</span><span>${st.elapsed}s</span>`;
   $('#job-bar').style.width = `${Math.round((st.progress || 0) * 100)}%`;

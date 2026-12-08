@@ -47,7 +47,7 @@ def _parse_lineup(items):
     return out
 
 
-def _fmt_grid(units):
+def _fmt_grid(units, *, mirror_x=False):
     grid = [[None] * 3 for _ in range(3)]
     for u in units:
         x, y = int(u["x"]), int(u["y"])
@@ -55,10 +55,13 @@ def _fmt_grid(units):
         label = f"{u['name'][:8]}({int(uid)})" if uid is not None else u['name'][:10]
         if 0 <= x < 3 and 0 <= y < 3:
             grid[y][x] = label
-    lines = []
+    x_order = range(2, -1, -1) if mirror_x else range(3)
+    x_names = {0: "前排", 1: "中排", 2: "后排"}
+    lines = ["  " + " | ".join(f"{x_names[x]}(x={x})" for x in x_order)]
     for y in range(3):
-        cells = [ (grid[y][x] or "·") for x in range(3) ]
-        lines.append("  y=%d  " % y + " | ".join(cells))
+        cells = [grid[y][x] or "·" for x in x_order]
+        y_name = ("上", "中", "下")[y]
+        lines.append(f"y={y}({y_name})  " + " | ".join(cells))
     return "\n".join(lines)
 
 
@@ -74,12 +77,13 @@ def cmd_serve(args) -> int:
 def cmd_compare(args) -> int:
     from workbench import service
 
-    res = service.compare_replay(args.replay, args.index, args.seed)
+    res = service.compare_replay(args.replay, args.index, args.seed, trial=args.trial)
     print(f"战报: {res['path']}  report_index={res['report_index']}  seed={res['seed']}")
+    print(f"面板: {'官方试用' if res.get('trial') else '普通满配'}")
     print(f"官方胜方: {res['official_winner']}   引擎胜方: {res['engine_winner']}   "
           f"一致: {'是' if res['winner_matches'] else '否'}")
     print("己方(team0):")
-    print(_fmt_grid(res["team0"]))
+    print(_fmt_grid(res["team0"], mirror_x=True))
     print("敌方(team1):")
     print(_fmt_grid(res["team1"]))
     fd = res.get("first_divergence")
@@ -117,10 +121,12 @@ def cmd_sim(args) -> int:
         enemy_lineup=enemy_lineup,
         enemy_replay=args.enemy_replay,
         enemy_report_index=args.enemy_index,
+        trial=args.trial,
     )
     print(f"己方阵容 {len(lineup)} 人:")
-    print(_fmt_grid(res["player_lineup"]))
+    print(_fmt_grid(res["player_lineup"], mirror_x=True))
     print(f"敌方来源: {res['enemy_source']}")
+    print(f"面板: {'官方试用' if res.get('trial') else '普通满配'}")
     print(f"seed: {res['seeds'][0]}..{res['seeds'][-1]}  局数: {len(res['games'])}")
     print(f"胜率: {res['win_rate']*100:.1f}%  ({res['wins']}胜 {res['losses']}负)  "
           f"平均回合: {res['avg_rounds']}")
@@ -160,9 +166,11 @@ def cmd_solve(args) -> int:
         verify_seeds=args.verify_seeds,
         search_seeds=args.search_seeds,
         base_seed=args.seed,
+        trial=args.trial,
     )
     job_id = start["job_id"]
     print(f"已启动作业 {job_id}（iterations={args.iterations} time_limit={args.time_limit}s）")
+    print(f"面板: {'官方试用' if args.trial else '普通满配'}")
     last_progress = -1.0
     while True:
         st = service.solve_status(job_id)
@@ -187,7 +195,7 @@ def cmd_solve(args) -> int:
               f"(搜索 {cand.get('search_win_rate', 0)*100:.0f}%) "
               f"敌方残留 {cand.get('enemy_hp_left')}"
               f" verify_seeds={cand.get('verify_games')}")
-        print(_fmt_grid(cand["lineup"]))
+        print(_fmt_grid(cand["lineup"], mirror_x=True))
     if args.json:
         print(json.dumps({"job_id": job_id, "top": top}, ensure_ascii=False, default=str))
     return 0
@@ -210,6 +218,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--replay", required=True, help="战报路径")
     p.add_argument("--index", type=int, default=0, help="report_index，默认 0")
     p.add_argument("--seed", type=int, default=None, help="引擎 RNG seed，默认 42")
+    p.add_argument("--trial", action="store_true", help="双方使用官方试用面板 trial=True")
     p.add_argument("--head", type=int, default=12, help="打印前 N 条时间轴")
     p.set_defaults(func=cmd_compare)
 
@@ -222,6 +231,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=42, help="基准 seed，默认 42")
     p.add_argument("--head", type=int, default=15, help="verbose 时打印前 N 步")
     p.add_argument("--verbose", action="store_true", help="打印逐行动日志")
+    p.add_argument("--trial", action="store_true", help="双方使用官方试用面板 trial=True")
     p.set_defaults(func=cmd_sim)
 
     p = sub.add_parser("solve", help="一键自动破阵")
@@ -235,6 +245,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--verify-seeds", type=int, default=5)
     p.add_argument("--search-seeds", type=int, default=2)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--trial", action="store_true", help="双方使用官方试用面板 trial=True")
     p.add_argument("--json", action="store_true", help="额外输出机器可读 JSON")
     p.set_defaults(func=cmd_solve)
 
