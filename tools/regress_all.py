@@ -46,7 +46,13 @@ DEFAULT_MIN_RATIO = 0.95
 # 允许按实际面板缺失情况从「有效一致率」中排除的历史回放文件。
 KNOWN_MISSING = {"战斗回放24.json"}
 # 独立盲测集：**仍计入全集分母**（不再从主基线抽走），只是额外单列一行输出。
-BLIND_REPLAYS = {"战斗回放34.json", "战斗回放1.json", "战斗回放2.json"}
+BLIND_REPLAYS = {
+    "战斗回放34.json",
+    "战斗回放1.json",
+    "战斗回放2.json",
+    "战斗回放35.json",
+    "战斗回放36.json",
+}
 DEFAULT_PATTERNS = (
     "F:/奥奇传说/replays/战斗回放*.json",
     "F:/奥奇传说/战斗回放*.json",
