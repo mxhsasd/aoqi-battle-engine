@@ -1,0 +1,36 @@
+{
+  "archive_root": "F:/奥奇传说/replays",
+  "captured_from": "F:/奥奇传说",
+  "engine_baseline": "2cf3af1",
+  "seed": 42,
+  "replays": [
+    {
+      "source": "战斗回放.json",
+      "archive": "战斗回放37.json",
+      "reports": 4,
+      "winner_matches": 0,
+      "sha256": "5421998aae97b33f8be1312726e465bf5ca60941c0041ff774a588302c8cfd66"
+    },
+    {
+      "source": "战斗回放1.json",
+      "archive": "战斗回放38.json",
+      "reports": 4,
+      "winner_matches": 3,
+      "sha256": "8b73587bdc6f1666606e42ce27b9ddbfd36c78e736b0619dab7769906a72bb43"
+    },
+    {
+      "source": "战斗回放2.json",
+      "archive": "战斗回放39.json",
+      "reports": 4,
+      "winner_matches": 0,
+      "sha256": "5b63deefcbc4b3d2d4ff2bdec25f7a4a024f902b994b6f4e0cfd1df748af84d3"
+    },
+    {
+      "source": "战斗回放6.json",
+      "archive": "战斗回放40.json",
+      "reports": 3,
+      "winner_matches": 2,
+      "sha256": "2e49d7e17b7852bf16623021e2c1c5059cc887c3cb67db828827122a9b776ae7"
+    }
+  ]
+}
