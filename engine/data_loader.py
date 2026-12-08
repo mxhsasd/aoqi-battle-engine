@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 import os
 import re
@@ -20,11 +21,21 @@ from .soul import SoulState, get_resonance_rule
 from .config import data_path
 SKILL_TEXT_PATH = data_path("skill_text_path", "data/skill_text.json")
 PET_STATS_PATH = data_path("pet_stats_path", "data/pet_stats_lingchu169.json")
+CLIENT_RACE_STATS_PATH = data_path("client_race_stats_path", "data/client_tables/01_精灵种族值.csv")
 BWIKI_SKILLS_PATH = data_path("bwiki_skills_path", "data/bwiki_pets_skills.json")
 _SKILL_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
 _PET_STATS_CACHE: Optional[Dict[str, Any]] = None
 _TRIAL_STATS_CACHE: Optional[Dict[str, Any]] = None
+_CLIENT_RACE_STATS_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
 _MAX_FP_CACHE: Optional[Dict[str, float]] = None
+
+# Medians from the 154 canonical panels with nonzero values in each race column.
+_RACE_STAT_MULTIPLIERS = {
+    "hp": 20.156755893172217,
+    "atk": 44.21529572510504,
+    "def_val": 42.955624980649134,
+    "speed": 1.0772190100402392,
+}
 
 _LEI_FALLBACK_STATS: Dict[str, Any] = {
     "role": "神攻",
@@ -77,6 +88,73 @@ def load_trial_stats() -> Dict[str, Any]:
         else:
             _TRIAL_STATS_CACHE = {}
     return _TRIAL_STATS_CACHE
+
+
+def load_client_race_stats() -> Dict[str, Dict[str, Any]]:
+    """Load and cache official race rows by race ID and normalized name."""
+    global _CLIENT_RACE_STATS_CACHE
+    if _CLIENT_RACE_STATS_CACHE is None:
+        by_race_id: Dict[str, Any] = {}
+        by_name: Dict[str, Any] = {}
+        try:
+            with open(CLIENT_RACE_STATS_PATH, "r", encoding="utf-8-sig", newline="") as stream:
+                for row in csv.DictReader(stream):
+                    race_id = str(row.get("种族ID", "")).strip()
+                    name = _norm_pet_name(row.get("名称", ""))
+                    if race_id:
+                        by_race_id[race_id] = row
+                    if name:
+                        by_name[name] = row
+        except FileNotFoundError:
+            pass
+        _CLIENT_RACE_STATS_CACHE = {"by_race_id": by_race_id, "by_name": by_name}
+    return _CLIENT_RACE_STATS_CACHE
+
+
+def _client_race_panel(race_id: int, name: str) -> Optional[Dict[str, Any]]:
+    rows = load_client_race_stats()
+    row = rows["by_race_id"].get(str(race_id)) or rows["by_name"].get(_norm_pet_name(name))
+    if row is None:
+        return None
+
+    def scaled(column: str, multiplier: float) -> float:
+        return float(row.get(column) or 0.0) * multiplier
+
+    def scaled_channel(special_column: str, base_column: str, multiplier: float) -> float:
+        value = float(row.get(special_column) or 0.0)
+        if value <= 0:
+            value = float(row.get(base_column) or 0.0)
+        return value * multiplier
+
+    patk = scaled_channel("超物攻种族", "物攻种族", _RACE_STAT_MULTIPLIERS["atk"])
+    matk = scaled_channel("超魔攻种族", "魔攻种族", _RACE_STAT_MULTIPLIERS["atk"])
+    pdef = scaled_channel("超物防种族", "物防种族", _RACE_STAT_MULTIPLIERS["def_val"])
+    mdef = scaled_channel("超魔防种族", "魔防种族", _RACE_STAT_MULTIPLIERS["def_val"])
+    hp = scaled("生命种族", _RACE_STAT_MULTIPLIERS["hp"])
+    speed = scaled("速度种族", _RACE_STAT_MULTIPLIERS["speed"])
+    if not any((hp, patk, matk, pdef, mdef, speed)):
+        return None
+    return {
+        "canonical_name": _norm_pet_name(row.get("名称", name)),
+        "raw_name": row.get("名称", name),
+        "role": "",
+        "hp": hp,
+        "patk": patk,
+        "pdef": pdef,
+        "matk": matk,
+        "mdef": mdef,
+        "atk": max(patk, matk),
+        "def_val": max(pdef, mdef),
+        "speed": speed,
+        "crit_rate": float(row.get("暴击率") or 0.0),
+        "anti_crit_rate": float(row.get("防暴率") or 0.0),
+        "hit_rate": float(row.get("命中率") or 0.0),
+        "dodge_rate": float(row.get("闪避率") or 0.0),
+        "pierce_rate": float(row.get("破击率") or 0.0),
+        "block_rate": float(row.get("格挡率") or 0.0),
+        "is_low_build": False,
+        "source": "official_race_table",
+    }
 
 
 def lookup_pet_stats(race_id: int, name: str) -> Optional[Dict[str, Any]]:
@@ -148,6 +226,10 @@ def lookup_pet_stats(race_id: int, name: str) -> Optional[Dict[str, Any]]:
             "resist_point": st.get("抵抗之力"),
             "is_low_build": False,
         }
+
+    race_panel = _client_race_panel(race_id, name)
+    if race_panel is not None:
+        return race_panel
     return None
 
 
@@ -356,6 +438,8 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = 
             flags: set[str] = set()
             if stats is not None:
                 flags.add("stats_loaded")
+                if stats.get("source") == "official_race_table":
+                    flags.add("stats_race_table")
                 est_atk = float(stats["atk"])
                 est_def = float(stats["def_val"])
                 if stats.get("is_low_build") and base_hp > float(stats["hp"]) * 2.0:

@@ -43,7 +43,7 @@ from engine.replay_compare import compare_bundle  # noqa: E402
 
 SEED = 42
 DEFAULT_MIN_RATIO = 0.95
-# 已知数据缺失、不可修的场次（缺精灵六维），用于计算「有效一致率」。
+# 允许按实际面板缺失情况从「有效一致率」中排除的历史回放文件。
 KNOWN_MISSING = {"战斗回放24.json"}
 # 独立盲测集：**仍计入全集分母**（不再从主基线抽走），只是额外单列一行输出。
 BLIND_REPLAYS = {"战斗回放34.json", "战斗回放1.json", "战斗回放2.json"}
@@ -115,6 +115,7 @@ def run(pattern=None, quiet=False):
                 "official_winner": out.get("official_winner"),
                 "engine_winner": out.get("engine_winner"),
                 "first_divergence": fd,
+                "missing_stats": out.get("missing_stats", []),
             })
             if not quiet and not out.get("winner_matches"):
                 field = (fd or {}).get("field")
@@ -123,7 +124,11 @@ def run(pattern=None, quiet=False):
     total = len(results)
     matches = sum(1 for r in results if r["winner_matches"])
     ratio = (matches / total) if total else 0.0
-    missing = [r for r in results if os.path.basename(r["battle"].split("#")[0]) in KNOWN_MISSING]
+    missing = [
+        r for r in results
+        if (os.path.basename(r["battle"].split("#")[0]) in KNOWN_MISSING
+            and r["missing_stats"])
+    ]
     valid_total = total - len(missing)
     valid_matches = sum(1 for r in results if r["winner_matches"] and r not in missing)
     valid_ratio = (valid_matches / valid_total) if valid_total else 0.0
