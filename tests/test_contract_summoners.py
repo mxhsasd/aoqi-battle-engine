@@ -118,7 +118,7 @@ class TestContractReplayFirstActors(unittest.TestCase):
             return SkillHandler()
 
         with patch("engine.runner.get_handler_for_unit", side_effect=handler_for):
-            engine._execute_cast(teammate)
+            engine._run_full_turn(0, teammate)
 
         self.assertEqual(events, ["teammate_after_cast", "order_assist"])
         self.assertEqual([step.actor_uid for step in engine.log.steps], [1, 3])

@@ -2370,8 +2370,24 @@ class OrderLongzunHandler(SkillHandler):
             or body.skill_budgets.get("order_assist_turn", 0) > 0
         ):
             return
+        engine.enqueue_post_cast(
+            unit.team_id,
+            lambda spirit=unit: self._execute_assist(engine, spirit),
+        )
+
+    def _execute_assist(self, engine: "BattleEngine", unit: Unit) -> None:
+        if unit.is_phantom or not engine.sides[1 - unit.team_id].alive_units():
+            return
+        body = next((u for u in engine.sides[unit.team_id].units if u.race_id == 7355), None)
+        if (
+            body is None
+            or body.skill_budgets.get("order_soul", 0) <= 0
+            or body.skill_budgets.get("order_assist_turn", 0) > 0
+        ):
+            return
         # Refresh the spirit's build, but keep targeting links and one-cast
-        # battle intent attached to the body that actually received them.
+        # battle intent attached to the body that actually received them. The
+        # queue runs after the ally's own extra attacks, matching client order.
         for field in (
             "attr", "base_hp_max", "hp_max", "hp", "speed", "atk", "patk", "matk",
             "pdef", "mdef", "def_val", "crit_rate", "anti_crit_rate", "crit_mult",

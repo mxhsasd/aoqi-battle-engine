@@ -6,7 +6,7 @@ import random
 import weakref
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any, Deque, Dict, FrozenSet, List, Optional, Tuple
+from typing import Any, Callable, Deque, Dict, FrozenSet, List, Optional, Tuple
 
 from .challenge import ChallengeRule
 from . import hero_skills as hero_fx
@@ -172,6 +172,7 @@ class BattleEngine:
         # 当前完整回合内队列（深度优先子触发 + 连击 + 连携）
         self._extra_hit_queue: Deque[Unit] = deque()
         self._combo_queue: Deque[Tuple[Unit, ComboToken]] = deque()
+        self._post_cast_queue: Deque[Tuple[int, Callable[[], None]]] = deque()
         self._lingchu_combo_used_this_pr: int = 0
         self._jieshen_confuse_pending: set[int] = set()
 
@@ -230,6 +231,10 @@ class BattleEngine:
             return
         for _ in range(count):
             self._extra_hit_queue.append(unit)
+
+    def enqueue_post_cast(self, team_id: int, callback: Callable[[], None]) -> None:
+        """Run a cast-triggered follow-up after this turn's attacks and combos."""
+        self._post_cast_queue.append((team_id, callback))
 
     def grant_combo(
         self,
@@ -414,6 +419,7 @@ class BattleEngine:
                 self._last_turn_is_resonance = False
                 u.cleanse_by_tier(("抢占先机",))
                 self._extra_hit_queue.clear()
+                self._post_cast_queue.clear()
                 self._combo_queue = deque(
                     (queued_unit, token)
                     for queued_unit, token in self._combo_queue
@@ -1001,7 +1007,12 @@ class BattleEngine:
         steps_in_pr = 0
         while steps_in_pr < self.max_pr_steps:
             extra = next((u for u in self._extra_hit_queue if u.team_id == team_id), None)
-            if extra is None and not any(u.team_id == team_id for u, _ in self._combo_queue):
+            combo_pending = any(u.team_id == team_id for u, _ in self._combo_queue)
+            callback_index = next(
+                (i for i, (tid, _) in enumerate(self._post_cast_queue) if tid == team_id),
+                None,
+            )
+            if extra is None and not combo_pending and callback_index is None:
                 break
             if self._check_winner() is not None:
                 break
@@ -1014,17 +1025,23 @@ class BattleEngine:
                     self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance)
                 continue
 
-            u, tok = self._pop_next_combo(last_actor_uid, team_id)
-            if tok in u.combo_ready:
-                u.combo_ready.remove(tok)
-            if not u.alive:
-                continue
-            if tok.generation == "lingchu":
-                if self._lingchu_combo_used_this_pr >= 4:
+            if combo_pending:
+                u, tok = self._pop_next_combo(last_actor_uid, team_id)
+                if tok in u.combo_ready:
+                    u.combo_ready.remove(tok)
+                if not u.alive:
                     continue
-                self._lingchu_combo_used_this_pr += 1
-            last_actor_uid = u.uid
-            self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance)
+                if tok.generation == "lingchu":
+                    if self._lingchu_combo_used_this_pr >= 4:
+                        continue
+                    self._lingchu_combo_used_this_pr += 1
+                last_actor_uid = u.uid
+                self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance)
+                continue
+
+            tid, callback = self._post_cast_queue[callback_index]
+            del self._post_cast_queue[callback_index]
+            callback()
         return last_actor_uid
 
     def _run_full_turn(self, team_id: int, actor: Optional[Unit], *, is_resonance: bool = False) -> None:
@@ -1037,6 +1054,7 @@ class BattleEngine:
         self.sides[team_id].decay_dodge_spirit_on_turn_start()
         self._last_turn_is_resonance = is_resonance
         self._extra_hit_queue.clear()
+        self._post_cast_queue.clear()
         self._combo_queue = deque(
             (queued_unit, token)
             for queued_unit, token in self._combo_queue

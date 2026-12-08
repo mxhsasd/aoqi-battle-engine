@@ -49,9 +49,32 @@ class OrderAssistTests(unittest.TestCase):
         engine = BattleEngine([body, spirit, actor], [enemy])
         with patch.object(engine, '_execute_cast') as cast:
             OrderLongzunHandler().on_ally_after_cast(engine, spirit, actor, True, [])
+            self.assertEqual(cast.call_count, 0)
+            engine._drain_pr_queues(None, team_id=0, pr=1, is_resonance=False)
         self.assertEqual(cast.call_count, 1)
         self.assertEqual([s.name for s in spirit.statuses], ['伤害提升'])
         self.assertEqual(len(body.statuses), 4)
+
+    def test_order_assist_waits_until_the_allys_extra_hits_finish(self):
+        yi = pet(3378, 7546, team=1, atk=10_000, vigour=130,
+                 skill_ids={'normal': 107546, 'super': 207546})
+        yi.flags.add('龙尊权能')
+        body = pet(3356, 7355, team=1, atk=10_000, vigour=0,
+                   skill_ids={'normal': 107355, 'super': 207355})
+        body.flags.add('龙尊权能')
+        spirit = pet(3389, 7356, team=1, atk=10_000, vigour=0,
+                     skill_ids={'normal': 107356, 'super': 207356})
+        target = pet(3386, 7605, team=0, atk=10_000, hp=1_000_000_000,
+                     hp_max=1_000_000_000, block_rate=0, dodge_rate=0)
+        engine = BattleEngine([target], [yi, body, spirit], rng=random.Random(42))
+        engine._phase_battle_enter()
+
+        engine._run_full_turn(1, yi)
+
+        self.assertEqual(
+            [(step.actor_uid, step.skill_id) for step in engine.log.steps],
+            [(3378, 207546), (3378, 107546), (3378, 107546), (3389, 207356)],
+        )
 
     def test_assist_does_not_add_challenge_fixed_damage_in_normal_battle(self):
         for challenge, expected in ((None, 600_000), (ChallengeRule('legacy'), 1_100_000)):
