@@ -661,6 +661,26 @@ class JiOriginHandler(SkillHandler):
                             timing_unit="big_round",
                         )
                     )
+        if big_round <= 3 and "ji_yuansushi_contract" in unit.flags:
+            contract_names = ("元素师·极", "王者·极")
+            contracts = [
+                candidate for candidate in engine.sides[unit.team_id].alive_units()
+                if candidate.uid != unit.uid and candidate.is_contract
+                and candidate.summoned_entered
+                and any(name in candidate.name for name in contract_names)
+            ]
+            if contracts:
+                for ally in [unit] + contracts:
+                    ally.add_status(
+                        StatusInstance(
+                            name="生命补给",
+                            value=0.75,
+                            tier=EffectTier.LINGCHU,
+                            polarity="lingchu_pos",
+                            just_applied_this_turn=True,
+                            meta={"mode": "pct"},
+                        )
+                    )
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         return SkillSpec(mult_pct=400.0 if is_super else 200.0)
@@ -1397,6 +1417,16 @@ class JiZhiyuanHandler(SkillHandler):
                         timing_unit="big_round",
                     )
                 )
+                if not ally.has_status("至元御寰"):
+                    ally.add_status(
+                        StatusInstance(
+                            name="至元御寰",
+                            tier=EffectTier.LINGCHU,
+                            polarity="lingchu_pos",
+                            remaining_turns=3,
+                            timing_unit="big_round",
+                        )
+                    )
 
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         unit.skill_budgets["jizhiyuan_end_cnt"] = 0

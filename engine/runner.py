@@ -393,6 +393,10 @@ class BattleEngine:
                 kept_br_statuses: List[StatusInstance] = []
                 for s in u.statuses:
                     if s.name == "生命补给":
+                        if s.just_applied_this_turn:
+                            s.just_applied_this_turn = False
+                            kept_br_statuses.append(s)
+                            continue
                         amt = u.base_hp_max * s.value if s.meta.get("mode") == "pct" else s.value
                         u.apply_heal(amt)
                         continue
