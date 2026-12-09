@@ -208,6 +208,28 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(calls, [False, False])
         self.assertEqual(result["winner"], 0)
 
+    def test_lineup_builders_keep_order_spirit_before_body_with_zero_vigour(self):
+        from tools.solve_challenge import build_player_side
+        from tools.solve_pvp import build_pvp_enemy_side
+
+        lineup = [("恒规秩序·龙尊", (1, 0))]
+        for trial in (False, True):
+            with self.subTest(trial=trial):
+                player, _ = build_player_side(
+                    lineup, service._pets(), service.CNAME_TO_RID,
+                    full_stars=True, use_swf_trial=trial,
+                )
+                enemy, _, _ = service._build_enemy_from_lineup(lineup, trial=trial)
+                default, _ = build_pvp_enemy_side(
+                    service._pets(), service.CNAME_TO_RID, use_swf_trial=trial,
+                )
+                for units in (player, enemy, default):
+                    pair = [u for u in units if u.race_id in (7355, 7356)]
+                    self.assertEqual([u.race_id for u in pair], [7356, 7355])
+                    self.assertEqual([u.vigour for u in pair], [0, 130])
+                    self.assertEqual((pair[0].x, pair[0].y), (pair[1].x, pair[1].y))
+                    self.assertFalse(pair[0].is_envoy)
+
     def test_cli_and_workbench_expose_trial_and_front_back_orientation(self):
         from tools.aoqi_cli import _fmt_grid, build_parser
 

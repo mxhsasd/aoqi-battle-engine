@@ -327,6 +327,8 @@ def build_unit(
             u.mdef += 50_000.0
             u.hp_max += 50_000.0
             u.hp += 50_000.0
+    if race_id == 7356:
+        u.vigour = 0
     return u
 
 
@@ -589,7 +591,11 @@ def build_player_side(
                     comp.envoy_owner_uid = u.uid
                 if active_hero == "天鹰守域·阿瑞斯":
                     comp.atk_boost = min(1.50, comp.atk_boost + 0.30)
-                team0.append(comp)
+                # The spirit enters before its body in the official cts roster.
+                if comp_rid == 7356:
+                    team0.insert(len(team0) - 1, comp)
+                else:
+                    team0.append(comp)
         if cname in SOUL_NAME_TO_PBID and soul0 is None:
             soul0 = SoulState(0, get_resonance_rule(SOUL_NAME_TO_PBID[cname]), owner_uid=uid)
     return team0, soul0

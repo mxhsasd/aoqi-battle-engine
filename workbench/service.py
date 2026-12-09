@@ -458,7 +458,7 @@ def _play_one(
         )
     if not trial:
         for u in u0:
-            u.vigour = 50 if "万灵神冕·究" in u.name else 130
+            u.vigour = 0 if u.race_id == 7356 else 50 if "万灵神冕·究" in u.name else 130
     _apply_verified_multipliers(u0)
 
     if enemy_lineup:
@@ -844,7 +844,9 @@ def _build_enemy_from_lineup(
         u.team_id = 1
         if getattr(u, "envoy_owner_uid", None) is not None:
             u.envoy_owner_uid += 100
-        if not trial:
+        if u.race_id == 7356:
+            u.vigour = 0
+        elif not trial:
             u.vigour = 50 if "万灵神冕·究" in u.name else 130
     if soul is not None:
         soul.team_id = 1

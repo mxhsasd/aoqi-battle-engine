@@ -80,7 +80,9 @@ def build_pvp_enemy_side(
             u.envoy_owner_uid += 100
         u.team_id = 1
         # trial 面板自带起始气势；普通面板沿用当前满配设定。
-        if not use_swf_trial:
+        if u.race_id == 7356:
+            u.vigour = 0
+        elif not use_swf_trial:
             u.vigour = 50 if "万灵神冕·究" in u.name else 130
     _apply_verified_multipliers(units)
     if soul is not None:
@@ -135,7 +137,7 @@ def evaluate_pvp_lineup(
         )
         if not trial:
             for u in u0:
-                u.vigour = 50 if "万灵神冕·究" in u.name else 130
+                u.vigour = 0 if u.race_id == 7356 else 50 if "万灵神冕·究" in u.name else 130
         _apply_verified_multipliers(u0)
         u1, s1, spd1 = load_real_pvp_enemy(pets, cname_to_rid, trial=trial)
         eng = BattleEngine(u0, u1, s0, s1, team1_speed=spd1, challenge=None, rng=random.Random(sd), duola_rules="local_legacy")
@@ -169,7 +171,7 @@ def print_pvp_debug(
     )
     if not trial:
         for u in u0:
-            u.vigour = 50 if "万灵神冕·究" in u.name else 130
+            u.vigour = 0 if u.race_id == 7356 else 50 if "万灵神冕·究" in u.name else 130
     _apply_verified_multipliers(u0)
     u1, s1, spd1 = load_real_pvp_enemy(pets, cname_to_rid, trial=trial)
     eng = BattleEngine(u0, u1, s0, s1, team1_speed=spd1, challenge=None, rng=random.Random(seed), duola_rules="local_legacy")
