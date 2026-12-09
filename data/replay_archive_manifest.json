@@ -31,6 +31,27 @@
       "reports": 3,
       "winner_matches": 2,
       "sha256": "2e49d7e17b7852bf16623021e2c1c5059cc887c3cb67db828827122a9b776ae7"
+    },
+    {
+      "source": "战斗回放3.json",
+      "archive": "战斗回放41.json",
+      "reports": 3,
+      "winner_matches": 3,
+      "sha256": "42ad7cbd63128c51b2857d6a2631e602a8241186985065cfd17ab6becb57f534"
+    },
+    {
+      "source": "战斗回放4.json",
+      "archive": "战斗回放42.json",
+      "reports": 3,
+      "winner_matches": 0,
+      "sha256": "ece642acd11d7680615c693d767bf895abaad1396074a20690416bbda3e44cab"
+    },
+    {
+      "source": "战斗回放5.json",
+      "archive": "战斗回放43.json",
+      "reports": 3,
+      "winner_matches": 0,
+      "sha256": "fd03bfa943e4a4862d8be57aa2f0406c1e25ca5e466c0953cdd57afd3e456fc9"
     }
   ]
 }
