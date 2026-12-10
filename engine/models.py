@@ -236,18 +236,25 @@ class Unit:
         """基础区双攻/双防匹配：优先按 patk>=matk 区分超物攻/超魔攻，否则回退 atk/def_val"""
         if attack_type not in (None, "physical", "magical"):
             raise ValueError("attack_type 必须为 physical、magical 或 None")
+        def reduce_for_armour_break(value: float) -> float:
+            layers = min(6, target.status_stacks("崩甲"))
+            return value * (1.0 - 0.10 * layers)
+
         if attack_type is not None:
             # 未提供细分面板时保留旧的聚合面板；有细分面板时0也是有效值。
             detailed_atk = self.patk != 0 or self.matk != 0
             detailed_def = target.pdef != 0 or target.mdef != 0
             a = self.patk if attack_type == "physical" else self.matk
             d = target.pdef if attack_type == "physical" else target.mdef
-            return (a if detailed_atk else self.atk, d if detailed_def else target.def_val)
+            defense = d if detailed_def else target.def_val
+            return (a if detailed_atk else self.atk, reduce_for_armour_break(defense))
         if self.patk > 0 or self.matk > 0:
             if self.patk >= self.matk:
-                return self.patk, (target.pdef if target.pdef > 0 else target.def_val)
-            return self.matk, (target.mdef if target.mdef > 0 else target.def_val)
-        return self.atk, target.def_val
+                defense = target.pdef if target.pdef > 0 else target.def_val
+                return self.patk, reduce_for_armour_break(defense)
+            defense = target.mdef if target.mdef > 0 else target.def_val
+            return self.matk, reduce_for_armour_break(defense)
+        return self.atk, reduce_for_armour_break(target.def_val)
 
     def is_lingchu(self) -> bool:
         return "[灵初]" in self.name or "灵初被动" in self.flags

@@ -100,6 +100,28 @@ class ZhuqueHandler(SkillHandler):
         return SkillSpec(mult_pct=300.0 if is_super else 200.0)
 
 
+@register_race(5307)
+class ShikongLongzunHandler(SkillHandler):
+    """[神运]绝域时空·龙尊：基础倍率与普攻/超杀前的三层崩甲。"""
+
+    def get_skill_spec(self, engine, unit, is_super):
+        return SkillSpec(mult_pct=300.0 if is_super else 200.0)
+
+    def on_before_cast(self, engine, unit, is_super, targets):
+        for target in targets:
+            stacks = min(3, 6 - target.status_stacks("崩甲"))
+            if stacks > 0:
+                target.add_status(
+                    StatusInstance(
+                        "崩甲",
+                        stacks=stacks,
+                        tier=EffectTier.HIGH,
+                        polarity="other",
+                        independent=False,
+                    )
+                )
+
+
 @register_race(7517, 7518, 7519, 7520, 7521, 7522)
 class HuanglinNoahHandler(SkillHandler):
     """擎穹凰临及皮肤：双目标、固伤1500、每大回合首次攻击降气。"""
