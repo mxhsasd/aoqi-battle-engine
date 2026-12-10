@@ -102,17 +102,39 @@ class ClientRaceStatsTests(unittest.TestCase):
                 self.assertEqual(unit.crit_rate, float(row["暴击率"]))
                 self.assertEqual(unit.anti_crit_rate, float(row["防暴率"]))
 
-    def test_existing_169_panels_are_returned_unchanged_before_race_fallback(self):
+    def test_official_identity_prevents_polluted_race_panel_fallback(self):
         db = loader.load_pet_stats()
         for name, expected in db["pets"].items():
             with self.subTest(name=name):
                 self.assertEqual(loader.lookup_pet_stats(0, name), expected)
-        for race_id, canonical_name in db["by_race_id"].items():
-            expected = db["pets"].get(canonical_name)
-            if expected is None:
-                continue
+
+        for race_id in (5214, 5224, 5251, 5259, 6236, 6197, 6198):
+            official = loader.lookup_client_race_record(race_id)
+            stats = loader.lookup_pet_stats(race_id, "unmatched name")
             with self.subTest(race_id=race_id):
-                self.assertEqual(loader.lookup_pet_stats(int(race_id), "unmatched name"), expected)
+                self.assertIsNotNone(official)
+                self.assertIsNotNone(stats)
+                self.assertEqual(stats["canonical_name"], loader._norm_pet_name(official["名称"]))
+
+    def test_official_skin_parent_links_are_loaded(self):
+        self.assertEqual(loader.lookup_client_skin_parent(6237), 6236)
+        self.assertEqual(loader.lookup_client_skin_parent(7682), 7666)
+        self.assertEqual(loader.lookup_client_skin_parent(7356), 7355)
+        self.assertIsNone(loader.lookup_client_skin_parent(166852))
+        self.assertEqual(
+            loader.lookup_pet_stats(7356, "灵初秩序追击者")["canonical_name"],
+            "恒规秩序·龙尊",
+        )
+
+    def test_zero_stat_legacy_forms_keep_panel_alias_fallback(self):
+        self.assertEqual(
+            loader.lookup_pet_stats(166932, "昆山玉碎凤凰叫·修尔")["canonical_name"],
+            "夜影狼主·修尔",
+        )
+        self.assertEqual(
+            loader.lookup_pet_stats(166852, "桃蕊拂剑·火次元")["canonical_name"],
+            "炎统焚寂·次元龙",
+        )
 
     def test_unlisted_race_keeps_missing_fallback(self):
         with patch.object(loader, "load_pet_stats", return_value={

@@ -22,11 +22,16 @@ from .config import data_path
 SKILL_TEXT_PATH = data_path("skill_text_path", "data/skill_text.json")
 PET_STATS_PATH = data_path("pet_stats_path", "data/pet_stats_lingchu169.json")
 CLIENT_RACE_STATS_PATH = data_path("client_race_stats_path", "data/client_tables/01_精灵种族值.csv")
+CLIENT_SKIN_CONFIG_PATH = data_path("client_skin_config_path", "data/client_tables/14_皮肤配置表.csv")
+CLIENT_IDENTITY_LINKS_PATH = data_path("client_identity_links_path", "data/client_tables/16_同源外观派生关系.csv")
 BWIKI_SKILLS_PATH = data_path("bwiki_skills_path", "data/bwiki_pets_skills.json")
 _SKILL_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
 _PET_STATS_CACHE: Optional[Dict[str, Any]] = None
 _TRIAL_STATS_CACHE: Optional[Dict[str, Any]] = None
 _CLIENT_RACE_STATS_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
+_CLIENT_SKIN_PARENT_CACHE: Optional[Dict[str, str]] = None
+_CLIENT_SKIN_AMBIGUOUS_IDS: set[str] = set()
+_CLIENT_SKIN_NAME_PARENTS_CACHE: Optional[Dict[str, tuple[str, ...]]] = None
 _MAX_FP_CACHE: Optional[Dict[str, float]] = None
 
 # Medians from the 154 canonical panels with nonzero values in each race column.
@@ -111,6 +116,97 @@ def load_client_race_stats() -> Dict[str, Dict[str, Any]]:
     return _CLIENT_RACE_STATS_CACHE
 
 
+def lookup_client_race_record(race_id: int, name: str = "") -> Optional[Dict[str, Any]]:
+    """Resolve an official race identity by ID, then by normalized official name."""
+    rows = load_client_race_stats()
+    row = rows["by_race_id"].get(str(race_id))
+    return row or rows["by_name"].get(_norm_pet_name(name))
+
+
+def load_client_skin_parents() -> Dict[str, str]:
+    """Load official skin and workbook-verified same-source parent links."""
+    global _CLIENT_SKIN_PARENT_CACHE, _CLIENT_SKIN_AMBIGUOUS_IDS, _CLIENT_SKIN_NAME_PARENTS_CACHE
+    if _CLIENT_SKIN_PARENT_CACHE is None:
+        candidates: Dict[str, set[str]] = {}
+        name_parents: Dict[str, set[str]] = {}
+        try:
+            with open(CLIENT_SKIN_CONFIG_PATH, "r", encoding="utf-8-sig", newline="") as stream:
+                for row in csv.DictReader(stream):
+                    try:
+                        configs = json.loads(row.get("availablePets") or "[]")
+                    except (TypeError, json.JSONDecodeError):
+                        continue
+                    if not isinstance(configs, list):
+                        continue
+                    for config in configs:
+                        if not isinstance(config, dict):
+                            continue
+                        race_id = str(config.get("raceId", "")).strip()
+                        parent_id = str(config.get("raceIdNeed", "")).strip()
+                        if race_id and parent_id and parent_id != "0":
+                            candidates.setdefault(race_id, set()).add(parent_id)
+                            skin_name = _norm_pet_name(row.get("name", ""))
+                            if skin_name:
+                                name_parents.setdefault(skin_name, set()).add(parent_id)
+        except FileNotFoundError:
+            pass
+        try:
+            with open(CLIENT_IDENTITY_LINKS_PATH, "r", encoding="utf-8-sig", newline="") as stream:
+                for row in csv.DictReader(stream):
+                    race_id = str(row.get("race_id", "")).strip()
+                    parent_id = str(row.get("parent_race_id", "")).strip()
+                    if race_id and parent_id and parent_id != "0":
+                        candidates.setdefault(race_id, set()).add(parent_id)
+        except FileNotFoundError:
+            pass
+        _CLIENT_SKIN_PARENT_CACHE = {
+            race_id: next(iter(parent_ids))
+            for race_id, parent_ids in candidates.items()
+            if len(parent_ids) == 1
+        }
+        _CLIENT_SKIN_AMBIGUOUS_IDS = {
+            race_id for race_id, parent_ids in candidates.items() if len(parent_ids) > 1
+        }
+        _CLIENT_SKIN_NAME_PARENTS_CACHE = {
+            name: tuple(sorted(parent_ids)) for name, parent_ids in name_parents.items()
+        }
+    return _CLIENT_SKIN_PARENT_CACHE
+
+
+def lookup_client_skin_parents_by_name(name: str) -> tuple[int, ...]:
+    load_client_skin_parents()
+    parent_ids = (_CLIENT_SKIN_NAME_PARENTS_CACHE or {}).get(_norm_pet_name(name), ())
+    return tuple(int(parent_id) for parent_id in parent_ids if parent_id.isdigit())
+
+
+def lookup_client_skin_parent(race_id: int, name: str = "") -> Optional[int]:
+    parents = load_client_skin_parents()
+    race_id_key = str(race_id)
+    if race_id_key in _CLIENT_SKIN_AMBIGUOUS_IDS:
+        return None
+    parent_id = parents.get(race_id_key)
+    if parent_id and parent_id.isdigit():
+        return int(parent_id)
+    candidates = lookup_client_skin_parents_by_name(name) if name else ()
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def lookup_client_skin_ancestors(race_id: int, name: str = "") -> tuple[int, ...]:
+    """Return the verified raceIdNeed chain, stopping at missing or ambiguous links."""
+    parents = load_client_skin_parents()
+    current = lookup_client_skin_parent(race_id, name)
+    ancestors = []
+    seen = {str(race_id)}
+    while current is not None and str(current) not in seen:
+        ancestors.append(current)
+        seen.add(str(current))
+        if str(current) in _CLIENT_SKIN_AMBIGUOUS_IDS:
+            break
+        parent = parents.get(str(current))
+        current = int(parent) if parent and parent.isdigit() else None
+    return tuple(ancestors)
+
+
 def _client_race_panel(race_id: int, name: str) -> Optional[Dict[str, Any]]:
     rows = load_client_race_stats()
     row = rows["by_race_id"].get(str(race_id)) or rows["by_name"].get(_norm_pet_name(name))
@@ -157,23 +253,59 @@ def _client_race_panel(race_id: int, name: str) -> Optional[Dict[str, Any]]:
     }
 
 
+def _has_client_combat_panel(row: Dict[str, Any]) -> bool:
+    columns = (
+        "生命种族", "物攻种族", "魔攻种族", "超攻种族", "物防种族", "魔防种族",
+        "超防种族", "超物攻种族", "超魔攻种族", "超物防种族", "超魔防种族", "速度种族",
+    )
+    return any(float(row.get(column) or 0.0) > 0 for column in columns)
+
+
 def lookup_pet_stats(race_id: int, name: str) -> Optional[Dict[str, Any]]:
-    """按 race_id -> 去前缀本体名 -> 皮肤别名 优先级查找实测面板"""
+    """Look up a panel without allowing shared-skill IDs to override official identity."""
     db = load_pet_stats()
     pets = db.get("pets", {})
     by_rid = db.get("by_race_id", {})
     aliases = db.get("alias_to_canonical", {})
 
-    cname = by_rid.get(str(race_id))
-    if cname and cname in pets:
-        return pets[cname]
+    official = lookup_client_race_record(race_id, name)
+    if official:
+        official_name = _norm_pet_name(official.get("名称", ""))
+        if official_name in pets:
+            return pets[official_name]
+        has_race_id_record = str(race_id) in load_client_race_stats()["by_race_id"]
+        parent_ids = lookup_client_skin_ancestors(
+            int(official["种族ID"]), "" if has_race_id_record else official_name
+        )
+        for candidate_id in parent_ids:
+            parent = lookup_client_race_record(candidate_id)
+            parent_name = _norm_pet_name(parent.get("名称", "")) if parent else ""
+            if parent_name in pets:
+                return pets[parent_name]
+        if not _has_client_combat_panel(official):
+            legacy_alias = aliases.get(official_name)
+            if legacy_alias in pets:
+                return pets[legacy_alias]
+        if not parent_ids and not has_race_id_record and name:
+            named_parents = lookup_client_skin_parents_by_name(name)
+            for candidate_id in named_parents:
+                parent = lookup_client_race_record(candidate_id)
+                parent_name = _norm_pet_name(parent.get("名称", "")) if parent else ""
+                if parent_name in pets:
+                    return pets[parent_name]
+        # A shared skill ID can put an unrelated panel canonical on this race ID.
+        # Official identities without a verified panel continue to trial/race fallback.
+    else:
+        cname = by_rid.get(str(race_id))
+        if cname and cname in pets:
+            return pets[cname]
 
     n = _norm_pet_name(name)
-    if n in pets:
+    if n in pets and not official:
         return pets[n]
 
     cname2 = aliases.get(n)
-    if cname2 and cname2 in pets:
+    if cname2 and cname2 in pets and not official:
         return pets[cname2]
 
     skin_fallback = {
@@ -195,11 +327,11 @@ def lookup_pet_stats(race_id: int, name: str) -> Optional[Dict[str, Any]]:
         st = t_entry["stats"]
         can_rid = str(t_entry.get("canonical_race_id", ""))
         can_entry = trial_db.get(can_rid) if can_rid else None
-        cname_t = (
-            by_rid.get(can_rid)
-            or (_norm_pet_name(can_entry.get("name", "")) if isinstance(can_entry, dict) else "")
-            or _norm_pet_name(t_entry.get("name", name))
-        )
+        can_official = lookup_client_race_record(int(can_rid)) if can_rid.isdigit() else None
+        cname_t = _norm_pet_name(can_official.get("名称", "")) if can_official else ""
+        cname_t = cname_t or (
+            _norm_pet_name(can_entry.get("name", "")) if isinstance(can_entry, dict) else ""
+        ) or _norm_pet_name(t_entry.get("name", name))
         patk = float(st.get("超物攻", 0.0))
         matk = float(st.get("超魔攻", 0.0))
         pdef = float(st.get("超物防", 0.0))
@@ -227,7 +359,7 @@ def lookup_pet_stats(race_id: int, name: str) -> Optional[Dict[str, Any]]:
             "is_low_build": False,
         }
 
-    race_panel = _client_race_panel(race_id, name)
+    race_panel = _client_race_panel(race_id, official.get("名称", name) if official else name)
     if race_panel is not None:
         return race_panel
     return None

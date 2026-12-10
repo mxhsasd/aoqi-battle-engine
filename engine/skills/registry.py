@@ -175,12 +175,13 @@ def register_race(*race_ids: int) -> Callable[[type], type]:
 def _ensure_canonical_map() -> Dict[str, SkillHandler]:
     global _CANONICAL_HANDLER_MAP
     if _CANONICAL_HANDLER_MAP is None:
-        from ..data_loader import load_pet_stats
-        db = load_pet_stats()
-        by_rid = db.get("by_race_id", {})
+        from ..data_loader import lookup_client_race_record
+        import re
+
         cmap: Dict[str, SkillHandler] = {}
         for rid, handler in REGISTRY.items():
-            cname = by_rid.get(str(rid))
+            row = lookup_client_race_record(rid)
+            cname = re.sub(r"^\[[^\]]+\]", "", str(row.get("名称", ""))).strip() if row else ""
             if cname and cname not in cmap:
                 cmap[cname] = handler
         if 6877 in REGISTRY:
@@ -192,15 +193,50 @@ def _ensure_canonical_map() -> Dict[str, SkillHandler]:
 def get_handler_for_unit(race_id: int, name: str = "") -> SkillHandler:
     if race_id in REGISTRY:
         return REGISTRY[race_id]
-    from ..data_loader import lookup_pet_stats
+    from ..data_loader import (
+        lookup_client_race_record,
+        lookup_client_skin_ancestors,
+        load_client_race_stats,
+        lookup_pet_stats,
+    )
     from .bwiki_auto import get_bwiki_auto_handler
+    import re
+
+    official = lookup_client_race_record(race_id, name)
+    official_id = int(official["种族ID"]) if official and str(official.get("种族ID", "")).isdigit() else race_id
+    official_name = re.sub(r"^\[[^\]]+\]", "", str(official.get("名称", ""))).strip() if official else ""
+
+    # Name-only inputs can still resolve to a registered official skin/base ID.
+    if official_id in REGISTRY:
+        return REGISTRY[official_id]
+
+    has_official_id_record = str(race_id) in load_client_race_stats()["by_race_id"]
+    skin_ancestors = lookup_client_skin_ancestors(
+        official_id, "" if has_official_id_record else official_name
+    )
+    for skin_parent in skin_ancestors:
+        if skin_parent in REGISTRY:
+            return REGISTRY[skin_parent]
+
     st = lookup_pet_stats(race_id, name)
     cname = st.get("canonical_name") if st else ""
-    if cname:
+    verified_canonicals = {official_name} if official_name else set()
+    for skin_parent in skin_ancestors:
+        parent_record = lookup_client_race_record(skin_parent)
+        if parent_record:
+            parent_name = re.sub(r"^\[[^\]]+\]", "", str(parent_record.get("名称", ""))).strip()
+            if parent_name:
+                verified_canonicals.add(parent_name)
+    identity_verified = cname in verified_canonicals
+    if cname and identity_verified:
         cmap = _ensure_canonical_map()
         if cname in cmap:
             return cmap[cname]
         auto_h = get_bwiki_auto_handler(cname)
+        if auto_h is not None:
+            return auto_h
+    if official_name:
+        auto_h = get_bwiki_auto_handler(official_name)
         if auto_h is not None:
             return auto_h
     if name:

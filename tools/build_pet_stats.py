@@ -3,8 +3,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import csv
 from collections import defaultdict
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Dict, Iterable
 
 import openpyxl
 
@@ -33,6 +34,109 @@ def to_opt_float(v: Any) -> float | None:
     if v is None or v == "":
         return None
     return float(v)
+
+
+def build_race_id_map(
+    index_rows: Iterable[tuple],
+    pets: Dict[str, Any],
+    official_races: Dict[str, Dict[str, Any]],
+    skin_parents: Dict[str, str],
+) -> Dict[str, str]:
+    race_ids = set()
+    for row in index_rows:
+        if not row or row[0] is None or row[2] is None or not str(row[2]).strip():
+            continue
+        race_ids.add(str(int(row[0])))
+
+    result: Dict[str, str] = {}
+    for race_id in race_ids:
+        current_id = race_id
+        seen = set()
+        while current_id and current_id not in seen:
+            seen.add(current_id)
+            official = official_races.get(current_id)
+            pet_name = norm_name(official.get("名称")) if official else ""
+            if pet_name in pets:
+                result[race_id] = pet_name
+                break
+            current_id = skin_parents.get(current_id, "")
+    return result
+
+
+def build_index_alias_map(
+    index_rows: Iterable[tuple],
+    pets: Dict[str, Any],
+    source_aliases: Dict[str, str],
+) -> Dict[str, str]:
+    skill_names: Dict[str, list[str]] = defaultdict(list)
+    skill_canonicals: Dict[str, set[str]] = defaultdict(set)
+    for row in index_rows:
+        if not row or len(row) < 3 or row[1] is None or row[2] is None:
+            continue
+        name = norm_name(row[1])
+        skill_id = str(row[2]).strip()
+        if not name or not skill_id:
+            continue
+        skill_names[skill_id].append(name)
+        canonical = name if name in pets else source_aliases.get(name, "")
+        if canonical in pets:
+            skill_canonicals[skill_id].add(canonical)
+
+    alias_targets: Dict[str, set[str]] = defaultdict(set)
+    for skill_id, names in skill_names.items():
+        canonicals = skill_canonicals.get(skill_id, set())
+        if len(canonicals) != 1:
+            continue
+        canonical = next(iter(canonicals))
+        for name in names:
+            if name not in pets:
+                alias_targets[name].add(canonical)
+    return {
+        name: next(iter(canonicals))
+        for name, canonicals in alias_targets.items()
+        if len(canonicals) == 1 and name not in source_aliases
+    }
+
+
+def load_official_identity_tables() -> tuple[Dict[str, Dict[str, Any]], Dict[str, str]]:
+    race_path = os.path.join(ROOT, "data", "client_tables", "01_精灵种族值.csv")
+    skin_path = os.path.join(ROOT, "data", "client_tables", "14_皮肤配置表.csv")
+    identity_links_path = os.path.join(ROOT, "data", "client_tables", "16_同源外观派生关系.csv")
+    with open(race_path, "r", encoding="utf-8-sig", newline="") as stream:
+        official_races = {
+            str(row["种族ID"]): row
+            for row in csv.DictReader(stream)
+            if row.get("种族ID")
+        }
+
+    candidates: Dict[str, set[str]] = {}
+    with open(skin_path, "r", encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            try:
+                configs = json.loads(row.get("availablePets") or "[]")
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if not isinstance(configs, list):
+                continue
+            for config in configs:
+                if not isinstance(config, dict):
+                    continue
+                race_id = str(config.get("raceId", "")).strip()
+                parent_id = str(config.get("raceIdNeed", "")).strip()
+                if race_id and parent_id and parent_id != "0":
+                    candidates.setdefault(race_id, set()).add(parent_id)
+    with open(identity_links_path, "r", encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            race_id = str(row.get("race_id", "")).strip()
+            parent_id = str(row.get("parent_race_id", "")).strip()
+            if race_id and parent_id and parent_id != "0":
+                candidates.setdefault(race_id, set()).add(parent_id)
+    skin_parents = {
+        race_id: next(iter(parent_ids))
+        for race_id, parent_ids in candidates.items()
+        if len(parent_ids) == 1
+    }
+    return official_races, skin_parents
 
 
 def main() -> None:
@@ -86,36 +190,21 @@ def main() -> None:
             alias_to_canonical.setdefault(src_alias, cname)
     wb_stats.close()
 
-    # 从 124377 (1).xlsx 的 精灵对应索引 按 技能ID 聚类皮肤与 raceId
+    # Resolve each race ID from its own name; shared skill IDs do not imply shared identity.
     wb_idx = openpyxl.load_workbook(INDEX_XLSX, read_only=True, data_only=True)
     ws_idx = wb_idx["精灵对应索引"]
-    skill_groups: Dict[str, List[Tuple[int, str]]] = defaultdict(list)
-    for row in ws_idx.iter_rows(min_row=6, values_only=True):
-        if not row or row[0] is None or not row[1] or row[2] is None:
-            continue
-        rid = int(row[0])
-        pname = norm_name(row[1])
-        sid = str(row[2]).strip()
-        if sid:
-            skill_groups[sid].append((rid, pname))
+    index_rows = list(ws_idx.iter_rows(min_row=6, values_only=True))
+    official_races, skin_parents = load_official_identity_tables()
+    by_race_id = build_race_id_map(
+        index_rows,
+        pets,
+        official_races,
+        skin_parents,
+    )
+    index_aliases = build_index_alias_map(index_rows, pets, alias_to_canonical)
+    for alias, canonical in index_aliases.items():
+        alias_to_canonical.setdefault(alias, canonical)
     wb_idx.close()
-
-    by_race_id: Dict[str, str] = {}
-    for sid, items in skill_groups.items():
-        matched_canonicals: List[str] = []
-        for _rid, pname in items:
-            if pname in pets:
-                matched_canonicals.append(pname)
-            elif pname in alias_to_canonical:
-                matched_canonicals.append(alias_to_canonical[pname])
-        if not matched_canonicals:
-            continue
-        # 优先选择直接存在于 pets 且名称唯一度最高者
-        target_c = matched_canonicals[0]
-        for rid, pname in items:
-            by_race_id.setdefault(str(rid), target_c)
-            if pname and pname not in pets and pname not in alias_to_canonical:
-                alias_to_canonical[pname] = target_c
 
     payload = {
         "count": len(pets),

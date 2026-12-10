@@ -577,9 +577,12 @@ class TestAoqiBattleEngine(unittest.TestCase):
 
     def test_37_skin_reuses_canonical_handler(self):
         from engine.skills.registry import DEFAULT_HANDLER, get_handler_for_unit
-        for rid, name in ((7564, "棋动天下·昆吾"), (167154, "甜蜜惊喜·无烬"), (7433, "[炫彩]夕辉映影·雷")):
+        for rid, name in ((7564, "棋动天下·昆吾"), (7433, "[炫彩]夕辉映影·雷")):
             h = get_handler_for_unit(rid, name)
             self.assertIsNot(h, DEFAULT_HANDLER, f"Skin {name}({rid}) should reuse canonical handler")
+        # 167154 shares a display name with a different configured skin (7154 -> 5780);
+        # it is not itself linked to that subject and must not inherit its handler.
+        self.assertIs(get_handler_for_unit(167154, "甜蜜惊喜·无烬"), DEFAULT_HANDLER)
 
     def test_38_elite_profile_and_45m_damage_cap(self):
         from engine.challenge import make_standard_elite_challenge
