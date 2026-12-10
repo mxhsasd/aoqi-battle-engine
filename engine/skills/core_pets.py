@@ -92,6 +92,14 @@ class TulusHandler(SkillHandler):
                 ally.shield_att += shield
 
 
+@register_race(5412)
+class ZhuqueHandler(SkillHandler):
+    """[神运]火羽仙姬·朱雀：技能表明确记载的普攻/超杀倍率。"""
+
+    def get_skill_spec(self, engine, unit, is_super):
+        return SkillSpec(mult_pct=300.0 if is_super else 200.0)
+
+
 @register_race(7517, 7518, 7519, 7520, 7521, 7522)
 class HuanglinNoahHandler(SkillHandler):
     """擎穹凰临及皮肤：双目标、固伤1500、每大回合首次攻击降气。"""
