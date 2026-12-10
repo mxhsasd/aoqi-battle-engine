@@ -57,6 +57,26 @@ class SkillHandler:
             )
             if stealth_targets:
                 return [stealth_targets[0]]
+        skill_id = unit.skill_ids.get("super" if is_super else "normal")
+        if skill_id:
+            from ..data_loader import load_skill_texts
+
+            skill = load_skill_texts().get(str(skill_id), {})
+            text = str(skill.get("text", ""))
+            if "同属性且可被攻击的精灵共有2位" in text:
+                primary = enemy_side.default_primary_target(unit)
+                if not primary:
+                    return []
+                attackable = enemy_side.alive_units()
+                visible = [target for target in attackable if not target.has_status("隐身")]
+                if visible:
+                    attackable = visible
+                same_attr = [target for target in attackable if target.attr == primary.attr]
+                if len(same_attr) == 2:
+                    return [primary] + sorted(
+                        (target for target in same_attr if target.uid != primary.uid),
+                        key=lambda target: (target.y, target.x, target.uid),
+                    )
         if spec.target_mode == "max_fp":
             t = enemy_side.max_fp_target()
             return [t] if t else []
