@@ -2369,10 +2369,10 @@ class OrderLongzunHandler(SkillHandler):
                 if not is_assist:
                     for r in results:
                         tgt = next((u for u in engine.sides[r.target_team].units if u.uid == r.target_uid), None)
-                        if tgt and tgt.alive:
+                        if tgt and tgt.alive and not ({"免疫气势降低", "immune_vigour_down"} & tgt.flags):
                             if tgt.resist_point >= 165.0:
                                 tgt.resist_point -= 165.0
-                            elif "immune_vigour_down" not in tgt.flags:
+                            else:
                                 tgt.vigour = max(0, tgt.vigour - 100)
                 engine.add_soul(1 - unit.team_id, -3, f"{unit.name}异灵协战降敌3魂")
             else:
@@ -3213,7 +3213,7 @@ class QiankunHandler(SkillHandler):
                 continue
             if not r.dodged and check_attr_relation(unit.attr, tgt.attr)[0]:
                 engine.add_soul(1 - unit.team_id, -1, f"{unit.name}克制-1魂")
-            if is_super and tgt.alive and "immune_vigour_down" not in tgt.flags:
+            if is_super and tgt.alive and not ({"免疫气势降低", "immune_vigour_down"} & tgt.flags):
                 if tgt.resist_point >= 165.0:
                     tgt.resist_point -= 165.0
                 else:
