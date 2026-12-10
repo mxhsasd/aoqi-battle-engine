@@ -122,6 +122,73 @@ class ShikongLongzunHandler(SkillHandler):
                 )
 
 
+@register_race(5517)
+class SenSuiAresHandler(SkillHandler):
+    """[神运]森邃灵王·阿瑞斯：两次复生与超杀后限三次受击减伤。"""
+
+    _RED_STATUS = "受伤降低"
+    _RED_USE_KEY = "sen_sui_damage_red_uses"
+
+    def on_battle_enter(self, engine, unit):
+        if "sen_sui_revives_initialized" in unit.flags:
+            return
+        unit.flags.add("sen_sui_revives_initialized")
+        for _ in range(2):
+            unit.death_revives.append(
+                ReviveCharge(
+                    name="死亡复生·Ⅲ",
+                    pct=1.0,
+                    effect_tier=3,
+                    source_base_hp=unit.base_hp_max,
+                    tier=EffectTier.HIGH,
+                    cleanses_no_heal=True,
+                    is_death_revive=True,
+                )
+            )
+
+    def get_skill_spec(self, engine, unit, is_super):
+        return SkillSpec(mult_pct=200.0 if is_super else 100.0)
+
+    def on_after_cast(self, engine, unit, is_super, results):
+        if not is_super:
+            return
+        unit.skill_budgets[self._RED_USE_KEY] = 0
+        unit.statuses = [
+            status for status in unit.statuses
+            if not (status.name == self._RED_STATUS and status.meta.get("sen_sui_ares"))
+        ]
+        unit.add_status(
+            StatusInstance(
+                self._RED_STATUS,
+                value=0.60,
+                tier=EffectTier.HIGH,
+                polarity="lingchu_pos",
+                remaining_turns=1,
+                timing_unit="big_round",
+                meta={"sen_sui_ares": True},
+            )
+        )
+
+    def on_being_hit(self, engine, unit, attacker, hit_res, is_super):
+        if hit_res.to_hp <= 0 and hit_res.absorbed_att <= 0 and hit_res.absorbed_bb <= 0:
+            return
+        if not any(
+            status.name == self._RED_STATUS and status.meta.get("sen_sui_ares")
+            for status in unit.statuses
+        ):
+            return
+        uses = unit.skill_budgets.get(self._RED_USE_KEY, 0)
+        if uses >= 3:
+            return
+        uses += 1
+        unit.skill_budgets[self._RED_USE_KEY] = uses
+        if uses >= 3:
+            unit.statuses = [
+                status for status in unit.statuses
+                if not (status.name == self._RED_STATUS and status.meta.get("sen_sui_ares"))
+            ]
+
+
 @register_race(7517, 7518, 7519, 7520, 7521, 7522)
 class HuanglinNoahHandler(SkillHandler):
     """擎穹凰临及皮肤：双目标、固伤1500、每大回合首次攻击降气。"""
