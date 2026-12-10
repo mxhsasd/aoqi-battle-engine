@@ -183,6 +183,8 @@ class BwikiAutoHandler(SkillHandler):
         )
         self.super_focus_enemy_turns = int(m_focus.group(1)) if m_focus else 0
         self.super_focus_uses = int(m_focus.group(2)) if m_focus else 0
+        m_crisis = re.search(r"拥有(\d+)次\[危机信号\]", self.passive_safe)
+        self.crisis_signal_uses = int(m_crisis.group(1)) if m_crisis else 0
 
         types = {"超物攻": "physical", "超魔攻": "magical", "物攻": "physical", "魔攻": "magical"}
         self.normal_spec.attack_type = types.get(skills.get("普通技属性类型", "").strip())
@@ -410,6 +412,26 @@ class BwikiAutoHandler(SkillHandler):
         if points > 0:
             unit.skill_budgets[key] = points - 1
             self._longzun_aux_strike(engine, unit, target, 200.0, "罪裁")
+
+    def on_being_hit(self, engine: "BattleEngine", unit: Unit, attacker: Unit,
+                     hit_res: "HitResult", is_super: bool) -> None:
+        if (self.crisis_signal_uses <= 0
+                or (hit_res.to_hp <= 0 and hit_res.absorbed_att <= 0)):
+            return
+        key = "bwiki_crisis_signal_uses"
+        used = unit.skill_budgets.get(key, 0)
+        if used >= self.crisis_signal_uses:
+            return
+        target = engine.sides[1 - unit.team_id].unit_at(unit.x, unit.y)
+        if target is None:
+            return
+        unit.skill_budgets[key] = used + 1
+        if target.immunity > 0:
+            target.immunity -= 1
+        elif target.no_damage > 0:
+            target.no_damage -= 1
+        else:
+            target.block_point = max(0.0, target.block_point - 400.0)
 
     def _longzun_aux_after_super(self, engine: "BattleEngine", unit: Unit) -> None:
         enemies = engine.sides[1 - unit.team_id].alive_units()
