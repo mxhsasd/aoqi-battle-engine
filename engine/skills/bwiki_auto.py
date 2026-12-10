@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
@@ -103,6 +104,8 @@ def _parse_skill_spec(desc: str, default_mult: float) -> SkillSpec:
             target_mode = "max_fp"
 
     ik_flat = 3_999_999.0 if "[瞬杀]" in desc else 0.0
+    if re.search(r"(\d+)%概率获得\[瞬杀\]", desc):
+        ik_flat = 0.0
     split_mult = re.search(r"对首位攻击目标造成(\d+)%攻击伤害[，,]对其他攻击目标造成(\d+)%攻击伤害", desc)
     return SkillSpec(
         mult_pct=float(split_mult[1]) if split_mult else mult,
@@ -110,6 +113,7 @@ def _parse_skill_spec(desc: str, default_mult: float) -> SkillSpec:
         total_share=total_share,
         target_mode=target_mode,
         target_count=target_count,
+        prefer_stealth="优先攻击带有隐身状态的精灵" in desc,
         instant_kill_flat=ik_flat,
     )
 
@@ -171,6 +175,14 @@ class BwikiAutoHandler(SkillHandler):
 
         self.normal_spec = _parse_skill_spec(self.normal_desc, 200.0)
         self.super_spec = _parse_skill_spec(self.super_desc, 400.0)
+        m_ik = re.search(r"(\d+)%概率获得\[瞬杀\]", self.super_desc)
+        self.super_instant_kill_chance = min(100, int(m_ik.group(1))) / 100.0 if m_ik else 0.0
+        m_focus = re.search(
+            r"获得\[集中·全体\]（持续(\d+)个敌阵完整回合，可触发(\d+)次）",
+            self.super_desc,
+        )
+        self.super_focus_enemy_turns = int(m_focus.group(1)) if m_focus else 0
+        self.super_focus_uses = int(m_focus.group(2)) if m_focus else 0
 
         types = {"超物攻": "physical", "超魔攻": "magical", "物攻": "physical", "魔攻": "magical"}
         self.normal_spec.attack_type = types.get(skills.get("普通技属性类型", "").strip())
@@ -256,6 +268,7 @@ class BwikiAutoHandler(SkillHandler):
         self.super_hide = "获得[隐身]" in self.super_safe
         self.super_immunity = 1 if "获得[免疫]" in self.super_safe else 0
         self.super_no_damage = 1 if "获得[免伤]" in self.super_safe else 0
+        self.immune_vigour_down = "免疫气势降低效果" in self.passive_safe
         self.super_seal = "[超杀封印]" in self.super_safe
         self.super_double_hit = "[二段连击]" in self.super_safe
         self.super_extra_hit = (not self.super_double_hit) and ("获得1次[连击]" in self.super_safe or "获得[连击]" in self.super_safe)
@@ -300,6 +313,8 @@ class BwikiAutoHandler(SkillHandler):
         unit.block_point += self.enter_block_point
         unit.immunity += self.enter_immunity
         unit.no_damage += self.enter_no_damage
+        if self.immune_vigour_down:
+            unit.flags.add("免疫气势降低")
         if self.enter_elemental_act:
             unit.add_status(
                 StatusInstance(
@@ -402,15 +417,30 @@ class BwikiAutoHandler(SkillHandler):
             # Tied vigour uses the existing slot order as a diagnostic assumption.
             target = min(enemies, key=lambda u: (-u.vigour, *u.slot_order))
             self._longzun_aux_strike(engine, unit, target, 300.0, "权能")
-        # The three-use clause describes immunity; no evidence caps the damage.
-        key = "longzun_aux_immunity_uses"
-        used = unit.skill_budgets.get(key, 0)
-        if used < 3:
+        # The three-use clause limits immunity, not the independently verified damage.
+        self._grant_authority_super_no_damage(unit)
+
+    def _grant_authority_super_no_damage(self, unit: Unit) -> None:
+        if self.auth_super_no_damage <= 0:
+            return
+        if unit.race_id == 7238:
+            key = "longzun_aux_immunity_uses"
+            used = unit.skill_budgets.get(key, 0)
+            if used >= 3:
+                return
             unit.skill_budgets[key] = used + 1
-            unit.no_damage += self.auth_super_no_damage
+        unit.no_damage += self.auth_super_no_damage
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
-        return self.super_spec if is_super else self.normal_spec
+        spec = self.super_spec if is_super else self.normal_spec
+        if is_super and self.super_instant_kill_chance > 0:
+            spec = copy.copy(spec)
+            spec.instant_kill_flat = (
+                3_999_999.0
+                if engine.rng.random() < self.super_instant_kill_chance
+                else 0.0
+            )
+        return spec
 
     def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
         if not is_super:
@@ -529,6 +559,8 @@ class BwikiAutoHandler(SkillHandler):
                     if t is None or not t.alive or t.team_id == unit.team_id:
                         continue
                     applied = True
+                    if {"免疫气势降低", "immune_vigour_down"} & t.flags:
+                        continue
                     if self.after_attack_vigour_drop_resist > 0 and t.resist_point >= self.after_attack_vigour_drop_resist:
                         t.resist_point -= self.after_attack_vigour_drop_resist
                     else:
@@ -571,6 +603,16 @@ class BwikiAutoHandler(SkillHandler):
                         applied_before_cast=False,
                     )
                 )
+        if self.super_focus_enemy_turns > 0 and self.super_focus_uses > 0:
+            key = "bwiki_focus_all_uses"
+            focus_uses = unit.skill_budgets.get(key, 0)
+            if focus_uses < self.super_focus_uses:
+                unit.skill_budgets[key] = focus_uses + 1
+                engine.set_focus(
+                    unit,
+                    "集中·全体",
+                    enemy_pr_turns=self.super_focus_enemy_turns,
+                )
         if self.super_drop_soul > 0:
             engine.add_soul(1 - unit.team_id, -self.super_drop_soul, f"{unit.name}降魂")
         if self.super_gain_soul > 0:
@@ -583,7 +625,7 @@ class BwikiAutoHandler(SkillHandler):
             if self._longzun_aux_enabled(unit):
                 self._longzun_aux_after_super(engine, unit)
             else:
-                unit.no_damage += self.auth_super_no_damage
+                self._grant_authority_super_no_damage(unit)
             if self.auth_super_drop_soul > 0:
                 engine.add_soul(1 - unit.team_id, -self.auth_super_drop_soul, f"{unit.name}权能降魂")
             if self.auth_super_gain_soul > 0:

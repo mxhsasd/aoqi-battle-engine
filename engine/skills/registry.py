@@ -25,6 +25,7 @@ class SkillSpec:
     support_only: bool = False       # 纯辅助施法：不选择敌方目标、不结算伤害
     vigour_absorb: int = 0           # 命中后定额获得，目标最多扣到0
     secondary_mult_pct: Optional[float] = None
+    prefer_stealth: bool = False
 
 
 class SkillHandler:
@@ -49,6 +50,13 @@ class SkillHandler:
         spec: SkillSpec,
         enemy_side: Side,
     ) -> List[Unit]:
+        if spec.prefer_stealth:
+            stealth_targets = sorted(
+                (u for u in enemy_side.alive_units() if u.has_status("隐身")),
+                key=lambda u: (u.y, u.x, u.uid),
+            )
+            if stealth_targets:
+                return [stealth_targets[0]]
         if spec.target_mode == "max_fp":
             t = enemy_side.max_fp_target()
             return [t] if t else []

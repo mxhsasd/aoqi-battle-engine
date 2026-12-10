@@ -141,6 +141,17 @@ class LongzunAuxTests(unittest.TestCase):
         self.assertEqual(target.hp, 8_800_000)
         self.assertEqual(dragon.no_damage, 4)
 
+    def test_authority_immunity_is_capped_on_default_path(self):
+        engine, dragon, handler = setup(enabled=False)
+        dragon.flags.add('龙尊权能')
+        initial_no_damage = dragon.no_damage
+
+        for _ in range(4):
+            handler.on_after_cast(engine, dragon, True, [])
+
+        self.assertEqual(dragon.no_damage - initial_no_damage, 3)
+        self.assertEqual(dragon.skill_budgets['longzun_aux_immunity_uses'], 3)
+
 
 if __name__ == '__main__':
     unittest.main()

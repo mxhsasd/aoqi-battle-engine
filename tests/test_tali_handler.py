@@ -1,0 +1,91 @@
+import random
+import unittest
+from types import SimpleNamespace
+
+from engine.models import StatusInstance, Unit
+from engine.runner import BattleEngine
+from engine.skills.bwiki_auto import BwikiAutoHandler, get_bwiki_auto_handler
+
+
+def unit(uid, team, race_id=90000, name=None, x=0, y=0, **kwargs):
+    values = dict(
+        uid=uid,
+        race_id=race_id,
+        name=name or f"U{team}:{uid}",
+        team_id=team,
+        x=x,
+        y=y,
+        hp=10_000_000,
+        hp_max=10_000_000,
+        base_hp_max=10_000_000,
+        atk=100_000,
+        vigour=0,
+        crit_rate=0,
+        anti_crit_rate=10,
+        hit_rate=10,
+        dodge_rate=0,
+        block_rate=0,
+        pierce_rate=0,
+    )
+    values.update(kwargs)
+    return Unit(**values)
+
+
+class FixedRandom:
+    def __init__(self, value):
+        self.value = value
+
+    def random(self):
+        return self.value
+
+
+class TaliHandlerTests(unittest.TestCase):
+    def test_super_instant_kill_uses_the_configured_probability(self):
+        handler = get_bwiki_auto_handler("万界寻观·塔梨")
+        self.assertIsInstance(handler, BwikiAutoHandler)
+        actor = unit(1, 0, race_id=7346, name="[灵初]万界寻观·塔梨")
+
+        for roll, expected in ((0.74, 3_999_999.0), (0.75, 0.0), (0.99, 0.0)):
+            with self.subTest(roll=roll):
+                engine = SimpleNamespace(rng=FixedRandom(roll))
+                spec = handler.get_skill_spec(engine, actor, True)
+                self.assertEqual(spec.instant_kill_flat, expected)
+
+        self.assertEqual(handler.super_spec.instant_kill_flat, 0.0)
+
+    def test_super_prefers_the_frontmost_stealth_target(self):
+        handler = get_bwiki_auto_handler("万界寻观·塔梨")
+        actor = unit(1, 0, race_id=7346, name="[灵初]万界寻观·塔梨")
+        visible = unit(2, 1, x=0, y=0)
+        stealth_far = unit(3, 1, x=2, y=1)
+        stealth_near = unit(4, 1, x=1, y=0)
+        stealth_far.add_status(StatusInstance("隐身"))
+        stealth_near.add_status(StatusInstance("隐身"))
+        engine = BattleEngine([actor], [visible, stealth_far, stealth_near], rng=random.Random(42))
+
+        spec = handler.get_skill_spec(engine, actor, True)
+        selected = handler.select_targets(engine, actor, True, spec, engine.sides[1])
+        self.assertEqual([target.uid for target in selected], [stealth_near.uid])
+
+    def test_focus_last_three_enemy_turns_and_stops_after_three_casts(self):
+        handler = get_bwiki_auto_handler("万界寻观·塔梨")
+        actor = unit(1, 0, race_id=7346, name="[灵初]万界寻观·塔梨")
+        enemy = unit(2, 1)
+        engine = BattleEngine([actor], [enemy], rng=random.Random(42))
+        handler.on_battle_enter(engine, actor)
+
+        for _ in range(3):
+            handler.on_after_cast(engine, actor, True, [])
+        self.assertEqual(actor.focus, "集中·全体")
+        self.assertEqual(actor.focus_enemy_pr_left, 3)
+        self.assertEqual(actor.skill_budgets["bwiki_focus_all_uses"], 3)
+        self.assertEqual(actor.shield_att, 3 * actor.base_hp_max)
+
+        handler.on_after_cast(engine, actor, True, [])
+        self.assertEqual(actor.skill_budgets["bwiki_focus_all_uses"], 3)
+        self.assertEqual(actor.focus_enemy_pr_left, 3)
+        self.assertEqual(actor.shield_att, 3 * actor.base_hp_max)
+
+
+if __name__ == "__main__":
+    unittest.main()
