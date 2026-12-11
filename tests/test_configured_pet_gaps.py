@@ -355,5 +355,51 @@ class TestLiaoshi7148ConfiguredStats(unittest.TestCase):
         self.assertIn("免疫气势降低", actor.flags)
 
 
+class TestMoonShadow6913ConfiguredEffects(unittest.TestCase):
+    def test_contract_entry_and_super_resources_have_separate_three_use_budget(self):
+        actor = make_unit(95, 0, "寂夜御影·月影王", 6913, role="神速")
+        contract = make_unit(96, 0, "魇影狼皇·修尔", 8001, role="神攻")
+        contract.is_contract = True
+        enemy = make_unit(97, 1, "敌人", 9000)
+        engine = BattleEngine(
+            [actor, contract],
+            [enemy],
+            soul0=SoulState(0, get_resonance_rule(220483)),
+            soul1=SoulState(1, get_resonance_rule(220489)),
+        )
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+
+        handler.on_battle_enter(engine, actor)
+        self.assertTrue(actor.has_status("战略闪避"))
+        self.assertEqual(contract.flat_boost, 1200)
+        self.assertEqual(engine.sides[0].dodge_spirit, 600)
+        self.assertEqual((actor.focus, actor.focus_full_turns_left), ("集中·全体", 2))
+
+        for _ in range(4):
+            handler.on_after_cast(engine, actor, True, [])
+        self.assertEqual(engine.sides[0].dodge_spirit, 3000)
+        self.assertEqual(actor.skill_budgets["moon_shadow_super_resource_uses"], 3)
+        self.assertEqual(actor.focus_full_turns_left, 2)
+
+        engine._tick_statuses_on_full_turn_end(1)
+        self.assertEqual(actor.focus_full_turns_left, 2)
+        engine._tick_statuses_on_full_turn_end(0)
+        self.assertEqual(actor.focus_full_turns_left, 1)
+        engine._tick_statuses_on_full_turn_end(0)
+        self.assertIsNone(actor.focus)
+        self.assertIsNone(actor.focus_full_turns_left)
+
+    def test_no_contract_has_no_contract_bonus_or_entry_focus(self):
+        actor = make_unit(98, 0, "寂夜御影·月影王", 6913, role="神速")
+        enemy = make_unit(99, 1, "敌人", 9000)
+        engine = make_engine(actor, enemy)
+
+        get_handler_for_unit(actor.race_id, actor.name).on_battle_enter(engine, actor)
+
+        self.assertTrue(actor.has_status("战略闪避"))
+        self.assertIsNone(actor.focus)
+        self.assertEqual(engine.sides[0].dodge_spirit, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

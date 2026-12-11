@@ -1247,6 +1247,50 @@ class SupergodDragonAutoHandler(BwikiAutoHandler):
             unit.skill_budgets[key] = unit.skill_budgets.get(key, 0) + 1
 
 
+class MoonShadowAutoHandler(BwikiAutoHandler):
+    """寂夜御影·月影王的契约入场与闪避灵力资源。"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        super().on_battle_enter(engine, unit)
+        if unit.skill_budgets.get("moon_shadow_entry_done", 0):
+            return
+        unit.skill_budgets["moon_shadow_entry_done"] = 1
+        unit.add_status(
+            StatusInstance(
+                name="战略闪避",
+                tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos",
+                remaining_turns=1,
+                timing_unit="big_round",
+            )
+        )
+        contracts = own_contract_units(engine, unit)
+        if not contracts:
+            return
+        for contract in contracts:
+            contract.flat_boost += 1200
+        engine.set_focus(unit, "集中·全体", full_turns=2)
+        engine.sides[unit.team_id].dodge_spirit += 600
+
+    def on_after_cast(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        results: List["HitResult"],
+    ) -> None:
+        super().on_after_cast(engine, unit, is_super, results)
+        if not is_super:
+            return
+        key = "moon_shadow_super_resource_uses"
+        used = unit.skill_budgets.get(key, 0)
+        if used >= 3:
+            return
+        unit.skill_budgets[key] = used + 1
+        engine.set_focus(unit, "集中·全体", full_turns=2)
+        engine.sides[unit.team_id].dodge_spirit += 800
+
+
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
     if clean in _AUTO_HANDLER_CACHE:
@@ -1266,6 +1310,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
         "圣翎启世·夕": XiAutoHandler,
         "圣冕白骑士·寺": WhiteKnightAutoHandler,
         "星宙超神·龙尊": SupergodDragonAutoHandler,
+        "寂夜御影·月影王": MoonShadowAutoHandler,
     }.get(clean, BwikiAutoHandler)
     h = handler_type(clean, entry)
     _AUTO_HANDLER_CACHE[clean] = h

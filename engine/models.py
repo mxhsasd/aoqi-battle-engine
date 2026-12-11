@@ -211,6 +211,8 @@ class Unit:
     flags: set[str] = field(default_factory=set)
     skill_ids: Dict[str, int] = field(default_factory=dict)  # normal / super / hero / destiny / soul
     initial_buff_ids: List[int] = field(default_factory=list)  # replay cts[].bfs; raw IDs, effects resolved separately
+    focus_full_turns_left: Optional[int] = None
+    focus_full_turn_team_id: Optional[int] = None
 
     @property
     def alive(self) -> bool:

@@ -205,11 +205,18 @@ class BattleEngine:
         *,
         hits_left: Optional[int] = None,
         keep_on_block_or_immune: bool = False,
+        full_turns: Optional[int] = None,
+        timing_team_id: Optional[int] = None,
     ) -> None:
         self.focus_seq += 1
         unit.focus = focus_name
         unit.focus_order = self.focus_seq
         unit.focus_enemy_pr_left = enemy_pr_turns
+        unit.focus_full_turns_left = full_turns
+        unit.focus_full_turn_team_id = (
+            (unit.team_id if timing_team_id is None else timing_team_id)
+            if full_turns is not None else None
+        )
         if hits_left is not None:
             unit.skill_budgets["focus_hits_left"] = hits_left
         else:
@@ -742,12 +749,16 @@ class BattleEngine:
                 if tgt.skill_budgets.get("focus_keep_on_block_or_immune") and not (hr.is_block or hr.immune):
                     tgt.focus = ""
                     tgt.focus_enemy_pr_left = None
+                    tgt.focus_full_turns_left = None
+                    tgt.focus_full_turn_team_id = None
                     tgt.skill_budgets.pop("focus_keep_on_block_or_immune", None)
                 elif "focus_hits_left" in tgt.skill_budgets:
                     left = tgt.skill_budgets["focus_hits_left"] - 1
                     if left <= 0:
                         tgt.focus = ""
                         tgt.focus_enemy_pr_left = None
+                        tgt.focus_full_turns_left = None
+                        tgt.focus_full_turn_team_id = None
                         tgt.skill_budgets.pop("focus_hits_left", None)
                     else:
                         tgt.skill_budgets["focus_hits_left"] = left
@@ -960,6 +971,14 @@ class BattleEngine:
                     if u.focus_enemy_pr_left <= 0:
                         u.focus = None
                         u.focus_enemy_pr_left = None
+                if (u.focus and u.focus_full_turns_left is not None
+                        and u.focus_full_turn_team_id == ended_team_id):
+                    u.focus_full_turns_left -= 1
+                    if u.focus_full_turns_left <= 0:
+                        u.focus = None
+                        u.focus_enemy_pr_left = None
+                        u.focus_full_turns_left = None
+                        u.focus_full_turn_team_id = None
                 kept: List[StatusInstance] = []
                 for s in u.statuses:
                     should_tick = (
