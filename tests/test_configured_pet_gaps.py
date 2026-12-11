@@ -118,5 +118,38 @@ class TestYinzhi6722RoundResources(unittest.TestCase):
         self.assertEqual(actor.block_point, 1200)
 
 
+class TestYishi6996ConfiguredImmunity(unittest.TestCase):
+    def setUp(self):
+        self.actor = make_unit(41, 0, "[灵初]继承嫡光·以世", 6996)
+        self.enemy = make_unit(42, 1, "敌人", 9000)
+        self.engine = make_engine(self.actor, self.enemy)
+        self.handler = get_handler_for_unit(self.actor.race_id, self.actor.name)
+
+    def test_personal_entry_immunity_enables_600_percent_super(self):
+        self.engine.sides[0].team_immunity = 1
+        self.engine._phase_battle_enter()
+
+        self.assertEqual(self.actor.immunity, 1)
+        self.assertEqual(self.handler.get_skill_spec(self.engine, self.actor, True).mult_pct, 600)
+
+    def test_shared_immunity_does_not_enable_conditional_super_multiplier(self):
+        self.engine.sides[0].team_immunity = 1
+        self.assertEqual(self.actor.immunity, 0)
+        self.assertEqual(self.handler.get_skill_spec(self.engine, self.actor, True).mult_pct, 400)
+
+    def test_only_two_real_immunity_triggers_grant_soul(self):
+        immune_hit = HitResult("敌人", self.actor.name, 200, immune=True,
+                               target_uid=self.actor.uid)
+        ordinary_hit = HitResult("敌人", self.actor.name, 200,
+                                 target_uid=self.actor.uid)
+
+        self.handler.on_being_hit(self.engine, self.actor, self.enemy, ordinary_hit, False)
+        for _ in range(3):
+            self.handler.on_being_hit(self.engine, self.actor, self.enemy, immune_hit, False)
+
+        self.assertEqual(self.engine.souls[0].points, 4)
+        self.assertEqual(self.actor.skill_budgets["bwiki_passive_immune_soul_uses"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

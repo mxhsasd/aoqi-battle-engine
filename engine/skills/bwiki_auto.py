@@ -175,6 +175,11 @@ class BwikiAutoHandler(SkillHandler):
 
         self.normal_spec = _parse_skill_spec(self.normal_desc, 200.0)
         self.super_spec = _parse_skill_spec(self.super_desc, 400.0)
+        m_immunity_mult = re.search(
+            r"若自身有\[免疫\][^；;。]*?强化至造成(\d+)%攻击伤害",
+            self.super_safe,
+        )
+        self.super_immunity_mult = float(m_immunity_mult.group(1)) if m_immunity_mult else 0.0
         m_ik = re.search(r"(\d+)%概率获得\[瞬杀\]", self.super_desc)
         self.super_instant_kill_chance = min(100, int(m_ik.group(1))) / 100.0 if m_ik else 0.0
         m_focus = re.search(
@@ -200,7 +205,14 @@ class BwikiAutoHandler(SkillHandler):
         self.solid_def = sum(_self_effect_values(self.passive_safe, r"\[坚固防御·(\d+)\]"))
 
         self.enter_block_point = sum(float(x) for x in re.findall(r"(\d+)点\[格挡之力\]", self.passive_safe))
-        self.enter_immunity = 1 if ("拥有[免疫]" in self.passive_safe or "获得[免疫]" in self.passive_safe) else 0
+        self.enter_immunity = 1 if (
+            "拥有[免疫]" in self.passive_safe
+            or "获得[免疫]" in self.passive_safe
+            or re.search(
+                r"拥有免疫气势降低效果[^；;。]*\[免疫\]（持续\d+次受击",
+                self.passive_safe,
+            )
+        ) else 0
         self.enter_no_damage = 1 if ("拥有[免伤]" in self.passive_safe or "获得[免伤]" in self.passive_safe) else 0
         self.enter_elemental_act = "[元素活化]" in self.passive_safe
         self.enter_crit_mult = sum(x / 100.0 for x in _self_effect_values(self.passive_safe, r"\[暴伤提升·(\d+)%\]"))
@@ -320,6 +332,13 @@ class BwikiAutoHandler(SkillHandler):
         self.auth_super_drop_soul = int(m_ads.group(1)) if m_ads else 0
         m_ags = re.search(r"获得(\d+)点通灵之魂", self.super_auth)
         self.auth_super_gain_soul = int(m_ags.group(1)) if m_ags else 0
+        m_immune_soul = re.search(
+            r"受到攻击后[^；;。]*?若触发免疫[^；;。]*?获得(\d+)点通灵之魂"
+            r"[^；;。]*?可触发(\d+)次",
+            self.passive_safe,
+        )
+        self.passive_immune_soul_gain = int(m_immune_soul.group(1)) if m_immune_soul else 0
+        self.passive_immune_soul_uses = int(m_immune_soul.group(2)) if m_immune_soul else 0
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         if self.is_lingchu:
@@ -436,6 +455,14 @@ class BwikiAutoHandler(SkillHandler):
 
     def on_being_hit(self, engine: "BattleEngine", unit: Unit, attacker: Unit,
                      hit_res: "HitResult", is_super: bool) -> None:
+        if self.passive_immune_soul_gain > 0 and hit_res.immune:
+            key = "bwiki_passive_immune_soul_uses"
+            used = unit.skill_budgets.get(key, 0)
+            if used < self.passive_immune_soul_uses:
+                engine.add_soul(unit.team_id, self.passive_immune_soul_gain,
+                                f"{unit.name}免疫触发加魂")
+                unit.skill_budgets[key] = used + 1
+
         if (self.received_drop_soul > 0 and not hit_res.dodged
                 and (hit_res.to_hp > 0 or hit_res.absorbed_att > 0 or hit_res.absorbed_bb > 0)):
             key = "bwiki_received_drop_soul_uses"
@@ -485,13 +512,16 @@ class BwikiAutoHandler(SkillHandler):
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         spec = self.super_spec if is_super else self.normal_spec
-        if is_super and self.super_instant_kill_chance > 0:
+        if is_super and (self.super_instant_kill_chance > 0 or self.super_immunity_mult > 0):
             spec = copy.copy(spec)
-            spec.instant_kill_flat = (
-                3_999_999.0
-                if engine.rng.random() < self.super_instant_kill_chance
-                else 0.0
-            )
+            if self.super_instant_kill_chance > 0:
+                spec.instant_kill_flat = (
+                    3_999_999.0
+                    if engine.rng.random() < self.super_instant_kill_chance
+                    else 0.0
+                )
+            if self.super_immunity_mult > 0 and unit.immunity > 0:
+                spec.mult_pct = self.super_immunity_mult
         return spec
 
     def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
