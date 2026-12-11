@@ -4,6 +4,7 @@ from engine.damage import HitResult
 from engine.models import Unit
 from engine.runner import BattleEngine
 from engine.soul import SoulState, get_resonance_rule
+from engine.skills.bwiki_auto import BwikiAutoHandler
 from engine.skills.registry import get_handler_for_unit
 
 
@@ -34,32 +35,20 @@ def make_engine(ally, enemy, *, own_soul=0, enemy_soul=0):
     )
 
 
-class TestBogaqiu7342ConfiguredAbsorb(unittest.TestCase):
-    def test_super_absorbs_soul_independently_of_three_shield_uses(self):
+class TestBogaqiu7342ConfiguredSuperShield(unittest.TestCase):
+    def test_super_shield_uses_configured_three_use_cap(self):
         actor = make_unit(1, 0, "[灵初]渊尽诡述·薄伽丘", 7342, hp_max=10)
         enemy = make_unit(2, 1, "敌人", 9000)
-        engine = make_engine(actor, enemy, enemy_soul=5)
+        engine = make_engine(actor, enemy)
         handler = get_handler_for_unit(actor.race_id, actor.name)
 
-        self.assertEqual(handler.super_absorb_soul, 2)
+        self.assertEqual(handler.super_shield_pct, 0.5)
+        self.assertEqual(handler.super_limit, 3)
         for _ in range(4):
             handler.on_after_cast(engine, actor, True, [])
 
         self.assertEqual(actor.shield_att, 15)
         self.assertEqual(actor.skill_budgets["bwiki_super_cnt"], 3)
-        self.assertEqual(engine.souls[0].points, 5)
-        self.assertEqual(engine.souls[1].points, 0)
-
-    def test_super_absorb_transfers_only_available_enemy_soul(self):
-        actor = make_unit(11, 0, "[灵初]渊尽诡述·薄伽丘", 7342)
-        enemy = make_unit(12, 1, "敌人", 9000)
-        engine = make_engine(actor, enemy, own_soul=3, enemy_soul=1)
-        handler = get_handler_for_unit(actor.race_id, actor.name)
-
-        handler.on_after_cast(engine, actor, True, [])
-
-        self.assertEqual(engine.souls[0].points, 4)
-        self.assertEqual(engine.souls[1].points, 0)
 
 
 class TestKaya7217ConfiguredSoulMechanics(unittest.TestCase):
@@ -68,12 +57,6 @@ class TestKaya7217ConfiguredSoulMechanics(unittest.TestCase):
         self.enemy = make_unit(22, 1, "敌人", 9000)
         self.engine = make_engine(self.actor, self.enemy, own_soul=1, enemy_soul=10)
         self.handler = get_handler_for_unit(self.actor.race_id, self.actor.name)
-
-    def test_super_absorbs_two_enemy_souls(self):
-        self.handler.on_after_cast(self.engine, self.actor, True, [])
-
-        self.assertEqual(self.engine.souls[0].points, 3)
-        self.assertEqual(self.engine.souls[1].points, 8)
 
     def test_received_damage_drops_enemy_soul_three_times(self):
         hit = HitResult("敌人", self.actor.name, 200, to_hp=1, target_uid=self.actor.uid)
@@ -93,6 +76,17 @@ class TestKaya7217ConfiguredSoulMechanics(unittest.TestCase):
 
         self.assertEqual(self.engine.souls[1].points, 10)
         self.assertNotIn("bwiki_received_drop_soul_uses", self.actor.skill_budgets)
+
+    def test_unrelated_conditional_soul_clause_is_not_parsed_as_kaya_effect(self):
+        handler = BwikiAutoHandler("fixture", {"skills": {
+            "神运技描述": (
+                "受到伤害后，若自身生命值没有减少，则降低敌阵4点通灵之魂"
+                "（每个大回合可触发2次）"
+            ),
+        }})
+
+        self.assertEqual(handler.received_drop_soul, 0)
+        self.assertIsNone(handler.received_drop_soul_uses)
 
 
 class TestYinzhi6722RoundResources(unittest.TestCase):
