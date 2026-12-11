@@ -344,6 +344,9 @@ def resolve_race_map(pets: Dict[str, Dict[str, Any]], by_rid: Dict[str, str]) ->
                 if get_handler_for_unit(rid) is get_handler_for_unit(0, cname):
                     cname_to_rid[cname] = rid
                     break
+    for rid_str, cname in by_rid.items():
+        if cname not in cname_to_rid:
+            cname_to_rid[cname] = int(rid_str)
     return cname_to_rid
 
 

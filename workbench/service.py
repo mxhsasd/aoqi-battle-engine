@@ -44,6 +44,7 @@ from tools.solve_challenge import (
     _get_swf_trial_builds,
     assign_heuristic_slots,
     build_player_side,
+    check_hero_skill_condition,
     resolve_race_map,
 )
 from tools.solve_pvp import (
@@ -429,6 +430,48 @@ def _enemy_side_from_replay(
     return copy.deepcopy(team), copy.deepcopy(soul), speed
 
 
+def _resolve_hero_skill_id(
+    lineup: Optional[Sequence[Tuple[str, Tuple[int, int]]]],
+    pets: Dict[str, Dict[str, Any]],
+) -> Optional[int]:
+    if not lineup:
+        return None
+    valid = [(cn, pos) for cn, pos in lineup if cn in pets]
+    if not valid:
+        return None
+    hero_cn = check_hero_skill_condition(valid, pets)
+    if not hero_cn:
+        return None
+    rid = int(CNAME_TO_RID.get(hero_cn, 0) or 0)
+    return (300000 + rid) if rid > 0 else None
+
+
+def _apply_trial_rules(
+    units: Sequence[Unit],
+    hero_skill_id: Optional[int],
+) -> None:
+    """在 trial=True 下对齐 replay_compare 的试用减伤池与试用英雄光环。"""
+    has_lingchu_hero = hero_skill_id is not None and 300000 <= int(hero_skill_id) < 400000
+    for u in units:
+        if hasattr(u, "atk_boost"):
+            u.atk_boost = 0.0
+        flags = getattr(u, "flags", None)
+        if flags is None:
+            continue
+        flags.add("trial_damage_pool")
+        if not has_lingchu_hero:
+            continue
+        if "trial_hero_aura_applied" in flags or "trial_hero_306486_applied" in flags:
+            continue
+        for field in ("patk", "matk", "pdef", "mdef"):
+            setattr(u, field, getattr(u, field) + 50000)
+        u.atk = max(u.patk, u.matk)
+        u.def_val = max(u.pdef, u.mdef)
+        u.hero_atk_boost = True
+        u.hero_dmg_red = True
+        flags.add("trial_hero_aura_applied")
+
+
 def _default_enemy(*, trial: bool = False):
     pets = _pets()
     u1, s1, spd1 = load_real_pvp_enemy(pets, CNAME_TO_RID, trial=trial)
@@ -461,15 +504,33 @@ def _play_one(
             u.vigour = 0 if u.race_id == 7356 else 50 if "万灵神冕·究" in u.name else 130
     _apply_verified_multipliers(u0)
 
+    hero_skills: Dict[int, int] = {}
+    hs0 = _resolve_hero_skill_id(lineup, pets)
+    if hs0 is not None:
+        hero_skills[0] = hs0
+
     if enemy_lineup:
         enemy = _build_enemy_from_lineup(enemy_lineup, trial=trial)
+        hs1 = _resolve_hero_skill_id(enemy_lineup, pets)
+        if hs1 is not None:
+            hero_skills[1] = hs1
     elif enemy_path:
         enemy = _enemy_side_from_replay(enemy_path, enemy_index, trial=trial)
+        bundle = _load_bundle(enemy_path, int(enemy_index or 0), trial=trial)
+        if 1 in bundle.hero_skills:
+            hero_skills[1] = int(bundle.hero_skills[1])
     else:
         enemy = _default_enemy(trial=trial)
+        hs1 = _resolve_hero_skill_id(PVP_ENEMY_LINEUP, pets)
+        if hs1 is not None:
+            hero_skills[1] = hs1
     if enemy is None or not enemy[0]:
         enemy = _default_enemy(trial=trial)
     u1, s1, spd1 = enemy
+
+    if trial:
+        _apply_trial_rules(u0, hero_skills.get(0))
+        _apply_trial_rules(u1, hero_skills.get(1))
 
     eng = BattleEngine(
         u0,
@@ -478,6 +539,7 @@ def _play_one(
         s1,
         team1_speed=spd1,
         challenge=None,
+        hero_skills=hero_skills,
         rng=random.Random(int(seed)),
         duola_rules="local_legacy",
     )
