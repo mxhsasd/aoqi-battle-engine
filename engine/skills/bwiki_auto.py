@@ -771,6 +771,30 @@ class MimengliAutoHandler(BwikiAutoHandler):
             )
 
 
+class YinzhiAutoHandler(BwikiAutoHandler):
+    """音织的已配置前三大回合灵盾与格挡之力。"""
+
+    def __init__(self, cname: str, entry: Dict[str, Any]) -> None:
+        super().__init__(cname, entry)
+        m_round = re.search(
+            r"前(\d+)个大回合开始时[^；;。]*?(\d+)%基础生命值上限的灵盾值"
+            r"[^；;。]*?(\d+)点\[格挡之力\]",
+            self.passive_safe,
+        )
+        self.round_resource_uses = int(m_round.group(1)) if m_round else 0
+        self.round_shield_pct = float(m_round.group(2)) / 100.0 if m_round else 0.0
+        self.round_block_power = int(m_round.group(3)) if m_round else 0
+        self.enter_block_point = 0.0
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        super().on_big_round_start(engine, unit, big_round)
+        if (not unit.alive or big_round > self.round_resource_uses
+                or self.round_shield_pct <= 0 or self.round_block_power <= 0):
+            return
+        unit.shield_att += int(unit.base_hp_max * self.round_shield_pct)
+        unit.block_point += self.round_block_power
+
+
 class TianquanAutoHandler(BwikiAutoHandler):
     """御鼎龙尊·圣主: contract effects and the delayed Tianquan clause."""
 
@@ -1054,6 +1078,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     handler_type = {
         "溯游忆梦·弥梦离": MimengliAutoHandler,
         "溯游洄梦·弥梦离": MimengliAutoHandler,
+        "乐律神音·音织": YinzhiAutoHandler,
         "御鼎龙尊·圣主": TianquanAutoHandler,
         "因缘自渡·满月": FullmoonAutoHandler,
         "执御次元·龙尊": DimensionAutoHandler,

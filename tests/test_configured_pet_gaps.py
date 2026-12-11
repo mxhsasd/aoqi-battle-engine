@@ -95,5 +95,28 @@ class TestKaya7217ConfiguredSoulMechanics(unittest.TestCase):
         self.assertNotIn("bwiki_received_drop_soul_uses", self.actor.skill_budgets)
 
 
+class TestYinzhi6722RoundResources(unittest.TestCase):
+    def test_native_flat_reduction_and_first_three_round_resources(self):
+        actor = make_unit(31, 0, "[灵初]乐律神音·音织", 6722, hp_max=4503)
+        enemy = make_unit(32, 1, "敌人", 9000)
+        engine = make_engine(actor, enemy)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+
+        engine._phase_battle_enter()
+        self.assertEqual(actor.flat_reduce, 4500)
+        self.assertEqual(actor.shield_att, 0)
+        self.assertEqual(actor.block_point, 0)
+
+        for big_round in (1, 2, 3):
+            handler.on_big_round_start(engine, actor, big_round)
+
+        self.assertEqual(actor.shield_att, 4050)
+        self.assertEqual(actor.block_point, 1200)
+
+        handler.on_big_round_start(engine, actor, 4)
+        self.assertEqual(actor.shield_att, 4050)
+        self.assertEqual(actor.block_point, 1200)
+
+
 if __name__ == "__main__":
     unittest.main()
