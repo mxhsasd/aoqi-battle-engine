@@ -22,6 +22,7 @@ from .skills.core_pets import (
     jieshen_before_marked_super,
     jieshen_on_marked_kill,
     jieshen_priority_target,
+    superdragon_before_cast,
     superdragon_round_start,
     superstar_after_hit,
 )
@@ -538,6 +539,8 @@ class BattleEngine:
             return
 
         enemy_side = self.sides[1 - unit.team_id]
+        if superdragon_before_cast(self, unit):
+            return
         # 精英的基础攻击由关卡定义；外观同名的普通精灵技能不参与，变身技能单独调用。
         handler = DEFAULT_HANDLER if unit.is_elite else get_handler_for_unit(unit.race_id, unit.name)
         pre_combo_reserve = unit.combo_reserve

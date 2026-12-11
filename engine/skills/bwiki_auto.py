@@ -1226,6 +1226,27 @@ class WhiteKnightAutoHandler(BwikiAutoHandler):
             unit.vigour_reserve += 100
 
 
+class SupergodDragonAutoHandler(BwikiAutoHandler):
+    """星宙超神·龙尊的回合资源与超星龙息充能。"""
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        super().on_big_round_start(engine, unit, big_round)
+        if unit.alive:
+            engine.add_soul(unit.team_id, 2, f"{unit.name}大回合加魂")
+
+    def on_after_cast(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        results: List["HitResult"],
+    ) -> None:
+        super().on_after_cast(engine, unit, is_super, results)
+        if is_super and "龙尊权能" in unit.flags:
+            key = "superdragon_breath_charges"
+            unit.skill_budgets[key] = unit.skill_budgets.get(key, 0) + 1
+
+
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
     if clean in _AUTO_HANDLER_CACHE:
@@ -1244,6 +1265,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
         "执御次元·龙尊": DimensionAutoHandler,
         "圣翎启世·夕": XiAutoHandler,
         "圣冕白骑士·寺": WhiteKnightAutoHandler,
+        "星宙超神·龙尊": SupergodDragonAutoHandler,
     }.get(clean, BwikiAutoHandler)
     h = handler_type(clean, entry)
     _AUTO_HANDLER_CACHE[clean] = h

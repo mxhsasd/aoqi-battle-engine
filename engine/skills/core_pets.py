@@ -229,7 +229,8 @@ def superdragon_round_start(engine, big_round):
         return
     for side in engine.sides.values():
         for source in side.alive_units():
-            if source.race_id not in range(7179, 7185) or "龙尊权能" not in source.flags:
+            if (source.race_id not in (*range(7179, 7185), 7170)
+                    or "龙尊权能" not in source.flags):
                 continue
             enemies = engine.sides[1 - source.team_id].action_sequence()
             if not enemies:
@@ -244,6 +245,39 @@ def superdragon_round_start(engine, big_round):
                                                      polarity="lingchu_neg", remaining_turns=1,
                                                      timing_unit="hits", source_unit_id=source.uid,
                                                      meta={"source_team": source.team_id}))
+
+
+def superdragon_before_cast(engine, target):
+    """Resolve charged 7170 Super Dragon Breath before an enemy's cast."""
+    from ..damage import strike
+
+    sources = [
+        source
+        for source in engine.sides[1 - target.team_id].alive_units()
+        if source.race_id == 7170
+        and "龙尊权能" in source.flags
+        and source.skill_budgets.get("superdragon_breath_charges", 0) > 0
+    ]
+    for source in sources:
+        key = "superdragon_breath_charges"
+        source.skill_budgets[key] -= 1
+        hit = strike(
+            source,
+            target,
+            400.0,
+            kind=DamageKind.DESTROY,
+            rng=engine.rng,
+            defending_side=engine.sides[target.team_id],
+        )
+        engine.log.events.append(
+            f"超星龙息: T{source.team_id}:{source.uid}->T{target.team_id}:{target.uid} "
+            f"毁灭{hit.to_hp:.0f}"
+        )
+        if hit.died:
+            engine._handle_true_deaths([target])
+        if not target.alive:
+            return True
+    return False
 
 
 def superstar_after_hit(engine, target, hit):

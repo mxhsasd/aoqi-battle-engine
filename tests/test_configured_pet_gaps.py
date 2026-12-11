@@ -298,5 +298,46 @@ class TestWhiteKnight7188ConfiguredEffects(unittest.TestCase):
         self.assertFalse(knight.has_status("隐身"))
 
 
+class TestSupergodDragon7170ConfiguredEffects(unittest.TestCase):
+    def setUp(self):
+        self.dragon = make_unit(91, 0, "星宙超神·龙尊", 7170)
+        self.dragon.flags.add("龙尊权能")
+        self.enemy = make_unit(92, 1, "敌人", 9000, hp=20_000_000, hp_max=20_000_000)
+        self.enemy.resist_point = 0
+        self.enemy.resist_base = 0
+        self.engine = make_engine(self.dragon, self.enemy)
+        self.handler = get_handler_for_unit(self.dragon.race_id, self.dragon.name)
+
+    def test_big_round_soul_and_superdragon_assist(self):
+        self.engine._phase_big_round_start(1)
+        self.assertEqual(self.engine.souls[0].points, 2)
+        self.assertTrue(self.enemy.has_status("灵力枷锁"))
+        self.assertTrue(self.enemy.has_status("超星标记"))
+
+        self.engine._phase_big_round_start(2)
+        self.assertEqual(self.engine.souls[0].points, 4)
+
+    def test_super_grants_one_breath_charge_used_before_enemy_cast(self):
+        self.handler.on_after_cast(self.engine, self.dragon, True, [])
+        self.assertEqual(self.engine.souls[0].points, 2)
+        self.assertEqual(self.dragon.skill_budgets["superdragon_breath_charges"], 1)
+
+        hp_before = self.enemy.hp
+        self.engine._execute_cast(self.enemy, fbs=False)
+
+        self.assertLess(self.enemy.hp, hp_before)
+        self.assertEqual(self.dragon.skill_budgets["superdragon_breath_charges"], 0)
+        self.assertTrue(any("超星龙息" in event for event in self.engine.log.events))
+
+    def test_locked_enemy_does_not_consume_breath_charge(self):
+        self.dragon.skill_budgets["superdragon_breath_charges"] = 1
+        self.enemy.add_status(StatusInstance("灵力枷锁"))
+
+        self.engine._execute_cast(self.enemy, fbs=False)
+
+        self.assertEqual(self.dragon.skill_budgets["superdragon_breath_charges"], 1)
+        self.assertFalse(any("超星龙息" in event for event in self.engine.log.events))
+
+
 if __name__ == "__main__":
     unittest.main()
