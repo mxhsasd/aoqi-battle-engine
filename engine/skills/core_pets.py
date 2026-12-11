@@ -1545,6 +1545,7 @@ class NuoyaChefHandler(SkillHandler):
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
+        unit.flags.add("no_reverse_counter_penalty")
         _add_death_revive(unit, 0.30, "时朔复生")
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:

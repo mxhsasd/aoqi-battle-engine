@@ -1654,6 +1654,22 @@ class TestAoqiBattleEngine(unittest.TestCase):
         )))
         self.assertNotIn("nuoya_recovery_combo_count", blocked.skill_budgets)
 
+    def test_60d_nuoya_ignores_attribute_weakness_penalty(self):
+        noah = make_unit(
+            40, "厨魂激燃·诺亚", team=0, race_id=6877, attr="神火",
+            atk=500_000, hp=2_000_000, hp_max=2_000_000, vigour=130,
+        )
+        water_target = make_unit(
+            41, "水系靶", team=1, attr="神水",
+            hp=5_000_000, hp_max=5_000_000, block_rate=0.0,
+        )
+        eng = BattleEngine([noah], [water_target], rng=random.Random(9))
+        eng._phase_battle_enter()
+        self.assertIn("no_reverse_counter_penalty", noah.flags)
+        log = eng.run()
+        first_hit = log.steps[0].hits[0]
+        self.assertNotIn("属性弱效×0.5", first_hit.log)
+
     def test_61_replay23_fire_team_skins(self):
         from engine.skills.registry import get_handler_for_unit
         from engine.skills.core_pets import BuxiuHandler, FireDimDragonHandler, LeiHandler
