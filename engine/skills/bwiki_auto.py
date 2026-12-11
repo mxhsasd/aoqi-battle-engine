@@ -221,7 +221,7 @@ class BwikiAutoHandler(SkillHandler):
         m_supply_rounds = re.search(r"前(\d+)个大回合开始时", self.passive_safe)
         self.enter_hp_supply_last_round = int(m_supply_rounds.group(1)) if m_supply_rounds else None
 
-        m_hp = re.search(r"生命值?与生命上限提升(\d+)%", self.passive_safe)
+        m_hp = re.search(r"生命值?(?:与|和)生命上限提升(\d+)%", self.passive_safe)
         self.enter_hp_pct = float(m_hp.group(1)) / 100.0 if m_hp else 0.0
 
         m_sh = re.search(r"进入战斗时[^；。]*?(\d+)%[^；。]*?灵盾", self.passive_safe)

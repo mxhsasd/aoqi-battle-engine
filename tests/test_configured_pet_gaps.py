@@ -339,5 +339,21 @@ class TestSupergodDragon7170ConfiguredEffects(unittest.TestCase):
         self.assertFalse(any("超星龙息" in event for event in self.engine.log.events))
 
 
+class TestLiaoshi7148ConfiguredStats(unittest.TestCase):
+    def test_hp_and_max_hp_use_official_he_timing_wording(self):
+        actor = make_unit(93, 0, "燎狮王者·龙炎", 7148, role="神平衡")
+        enemy = make_unit(94, 1, "敌人", 9000)
+        engine = make_engine(actor, enemy)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+
+        self.assertEqual(handler.enter_hp_pct, 0.60)
+        handler.on_battle_enter(engine, actor)
+
+        self.assertEqual(actor.hp_max, 1_600_000)
+        self.assertEqual(actor.hp, 1_600_000)
+        self.assertAlmostEqual(actor.dmg_red, 0.30)
+        self.assertIn("免疫气势降低", actor.flags)
+
+
 if __name__ == "__main__":
     unittest.main()
