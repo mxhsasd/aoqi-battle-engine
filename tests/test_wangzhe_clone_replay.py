@@ -192,5 +192,49 @@ class WangzheHealPoolTests(unittest.TestCase):
         self.assertEqual(clone.skill_budgets.get("wangzhe_heal"), 1)
 
 
+class TestWangzheBladeAndStealth(unittest.TestCase):
+    """覆盖点 4：[龙尊权能]不给分身抢名额、[王者之刃]与首位[隐身]及回合末转移。"""
+
+    def test_power_goes_to_body_not_clone_and_front_gets_stealth(self):
+        # 模拟回放预置：7355 占 1 个权能名额，7666 本体在后排、分身在前排
+        order_body = Unit(
+            uid=3356, name="[灵初]恒规秩序·龙尊", team_id=0, race_id=7355,
+            hp=3_000_000, hp_max=3_000_000, base_hp_max=3_000_000,
+            x=1, y=0, from_replay=True,
+        )
+        body = longzun(3393, 0, x=1, y=2, from_replay=True)
+        clone_front = longzun(3394, 0, x=0, y=0, phantom=True, from_replay=True)
+        clone_back = longzun(3395, 0, x=2, y=1, phantom=True, from_replay=True)
+        engine = engine_for([order_body, body, clone_front, clone_back])
+        self.assertIn("龙尊权能", body.flags)
+        self.assertNotIn("龙尊权能", clone_front.flags)
+        self.assertTrue(clone_front.has_status("隐身"))
+        self.assertFalse(body.has_status("隐身"))
+        self.assertIn("王者之刃", body.flags)
+        self.assertIn("王者之刃", clone_front.flags)
+
+    def test_blade_crit_grants_next_100_vigour_once_per_round_and_transfers_stealth(self):
+        body = longzun(10, 0, x=0, y=1, power=True)
+        clone1 = longzun(11, 0, x=1, y=1, phantom=True)
+        clone1.vigour = 0
+        body.vigour = 0
+        engine = engine_for([body, clone1])
+        # 确保初始隐身在最靠前的 body 上
+        self.assertTrue(body.has_status("隐身"))
+        handler = get_handler_for_unit(RACE_LONGZUN)
+        from engine.damage import HitResult
+        crit_hit = HitResult(attacker=body.name, target="x", target_uid=999, target_team=1, mult_pct=450.0, is_crit=True)
+        handler.on_after_cast(engine, body, True, [crit_hit])
+        self.assertEqual(clone1.vigour, 100)
+        # 同一大回合再次暴击不重复加气势
+        clone1.vigour = 0
+        handler.on_after_cast(engine, body, True, [crit_hit])
+        self.assertEqual(clone1.vigour, 0)
+        # 自身完整回合结束后，隐身从 body 转移给下一位存活的 7666
+        handler.on_full_turn_end(engine, body, 0)
+        self.assertFalse(body.has_status("隐身"))
+        self.assertTrue(clone1.has_status("隐身"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1312,7 +1312,31 @@ class RexueHandler(SkillHandler):
 
 @register_race(7666, 7682)
 class WangzheLongzunHandler(SkillHandler):
-    """[灵初]至高王者·龙尊 / 午后私享·王者：横排合计450%，入场+100%血/50%增伤/暴击*800格挡之力，超杀后[暴击乏力·120%]与最低血量友军回血"""
+    """[灵初]至高王者·龙尊 / 午后私享·王者：横排合计450%，入场+100%血/50%增伤/暴击*800格挡之力/[王者之刃]/首位[隐身]，超杀后[暴击乏力·120%]与最低血量友军回血"""
+
+    @staticmethod
+    def _wangzhe_units(side, *, alive_only: bool = True) -> List[Unit]:
+        units = side.alive_units() if alive_only else side.units
+        return sorted(
+            (u for u in units if u.race_id in (7666, 7682)),
+            key=lambda u: (u.x, u.y, u.uid),
+        )
+
+    @classmethod
+    def _grant_blade_and_front_stealth(cls, side) -> None:
+        pool = cls._wangzhe_units(side, alive_only=True)
+        if not pool or not any("龙尊权能" in u.flags for u in side.units if u.race_id in (7666, 7682)):
+            return
+        for u in pool:
+            u.flags.add("王者之刃")
+        if not any(u.has_status("隐身") for u in pool):
+            pool[0].add_status(
+                StatusInstance(
+                    name="隐身",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                )
+            )
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
@@ -1323,6 +1347,7 @@ class WangzheLongzunHandler(SkillHandler):
             if "龙尊权能" in unit.flags:
                 unit.atk_boost = min(1.50, unit.atk_boost + 0.50)
                 unit.block_point += unit.crit_rate * 800.0
+                self._grant_blade_and_front_stealth(side)
             return
         if "wangzhe_clone" in unit.flags:
             return
@@ -1334,6 +1359,7 @@ class WangzheLongzunHandler(SkillHandler):
             unit.block_point += unit.crit_rate * 800.0
         if unit.from_replay:
             # 回放但官方没有登记分身（无 ibs 实体）：不凭空生成分身实体。
+            self._grant_blade_and_front_stealth(side)
             return
         import copy
         occupied = {(u.x, u.y) for u in side.units if u.alive and not u.is_envoy and not u.is_phantom}
@@ -1353,6 +1379,7 @@ class WangzheLongzunHandler(SkillHandler):
             clone.skill_ids = dict(unit.skill_ids)
             clone.from_replay = False
             side.units.append(clone)
+        self._grant_blade_and_front_stealth(side)
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         if is_super:
@@ -1360,6 +1387,19 @@ class WangzheLongzunHandler(SkillHandler):
         return SkillSpec(mult_pct=200.0)
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if "王者之刃" in unit.flags and unit.alive:
+            unit.skill_budgets["wangzhe_blade_acted_turn"] = (
+                engine.current_big_round,
+                engine.pr_counter.get(unit.team_id, 0),
+            )
+            if any(r.is_crit for r in results) and unit.skill_budgets.get("wangzhe_blade_crit_br") != engine.current_big_round:
+                pool = self._wangzhe_units(engine.sides[unit.team_id], alive_only=True)
+                others = [u for u in pool if u.uid != unit.uid]
+                if others:
+                    idx = next((i for i, u in enumerate(pool) if u.uid == unit.uid), -1)
+                    nxt = pool[(idx + 1) % len(pool)] if idx >= 0 else others[0]
+                    nxt.vigour = min(130, nxt.vigour + 100)
+                    unit.skill_budgets["wangzhe_blade_crit_br"] = engine.current_big_round
         if not is_super:
             return
         for r in results:
@@ -1386,6 +1426,29 @@ class WangzheLongzunHandler(SkillHandler):
             if pool:
                 lowest = min(pool, key=lambda u: (u.hp, u.y, u.x))
                 lowest.apply_heal(unit.base_hp_max * 0.50)
+
+    def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
+        if ended_team_id != unit.team_id or not unit.alive or "王者之刃" not in unit.flags:
+            return
+        turn_key = (engine.current_big_round, engine.pr_counter.get(unit.team_id, 0))
+        if unit.skill_budgets.get("wangzhe_blade_acted_turn") != turn_key:
+            return
+        if not unit.has_status("隐身"):
+            return
+        unit.statuses = [s for s in unit.statuses if s.name != "隐身"]
+        pool = self._wangzhe_units(engine.sides[unit.team_id], alive_only=True)
+        others = [u for u in pool if u.uid != unit.uid]
+        if others:
+            idx = next((i for i, u in enumerate(pool) if u.uid == unit.uid), -1)
+            nxt = pool[(idx + 1) % len(pool)] if idx >= 0 else others[0]
+            if not nxt.has_status("隐身"):
+                nxt.add_status(
+                    StatusInstance(
+                        name="隐身",
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_pos",
+                    )
+                )
 
 
 @register_race(6764)

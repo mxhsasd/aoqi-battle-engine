@@ -53,6 +53,11 @@ BLIND_REPLAYS = {
     "战斗回放35.json",
     "战斗回放36.json",
 }
+# 35/36 为「精灵试用」模式采集的盲测战报，全量回归时需按 trial=True 面板加载。
+TRIAL_REPLAYS = {
+    "战斗回放35.json",
+    "战斗回放36.json",
+}
 DEFAULT_PATTERNS = (
     "F:/奥奇传说/replays/战斗回放*.json",
     "F:/奥奇传说/战斗回放*.json",
@@ -108,7 +113,7 @@ def run(pattern=None, quiet=False):
         for idx in range(_report_count(path)):
             label = f"{name}#{idx}"
             try:
-                bundle = load_battle_from_replay(path, idx)
+                bundle = load_battle_from_replay(path, idx, trial=(name in TRIAL_REPLAYS))
                 out = compare_bundle(bundle, SEED, None)
             except Exception as exc:  # noqa: BLE001 - 逐场容错，不能因单场炸掉全量
                 errors.append({"battle": label, "error": f"{type(exc).__name__}: {exc}",

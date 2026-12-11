@@ -317,7 +317,17 @@ class BattleEngine:
                     u.summoned_entered = False
 
         for tid in (0, 1):
-            lz_units = [u for u in self.sides[tid].units if u.race_id != 7356 and _get_longzun_awakening_fp(u) > 0]
+            # 同队存在多个 7666（回放预置分身）时，仅本体（最小 uid）参与[龙尊权能]名额竞争
+            wz_primary_uid = min(
+                (u.uid for u in self.sides[tid].units if u.race_id in (7666, 7682)),
+                default=None,
+            )
+            lz_units = [
+                u for u in self.sides[tid].units
+                if u.race_id != 7356
+                and (u.race_id not in (7666, 7682) or u.uid == wz_primary_uid)
+                and _get_longzun_awakening_fp(u) > 0
+            ]
             lz_units.sort(key=lambda u: (_get_longzun_awakening_fp(u), -u.y, -u.x), reverse=True)
             for u in lz_units[:2]:
                 u.flags.add("龙尊权能")
