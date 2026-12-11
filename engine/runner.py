@@ -1274,6 +1274,7 @@ class BattleEngine:
                         owner = u
                         break
             if owner is not None:
+                owner.statuses = [s for s in owner.statuses if s.name != "命运骤临"]
                 # R05: 通灵时立即解除自身所有疗愈衰减与无法回血
                 owner.cleanse_by_tier(("疗愈衰减", "无法回血"), max_tier=EffectTier.LINGCHU)
                 if owner.hp <= 0:

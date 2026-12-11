@@ -1335,10 +1335,150 @@ class MagicianAutoHandler(BwikiAutoHandler):
                 )
 
 
-def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
+class BuxiuDescentAutoHandler(BwikiAutoHandler):
+    """6586's configured 降 form; intentionally separate from 6582/6583."""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        super().on_battle_enter(engine, unit)
+        unit.flags.add("气运纵横")
+        if "龙尊权能" in unit.flags:
+            unit.flags.add("命运领域·降")
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        if is_super:
+            return SkillSpec(mult_pct=600.0, total_share=True,
+                             target_mode="row", target_count=2)
+        return self.normal_spec
+
+    def select_targets(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        spec: SkillSpec,
+        enemy_side: "Side",
+    ) -> List[Unit]:
+        targets = super().select_targets(engine, unit, is_super, spec, enemy_side)
+        return targets[:2] if is_super and spec.target_mode == "row" else targets
+
+    def on_before_cast(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        targets: List[Unit],
+    ) -> None:
+        super().on_before_cast(engine, unit, is_super, targets)
+        if "气运纵横" in unit.flags and targets:
+            target = targets[0]
+            stolen_crit = min(0.10, max(0.0, target.crit_rate))
+            stolen_block = min(100.0, max(0.0, target.block_point))
+            target.crit_rate -= stolen_crit
+            unit.crit_rate += stolen_crit
+            target.block_point -= stolen_block
+            unit.block_point += stolen_block
+        if is_super and "龙尊权能" in unit.flags:
+            unit.add_status(
+                StatusInstance(
+                    name="元素变化·进攻",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                    applied_before_cast=True,
+                )
+            )
+
+    def on_after_cast(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        results: List["HitResult"],
+    ) -> None:
+        super().on_after_cast(engine, unit, is_super, results)
+        if not is_super:
+            return
+
+        soul = engine.souls.get(unit.team_id)
+        spirit_owner = next(
+            (ally for ally in engine.sides[unit.team_id].units
+             if soul is not None and ally.uid == soul.owner_uid and ally.alive),
+            None,
+        )
+        if spirit_owner is not None and spirit_owner.base_role() in ("神平衡", "神盾"):
+            spirit_owner.shield_att += unit.base_hp_max
+        if spirit_owner is not None and spirit_owner.base_role() in ("神攻", "神速"):
+            spirit_owner.add_status(
+                StatusInstance(
+                    name="全伤提升",
+                    value=6600,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                )
+            )
+
+        if "命运领域·降" in unit.flags:
+            key = f"buxiu_descent_activated_r{engine.current_big_round}"
+            if not unit.skill_budgets.get(key, 0):
+                unit.skill_budgets[key] = 1
+                unit.skill_budgets["buxiu_descent_pending"] = 1
+                unit.skill_budgets["buxiu_descent_skip_uid"] = unit.uid
+
+    def on_team_cast_completed(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        actor: Unit,
+        is_super: bool,
+    ) -> None:
+        if not unit.skill_budgets.get("buxiu_descent_pending", 0):
+            return
+        if unit.skill_budgets.pop("buxiu_descent_skip_uid", None) == actor.uid:
+            return
+        soul = engine.souls.get(unit.team_id)
+        if soul is None or soul.owner_uid != actor.uid or not actor.alive:
+            return
+
+        soul_points = soul.points
+        engine.add_soul(1 - unit.team_id, -soul_points,
+                        f"{unit.name}命运领域·降降低敌魂")
+        soul.force_trigger_pending += 1
+        soul.sealed_enemy_turns = 0
+        actor.add_status(
+            StatusInstance(
+                name="命运骤临",
+                tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos",
+            )
+        )
+        unit.skill_budgets["buxiu_descent_pending"] = 0
+
+    def on_owner_death(self, engine: "BattleEngine", unit: Unit) -> None:
+        if ("气运纵横" not in unit.flags or unit.alive
+                or unit.skill_budgets.get("buxiu_descent_revives", 0) >= 3
+                or unit.crit_rate < 0.30):
+            return
+        unit.skill_budgets["buxiu_descent_revives"] = unit.skill_budgets.get(
+            "buxiu_descent_revives", 0
+        ) + 1
+        unit.crit_rate -= 0.30
+        unit.apply_heal(
+            unit.base_hp_max * 0.45,
+            is_revive=True,
+            revive_tier=EffectTier.LINGCHU,
+            cleanses_no_heal=True,
+            revive_source="气运纵横",
+        )
+
+
+def get_bwiki_auto_handler(cname: str, *, race_id: Optional[int] = None) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
-    if clean in _AUTO_HANDLER_CACHE:
-        return _AUTO_HANDLER_CACHE[clean]
+    cache_key = f"{clean}:race{race_id}" if race_id is not None else clean
+    if cache_key in _AUTO_HANDLER_CACHE:
+        return _AUTO_HANDLER_CACHE[cache_key]
     pets = _load_bwiki()
     entry = pets.get(clean)
     if not entry:
@@ -1357,6 +1497,8 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
         "寂夜御影·月影王": MoonShadowAutoHandler,
         "惊魂幻戏·魔术师": MagicianAutoHandler,
     }.get(clean, BwikiAutoHandler)
+    if race_id == 6586:
+        handler_type = BuxiuDescentAutoHandler
     h = handler_type(clean, entry)
-    _AUTO_HANDLER_CACHE[clean] = h
+    _AUTO_HANDLER_CACHE[cache_key] = h
     return h

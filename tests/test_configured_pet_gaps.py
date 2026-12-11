@@ -4,7 +4,7 @@ from engine.damage import HitResult
 from engine.models import StatusInstance, Unit
 from engine.runner import BattleEngine
 from engine.soul import SoulState, get_resonance_rule
-from engine.skills.bwiki_auto import BwikiAutoHandler
+from engine.skills.bwiki_auto import BwikiAutoHandler, get_bwiki_auto_handler
 from engine.skills.registry import get_handler_for_unit
 
 
@@ -460,6 +460,95 @@ class TestMagician6527ConfiguredEffects(unittest.TestCase):
         hit = engine.log.steps[-1].hits[0]
         self.assertIn("属性克制×1.5", hit.log)
         self.assertFalse(actor.has_status("魔术变幻"))
+
+
+class TestBuxiuDescent6586ConfiguredEffects(unittest.TestCase):
+    def test_race_specific降_form_has_600_row_damage_without_changing_other_forms(self):
+        actor = make_unit(121, 0, "无尽天命·我自不休", 6586)
+        enemies = [make_unit(122 + i, 1, f"敌人{i}", 9100 + i, x=i, y=1) for i in range(3)]
+        engine = BattleEngine(
+            [actor], enemies,
+            soul0=SoulState(0, get_resonance_rule(220483)),
+            soul1=SoulState(1, get_resonance_rule(220489)),
+        )
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+        spec = handler.get_skill_spec(engine, actor, True)
+
+        self.assertEqual(type(handler).__name__, "BuxiuDescentAutoHandler")
+        self.assertEqual((spec.mult_pct, spec.total_share, spec.target_mode, spec.target_count),
+                         (600, True, "row", 2))
+        self.assertEqual(len(handler.select_targets(engine, actor, True, spec, engine.sides[1])), 2)
+        self.assertEqual(get_bwiki_auto_handler(actor.name).super_spec.mult_pct, 400)
+
+    def test_configured_super_support_targets_only_current_soul_owner_role(self):
+        actor = make_unit(126, 0, "无尽天命·我自不休", 6586, hp_max=2_000_000)
+        owner = make_unit(127, 0, "神通神盾", 9101, role="神盾")
+        enemy = make_unit(128, 1, "敌人", 9102)
+        engine = BattleEngine(
+            [actor, owner], [enemy],
+            soul0=SoulState(0, get_resonance_rule(220483), owner_uid=owner.uid),
+            soul1=SoulState(1, get_resonance_rule(220489)),
+        )
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+
+        handler.on_battle_enter(engine, actor)
+        handler.on_after_cast(engine, actor, True, [])
+
+        self.assertEqual(owner.shield_att, actor.base_hp_max)
+        self.assertFalse(any(s.name == "全伤提升" for s in owner.statuses))
+
+        owner.role = "神攻"
+        engine.souls[0].owner_uid = owner.uid
+        handler.on_after_cast(engine, actor, True, [])
+        self.assertEqual(sum(s.value for s in owner.statuses if s.name == "全伤提升"), 6600)
+
+    def test_descent_forces_next_soul_owner_trigger_once_per_big_round(self):
+        actor = make_unit(131, 0, "无尽天命·我自不休", 6586)
+        actor.flags.add("龙尊权能")
+        owner = make_unit(132, 0, "己阵通灵师", 9103, role="神平衡")
+        enemy = make_unit(133, 1, "敌人", 9104, hp=20_000_000, hp_max=20_000_000)
+        own_soul = SoulState(0, get_resonance_rule(220483), points=4,
+                             sealed_enemy_turns=2, owner_uid=owner.uid)
+        enemy_soul = SoulState(1, get_resonance_rule(220489), points=9)
+        engine = BattleEngine([actor, owner], [enemy], soul0=own_soul, soul1=enemy_soul)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+        handler.on_battle_enter(engine, actor)
+
+        handler.on_after_cast(engine, actor, True, [])
+        handler.on_after_cast(engine, actor, True, [])
+        self.assertEqual(actor.skill_budgets["buxiu_descent_pending"], 1)
+        engine._execute_cast(owner, fbs=False)
+
+        self.assertEqual(enemy_soul.points, 5)
+        self.assertEqual(own_soul.force_trigger_pending, 1)
+        self.assertTrue(own_soul.can_trigger())
+        self.assertEqual(own_soul.sealed_enemy_turns, 0)
+        self.assertTrue(owner.has_status("命运骤临"))
+
+        engine._try_trigger_resonance_chain()
+        self.assertEqual(own_soul.triggered, 1)
+        self.assertEqual(own_soul.force_trigger_pending, 0)
+        self.assertFalse(owner.has_status("命运骤临"))
+
+    def test_qiyun_zongheng_death_revive_has_three_use_cap(self):
+        actor = make_unit(136, 0, "无尽天命·我自不休", 6586, hp=0, hp_max=1_000_000)
+        actor.flags.add("气运纵横")
+        actor.crit_rate = 1.00
+        enemy = make_unit(137, 1, "敌人", 9105)
+        engine = make_engine(actor, enemy)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+
+        for _ in range(3):
+            actor.hp = 0
+            handler.on_owner_death(engine, actor)
+
+        self.assertEqual(actor.skill_budgets["buxiu_descent_revives"], 3)
+        self.assertEqual(actor.hp, 450_000)
+        self.assertAlmostEqual(actor.crit_rate, 0.10)
+
+        actor.hp = 0
+        handler.on_owner_death(engine, actor)
+        self.assertEqual(actor.hp, 0)
 
 
 if __name__ == "__main__":

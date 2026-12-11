@@ -55,6 +55,7 @@ class SoulState:
     owner_uid: Optional[int] = None
     counter_mult_acc: float = 0.0
     log: List[str] = field(default_factory=list)
+    force_trigger_pending: int = 0
 
     def add(self, delta: int, reason: str = "") -> int:
         old = self.points
@@ -64,15 +65,16 @@ class SoulState:
         return self.points
 
     def can_trigger(self) -> bool:
-        if self.sealed_enemy_turns > 0:
-            return False
         if self.rule.times is not None and self.triggered >= self.rule.times:
             return False
-        return self.points >= self.rule.threshold
+        if self.sealed_enemy_turns > 0 and self.force_trigger_pending <= 0:
+            return False
+        return self.force_trigger_pending > 0 or self.points >= self.rule.threshold
 
     def consume_for_trigger(self) -> int:
         old = self.points
         self.points = 0  # R53: 超门槛触发后全部清零
+        self.force_trigger_pending = max(0, self.force_trigger_pending - 1)
         self.triggered += 1
         self.log.append(f"T{self.team_id} 触发通灵[{self.rule.name}] 魂 {old}->0 (第{self.triggered}次)")
         return old

@@ -243,6 +243,11 @@ def get_handler_for_unit(race_id: int, name: str = "") -> SkillHandler:
     official_id = int(official["种族ID"]) if official and str(official.get("种族ID", "")).isdigit() else race_id
     official_name = re.sub(r"^\[[^\]]+\]", "", str(official.get("名称", ""))).strip() if official else ""
 
+    if race_id == 6586:
+        auto_h = get_bwiki_auto_handler(official_name or name, race_id=6586)
+        if auto_h is not None:
+            return auto_h
+
     # Name-only inputs can still resolve to a registered official skin/base ID.
     if official_id in REGISTRY:
         return REGISTRY[official_id]
