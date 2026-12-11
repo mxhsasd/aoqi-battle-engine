@@ -94,22 +94,29 @@ class TestYinzhi6722RoundResources(unittest.TestCase):
         actor = make_unit(31, 0, "[灵初]乐律神音·音织", 6722, hp_max=4503)
         enemy = make_unit(32, 1, "敌人", 9000)
         engine = make_engine(actor, enemy)
-        handler = get_handler_for_unit(actor.race_id, actor.name)
 
         engine._phase_battle_enter()
         self.assertEqual(actor.flat_reduce, 4500)
         self.assertEqual(actor.shield_att, 0)
         self.assertEqual(actor.block_point, 0)
+        actor.shield_att = 123
 
         for big_round in (1, 2, 3):
-            handler.on_big_round_start(engine, actor, big_round)
+            engine._phase_big_round_start(big_round)
 
-        self.assertEqual(actor.shield_att, 4050)
+        self.assertEqual(actor.shield_att, 123 + 4050)
         self.assertEqual(actor.block_point, 1200)
 
-        handler.on_big_round_start(engine, actor, 4)
-        self.assertEqual(actor.shield_att, 4050)
+        engine._phase_big_round_start(4)
+        self.assertEqual(actor.shield_att, 123 + 4050)
         self.assertEqual(actor.block_point, 1200)
+
+    def test_old_trial_identity_does_not_inherit_the_native_override(self):
+        actor = make_unit(33, 0, "[灵初]乐律神音·音织(旧)", 7430)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+
+        self.assertNotEqual(type(handler).__name__, "YinzhiAutoHandler")
+        self.assertFalse(hasattr(handler, "round_resource_uses"))
 
 
 class TestYishi6996ConfiguredImmunity(unittest.TestCase):
