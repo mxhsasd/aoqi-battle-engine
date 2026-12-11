@@ -1,7 +1,7 @@
 import unittest
 
 from engine.damage import HitResult
-from engine.models import Unit
+from engine.models import StatusInstance, Unit
 from engine.runner import BattleEngine
 from engine.soul import SoulState, get_resonance_rule
 from engine.skills.bwiki_auto import BwikiAutoHandler
@@ -143,6 +143,92 @@ class TestYishi6996ConfiguredImmunity(unittest.TestCase):
 
         self.assertEqual(self.engine.souls[0].points, 4)
         self.assertEqual(self.actor.skill_budgets["bwiki_passive_immune_soul_uses"], 2)
+
+
+class TestAlois6618ConfiguredEffects(unittest.TestCase):
+    def setUp(self):
+        self.actor = make_unit(51, 0, "[灵初]堕王残冕·阿洛伊斯", 6618)
+        self.enemy = make_unit(52, 1, "敌人", 9000)
+        self.handler = get_handler_for_unit(self.actor.race_id, self.actor.name)
+
+    def test_super_applies_two_six_turn_effects_before_cast(self):
+        engine = make_engine(self.actor, self.enemy)
+
+        self.handler.on_before_cast(engine, self.actor, False, [])
+        self.assertFalse(self.actor.statuses)
+        self.handler.on_before_cast(engine, self.actor, True, [])
+        self.assertEqual(
+            {(s.name, s.value, s.remaining_turns, s.timing_unit, s.applied_before_cast)
+             for s in self.actor.statuses},
+            {
+                ("伤害提升", 0.5, 6, "own_full_turn", True),
+                ("受伤降低", 0.5, 6, "own_full_turn", True),
+            },
+        )
+
+        for _ in range(5):
+            engine._tick_statuses_on_full_turn_end(0)
+        self.assertTrue(all(s.remaining_turns == 1 for s in self.actor.statuses))
+        engine._tick_statuses_on_full_turn_end(0)
+        self.assertFalse(self.actor.statuses)
+
+    def test_entry_targets_no_more_than_four_unambiguous_balance_allies(self):
+        allies = [
+            make_unit(53, 0, "已死亡队友", 9001, hp=0, role="神平衡"),
+            make_unit(54, 0, "未入场契约队友", 9002, role="神平衡"),
+            make_unit(55, 0, "强化不足队友", 9003, role="神平衡"),
+            make_unit(56, 0, "强化充足队友", 9004, role="神平衡"),
+            make_unit(57, 0, "追击虚影", 9005, role="神平衡"),
+        ]
+        allies[0].enhance_point = 88
+        allies[1].is_contract = True
+        allies[1].summoned_entered = False
+        allies[1].enhance_point = 88
+        allies[2].enhance_point = 87
+        allies[3].enhance_point = 176
+        allies[4].is_phantom = True
+        engine = BattleEngine([self.actor, *allies], [self.enemy])
+
+        self.handler.on_battle_enter(engine, self.actor)
+        self.handler.on_battle_enter(engine, self.actor)
+
+        self.assertTrue(any(s.name == "伤害提升" for s in allies[0].statuses))
+        self.assertTrue(any(s.name == "伤害提升" for s in allies[1].statuses))
+        self.assertFalse(any(s.name == "伤害提升" for s in allies[2].statuses))
+        self.assertTrue(any(s.name == "伤害提升" for s in allies[3].statuses))
+        self.assertFalse(any(s.name == "伤害提升" for s in allies[4].statuses))
+        self.assertEqual((allies[0].enhance_point, allies[1].enhance_point,
+                          allies[2].enhance_point, allies[3].enhance_point),
+                         (0, 0, 87, 88))
+
+    def test_entry_defers_when_last_four_selection_requires_unknown_order(self):
+        allies = [
+            make_unit(60 + i, 0, f"神平衡{i}", 9100 + i, role="神平衡")
+            for i in range(5)
+        ]
+        engine = BattleEngine([self.actor, *allies], [self.enemy])
+
+        self.handler.on_battle_enter(engine, self.actor)
+
+        self.assertTrue(all(not ally.statuses for ally in allies))
+        self.assertTrue(all(ally.enhance_point == 220 for ally in allies))
+
+    def test_entry_boost_is_removed_only_below_thirty_percent(self):
+        ally = make_unit(70, 0, "神平衡", 9100, role="神平衡")
+        engine = BattleEngine([self.actor, ally], [self.enemy])
+        self.handler.on_battle_enter(engine, self.actor)
+        sourced = next(s for s in ally.statuses if s.name == "伤害提升")
+        ally.add_status(StatusInstance(name="伤害提升", value=0.1))
+        hit = HitResult("敌人", self.actor.name, 200, to_hp=1, target_uid=self.actor.uid)
+
+        self.actor.hp = 300_000
+        self.handler.on_being_hit(engine, self.actor, self.enemy, hit, False)
+        self.assertIn(sourced, ally.statuses)
+
+        self.actor.hp = 299_999
+        self.handler.on_being_hit(engine, self.actor, self.enemy, hit, False)
+        self.assertNotIn(sourced, ally.statuses)
+        self.assertEqual(sum(s.value for s in ally.statuses if s.name == "伤害提升"), 0.1)
 
 
 if __name__ == "__main__":

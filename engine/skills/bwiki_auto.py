@@ -807,6 +807,98 @@ class YinzhiAutoHandler(BwikiAutoHandler):
         unit.block_point += self.round_block_power
 
 
+class AloisAutoHandler(BwikiAutoHandler):
+    """堕王残冕·阿洛伊斯的付费入场增伤和超杀前状态。"""
+
+    ENTRY_BOOST_SOURCE = "native-926618-entry"
+
+    def __init__(self, cname: str, entry: Dict[str, Any]) -> None:
+        super().__init__(cname, entry)
+        m_super = re.search(
+            r"出手前[^；;。]*?\[伤害提升·(\d+)%\]与\[受伤降低·(\d+)%\]"
+            r"（持续(\d+)个己阵完整回合）",
+            self.super_safe,
+        )
+        self.super_pre_atk_boost = float(m_super.group(1)) / 100.0 if m_super else 0.0
+        self.super_pre_dmg_red = float(m_super.group(2)) / 100.0 if m_super else 0.0
+        self.super_pre_turns = int(m_super.group(3)) if m_super else 0
+        m_entry_buff = re.search(
+            r"最后的?4位神平衡[^；;。]*?获得\[伤害提升·(\d+)%\]"
+            r"[^；;。]*?消耗(\d+)点\[强化之力\]",
+            self.passive_safe,
+        )
+        self.entry_ally_boost = float(m_entry_buff.group(1)) / 100.0 if m_entry_buff else 0.0
+        self.entry_strengthen_cost = float(m_entry_buff.group(2)) if m_entry_buff else 0.0
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        super().on_battle_enter(engine, unit)
+        if unit.skill_budgets.get("alois_entry_boost_done", 0):
+            return
+        unit.skill_budgets["alois_entry_boost_done"] = 1
+        candidates = [
+            ally for ally in engine.sides[unit.team_id].units
+            if ally.uid != unit.uid
+            and not ally.is_phantom
+            and ally.base_role() == "神平衡"
+        ]
+        if len(candidates) > 4:
+            return
+        for ally in candidates:
+            ally.add_status(
+                StatusInstance(
+                    name="伤害提升",
+                    value=self.entry_ally_boost,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    source_unit_id=unit.uid,
+                    source_team_id=unit.team_id,
+                    meta={"source": self.ENTRY_BOOST_SOURCE},
+                ),
+                enhance_cost=self.entry_strengthen_cost,
+                allow_while_dead=True,
+            )
+
+    def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool,
+                       targets: List[Unit]) -> None:
+        super().on_before_cast(engine, unit, is_super, targets)
+        if not is_super or self.super_pre_turns <= 0:
+            return
+        for name, value in (
+            ("伤害提升", self.super_pre_atk_boost),
+            ("受伤降低", self.super_pre_dmg_red),
+        ):
+            if value > 0:
+                unit.add_status(
+                    StatusInstance(
+                        name=name,
+                        value=value,
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_pos",
+                        remaining_turns=self.super_pre_turns,
+                        timing_unit="own_full_turn",
+                        applied_before_cast=True,
+                    )
+                )
+
+    def on_being_hit(self, engine: "BattleEngine", unit: Unit, attacker: Unit,
+                     hit_res: "HitResult", is_super: bool) -> None:
+        super().on_being_hit(engine, unit, attacker, hit_res, is_super)
+        if (unit.skill_budgets.get("alois_entry_boost_removed", 0)
+                or hit_res.to_hp <= 0
+                or unit.hp >= unit.hp_max * 0.30):
+            return
+        unit.skill_budgets["alois_entry_boost_removed"] = 1
+        for ally in engine.sides[unit.team_id].units:
+            ally.statuses = [
+                status for status in ally.statuses
+                if not (
+                    status.name == "伤害提升"
+                    and status.source_unit_id == unit.uid
+                    and status.meta.get("source") == self.ENTRY_BOOST_SOURCE
+                )
+            ]
+
+
 class TianquanAutoHandler(BwikiAutoHandler):
     """御鼎龙尊·圣主: contract effects and the delayed Tianquan clause."""
 
@@ -1091,6 +1183,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
         "溯游忆梦·弥梦离": MimengliAutoHandler,
         "溯游洄梦·弥梦离": MimengliAutoHandler,
         "乐律神音·音织": YinzhiAutoHandler,
+        "堕王残冕·阿洛伊斯": AloisAutoHandler,
         "御鼎龙尊·圣主": TianquanAutoHandler,
         "因缘自渡·满月": FullmoonAutoHandler,
         "执御次元·龙尊": DimensionAutoHandler,
