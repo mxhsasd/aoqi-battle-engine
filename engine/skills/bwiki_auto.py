@@ -265,6 +265,8 @@ class BwikiAutoHandler(SkillHandler):
         self.super_drop_soul = int(m_soul.group(1)) if m_soul else 0
         m_gsoul = re.search(r"获得(\d+)点通灵之魂", self.super_safe)
         self.super_gain_soul = int(m_gsoul.group(1)) if m_gsoul else 0
+        m_absorb_soul = re.search(r"吸收敌阵(\d+)点通灵之魂", self.super_safe)
+        self.super_absorb_soul = int(m_absorb_soul.group(1)) if m_absorb_soul else 0
 
         m_sbp = re.search(r"(\d+)点\[格挡之力\]", self.super_safe)
         self.super_block_point = float(m_sbp.group(1)) if m_sbp else 0.0
@@ -596,6 +598,16 @@ class BwikiAutoHandler(SkillHandler):
 
         if not is_super:
             return
+        if self.super_absorb_soul > 0:
+            enemy_soul = engine.souls.get(1 - unit.team_id)
+            own_soul = engine.souls.get(unit.team_id)
+            if enemy_soul is not None and own_soul is not None:
+                before = enemy_soul.points
+                engine.add_soul(1 - unit.team_id, -self.super_absorb_soul,
+                                f"{unit.name}吸收敌阵魂")
+                absorbed = before - enemy_soul.points
+                if absorbed > 0:
+                    engine.add_soul(unit.team_id, absorbed, f"{unit.name}吸收敌阵魂")
         used = unit.skill_budgets.get("bwiki_super_cnt", 0)
         if used < self.super_limit:
             unit.skill_budgets["bwiki_super_cnt"] = used + 1
