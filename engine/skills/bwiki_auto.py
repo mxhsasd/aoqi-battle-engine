@@ -808,6 +808,129 @@ class TianquanAutoHandler(BwikiAutoHandler):
             engine.grant_combo(attack_contracts[0], source_id=unit.uid)
 
 
+class FullmoonAutoHandler(BwikiAutoHandler):
+    """因缘标记、因缘之力及满月自身的入场/超杀条件。"""
+
+    _MARK_TARGET_ROLES = {"神召唤师", "超级英雄"}
+    _MARK_TARGET_NAMES = ("金玉", "药郎", "青云")
+
+    @classmethod
+    def _is_mark_target(cls, unit: Unit) -> bool:
+        if not unit.alive or unit.is_contract or unit.is_envoy or unit.race_id == 7356:
+            return False
+
+        from ..data_loader import lookup_pet_stats
+
+        stats = lookup_pet_stats(unit.race_id, unit.name) or {}
+        canonical = str(stats.get("canonical_name") or _strip_prefix(unit.name))
+        entry = _load_bwiki().get(canonical, {})
+        secondary_role = str((entry.get("info") or {}).get("职业2", ""))
+        if secondary_role in cls._MARK_TARGET_ROLES:
+            return True
+        return "灵初" in unit.name and any(name in canonical for name in cls._MARK_TARGET_NAMES)
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        if unit.skill_budgets.get("fullmoon_entry_done", 0):
+            return
+        super().on_battle_enter(engine, unit)
+
+        base_crit = unit.base_crit_rate if unit.base_crit_rate is not None else unit.crit_rate
+        if base_crit >= 1.40:
+            unit.skill_budgets["fullmoon_entry_crit_charges"] = 2
+        unit.add_status(
+            StatusInstance(
+                name="隐身",
+                tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos",
+                remaining_turns=1,
+                timing_unit="big_round",
+            )
+        )
+
+        marked = []
+        for ally in engine.sides[unit.team_id].units:
+            if self._is_mark_target(ally):
+                marked.append(ally.uid)
+                if not ally.has_status("因缘果报"):
+                    ally.add_status(
+                        StatusInstance(
+                            name="因缘果报",
+                            tier=EffectTier.LINGCHU,
+                            polarity="lingchu_pos",
+                            source_unit_id=unit.uid,
+                            source_team_id=unit.team_id,
+                        )
+                    )
+        unit.entry_snapshot["fullmoon_marked_uids"] = marked
+        unit.skill_budgets["fullmoon_entry_done"] = 1
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        spec = super().get_skill_spec(engine, unit, is_super)
+        if not is_super or unit.skill_budgets.get("fullmoon_fate_power", 0) <= 0:
+            return spec
+
+        unit.skill_budgets["fullmoon_fate_power"] -= 1
+        spec = copy.copy(spec)
+        if engine.rng.random() < 0.40:
+            spec.instant_kill_flat = max(spec.instant_kill_flat, 3_999_999.0)
+        else:
+            unit.skill_budgets["fullmoon_fate_crit_pending"] = (
+                unit.skill_budgets.get("fullmoon_fate_crit_pending", 0) + 1
+            )
+        return spec
+
+    def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
+        super().on_before_cast(engine, unit, is_super, targets)
+
+        if unit.skill_budgets.get("fullmoon_entry_crit_charges", 0) > 0:
+            unit.skill_budgets["fullmoon_entry_crit_charges"] -= 1
+            unit.add_status(
+                StatusInstance(
+                    name="暴击蓄力",
+                    value=1.0,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                    applied_before_cast=True,
+                )
+            )
+
+        fate_crit = unit.skill_budgets.get("fullmoon_fate_crit_pending", 0)
+        if fate_crit > 0:
+            unit.skill_budgets["fullmoon_fate_crit_pending"] = fate_crit - 1
+            unit.add_status(
+                StatusInstance(
+                    name="暴击蓄力",
+                    value=0.5,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                    applied_before_cast=True,
+                )
+            )
+
+        if not is_super:
+            return
+        marked_uids = unit.entry_snapshot.get("fullmoon_marked_uids", [])
+        if not marked_uids:
+            return
+        own_units = {ally.uid: ally for ally in engine.sides[unit.team_id].units}
+        if all(uid not in own_units or not own_units[uid].alive for uid in marked_uids):
+            unit.add_status(
+                StatusInstance(
+                    name="暴击蓄力",
+                    value=1.0,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                    applied_before_cast=True,
+                )
+            )
+
+
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
     if clean in _AUTO_HANDLER_CACHE:
@@ -820,6 +943,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
         "溯游忆梦·弥梦离": MimengliAutoHandler,
         "溯游洄梦·弥梦离": MimengliAutoHandler,
         "御鼎龙尊·圣主": TianquanAutoHandler,
+        "因缘自渡·满月": FullmoonAutoHandler,
     }.get(clean, BwikiAutoHandler)
     h = handler_type(clean, entry)
     _AUTO_HANDLER_CACHE[clean] = h

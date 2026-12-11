@@ -481,13 +481,27 @@ def on_after_hit(engine: "BattleEngine", tgt: Unit, hit: bool) -> None:
 
 
 def on_death(engine: "BattleEngine", dead: Unit) -> None:
-    if not dead.has_status(MARK):
-        return
-    for u in engine.sides[dead.team_id].alive_units():
-        if u is not dead and u.x == dead.x:
-            u.add_status(StatusInstance(MARK_SPREAD, value=0.60, tier=EffectTier.LINGCHU,
-                                        polarity="lingchu_neg", remaining_turns=2,
-                                        timing_unit="hits"))
+    if dead.has_status(MARK):
+        for u in engine.sides[dead.team_id].alive_units():
+            if u is not dead and u.x == dead.x:
+                u.add_status(StatusInstance(MARK_SPREAD, value=0.60, tier=EffectTier.LINGCHU,
+                                            polarity="lingchu_neg", remaining_turns=2,
+                                            timing_unit="hits"))
+
+    karma_marks = [status for status in dead.statuses if status.name == "因缘果报"]
+    for mark in karma_marks:
+        if mark.source_unit_id is None:
+            continue
+        source_team = mark.source_team_id if mark.source_team_id is not None else dead.team_id
+        owner = next(
+            (u for u in engine.sides[source_team].units if u.uid == mark.source_unit_id),
+            None,
+        )
+        if owner is not None:
+            owner.skill_budgets["fullmoon_fate_power"] = (
+                owner.skill_budgets.get("fullmoon_fate_power", 0) + 1
+            )
+        dead.statuses.remove(mark)
 
 
 def anti_crit_penalty(tgt: Unit) -> float:
