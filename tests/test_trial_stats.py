@@ -6,6 +6,7 @@ from engine.models import DamageKind,Unit
 from engine.trial_stats import load_trial_builds,calculate_trial_build,trial_damage_reduction
 from engine.profiles import apply_profile
 from engine.data_loader import load_battle_from_replay
+from engine.replay_compare import compare_bundle
 from engine.runner import BattleEngine
 from engine.skills.core_pets import DuolaHandler
 
@@ -19,6 +20,18 @@ class TrialBuildTests(unittest.TestCase):
         builds=load_trial_builds(True)
         self.assertAlmostEqual(trial_damage_reduction(builds['7616']),0.23)
         self.assertEqual(trial_damage_reduction(builds['7319']),0.0)
+
+    def test_trial_loader_profile_survives_default_replay_comparison(self):
+        fixture = str(Path(__file__).parent/'fixtures/trial_zhengyi_duola.json')
+        bundle = load_battle_from_replay(fixture, trial=True)
+
+        result = compare_bundle(bundle, 42)
+
+        self.assertEqual(result['profile']['stats_source'], 'swf_lingchu_set3')
+        self.assertEqual(result['profile']['duola_rules'], 'local_legacy')
+        self.assertTrue(result['profile']['trial_damage_pool'])
+        self.assertTrue(all('trial_damage_pool' in unit.flags
+                            for unit in bundle.team0_units + bundle.team1_units))
 
     def test_trial_hero_star_and_badge_reductions_share_trial_damage_pool(self):
         attacker=Unit(1,7605,'[灵初]Vespera',0,0,0,attr='22',atk=1_068_781,patk=1_068_781,

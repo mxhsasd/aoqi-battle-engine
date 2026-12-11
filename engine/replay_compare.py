@@ -139,8 +139,11 @@ def first_divergence(expected, actual, tolerance=1.0):
 def compare_bundle(bundle, seed=42, profile=None):
     import random
     from .profiles import apply_profile
-    selected = apply_profile(bundle, profile if profile is not None else {
-        "label": "哆啦采用2026年6月重做规则；未确认配装", "duola_rules": "june_2026"})
+    selected_profile = profile if profile is not None else getattr(bundle, "applied_profile", None)
+    if selected_profile is None:
+        selected_profile = {
+            "label": "哆啦采用2026年6月重做规则；未确认配装", "duola_rules": "june_2026"}
+    selected = apply_profile(bundle, selected_profile)
     units = bundle.team0_units + bundle.team1_units
     coverage = Counter()
     missing = []

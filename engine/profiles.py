@@ -177,4 +177,5 @@ def apply_profile(bundle, profile):
     for key, value in p.get('resist_overrides', {}).items():
         roster[key].resist_point = float(value)
         roster[key].resist_base = float(value)
+    bundle.applied_profile = copy.deepcopy(p)
     return p

@@ -451,6 +451,7 @@ class ReplayBundle:
     raw_br: Dict[str, Any]
     challenge: Optional[ChallengeRule] = None
     hero_skills: Dict[int, int] = field(default_factory=dict)  # 战报 players[0].hs
+    applied_profile: Optional[Dict[str, Any]] = None
 
 
 def _estimate_base_hp(raw_unit: Dict[str, Any], hero_count: int) -> float:
