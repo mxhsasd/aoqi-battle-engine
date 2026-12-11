@@ -1,5 +1,6 @@
 import unittest
 
+from engine.damage import HitResult
 from engine.models import Unit
 from engine.runner import BattleEngine
 from engine.soul import SoulState, get_resonance_rule
@@ -59,6 +60,39 @@ class TestBogaqiu7342ConfiguredAbsorb(unittest.TestCase):
 
         self.assertEqual(engine.souls[0].points, 4)
         self.assertEqual(engine.souls[1].points, 0)
+
+
+class TestKaya7217ConfiguredSoulMechanics(unittest.TestCase):
+    def setUp(self):
+        self.actor = make_unit(21, 0, "[灵初]森域灵汐·卡雅", 7217)
+        self.enemy = make_unit(22, 1, "敌人", 9000)
+        self.engine = make_engine(self.actor, self.enemy, own_soul=1, enemy_soul=10)
+        self.handler = get_handler_for_unit(self.actor.race_id, self.actor.name)
+
+    def test_super_absorbs_two_enemy_souls(self):
+        self.handler.on_after_cast(self.engine, self.actor, True, [])
+
+        self.assertEqual(self.engine.souls[0].points, 3)
+        self.assertEqual(self.engine.souls[1].points, 8)
+
+    def test_received_damage_drops_enemy_soul_three_times(self):
+        hit = HitResult("敌人", self.actor.name, 200, to_hp=1, target_uid=self.actor.uid)
+
+        for _ in range(4):
+            self.handler.on_being_hit(self.engine, self.actor, self.enemy, hit, False)
+
+        self.assertEqual(self.engine.souls[1].points, 4)
+        self.assertEqual(self.actor.skill_budgets["bwiki_received_drop_soul_uses"], 3)
+
+    def test_miss_or_zero_damage_does_not_consume_received_soul_use(self):
+        no_damage = HitResult("敌人", self.actor.name, 200, target_uid=self.actor.uid)
+        miss = HitResult("敌人", self.actor.name, 200, dodged=True, target_uid=self.actor.uid)
+
+        self.handler.on_being_hit(self.engine, self.actor, self.enemy, no_damage, False)
+        self.handler.on_being_hit(self.engine, self.actor, self.enemy, miss, False)
+
+        self.assertEqual(self.engine.souls[1].points, 10)
+        self.assertNotIn("bwiki_received_drop_soul_uses", self.actor.skill_budgets)
 
 
 if __name__ == "__main__":

@@ -271,6 +271,21 @@ class BwikiAutoHandler(SkillHandler):
         m_sbp = re.search(r"(\d+)点\[格挡之力\]", self.super_safe)
         self.super_block_point = float(m_sbp.group(1)) if m_sbp else 0.0
 
+        m_received_soul = re.search(
+            r"受到伤害后[^；;。]*?降低敌阵(\d+)点通灵之魂",
+            self.passive_safe,
+        )
+        self.received_drop_soul = int(m_received_soul.group(1)) if m_received_soul else 0
+        m_received_soul_uses = re.search(
+            r"受到伤害后[^；;。]*?降低敌阵\d+点通灵之魂[^；;。]*?可触发(\d+)次",
+            self.passive_safe,
+        )
+        self.received_drop_soul_uses = (
+            int(m_received_soul_uses.group(1))
+            if m_received_soul_uses
+            else None
+        )
+
         self.super_hide = "获得[隐身]" in self.super_safe
         self.super_immunity = 1 if "获得[免疫]" in self.super_safe else 0
         self.super_no_damage = 1 if "获得[免伤]" in self.super_safe else 0
@@ -421,6 +436,15 @@ class BwikiAutoHandler(SkillHandler):
 
     def on_being_hit(self, engine: "BattleEngine", unit: Unit, attacker: Unit,
                      hit_res: "HitResult", is_super: bool) -> None:
+        if (self.received_drop_soul > 0 and not hit_res.dodged
+                and (hit_res.to_hp > 0 or hit_res.absorbed_att > 0 or hit_res.absorbed_bb > 0)):
+            key = "bwiki_received_drop_soul_uses"
+            used = unit.skill_budgets.get(key, 0)
+            if self.received_drop_soul_uses is None or used < self.received_drop_soul_uses:
+                engine.add_soul(1 - unit.team_id, -self.received_drop_soul,
+                                f"{unit.name}受伤降魂")
+                unit.skill_budgets[key] = used + 1
+
         if (self.crisis_signal_uses <= 0
                 or (hit_res.to_hp <= 0 and hit_res.absorbed_att <= 0)):
             return
