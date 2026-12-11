@@ -206,6 +206,8 @@ class BwikiAutoHandler(SkillHandler):
         self.enter_crit_mult = sum(x / 100.0 for x in _self_effect_values(self.passive_safe, r"\[暴伤提升·(\d+)%\]"))
         m_sup = re.search(r"\[生命补给·(\d+)%\]", self.passive_safe)
         self.enter_hp_supply_pct = float(m_sup.group(1)) / 100.0 if m_sup else 0.0
+        m_supply_rounds = re.search(r"前(\d+)个大回合开始时", self.passive_safe)
+        self.enter_hp_supply_last_round = int(m_supply_rounds.group(1)) if m_supply_rounds else None
 
         m_hp = re.search(r"生命值?与生命上限提升(\d+)%", self.passive_safe)
         self.enter_hp_pct = float(m_hp.group(1)) / 100.0 if m_hp else 0.0
@@ -379,7 +381,9 @@ class BwikiAutoHandler(SkillHandler):
                 and own_contract_units(engine, unit)):
             # _run_full_turn 开头会清空连携队列，先挂起，到己阵下个完整回合开始时再入队
             unit.skill_budgets["round_start_combo_pending"] = 1
-        if unit.alive and big_round >= 2 and self.enter_hp_supply_pct > 0:
+        if (unit.alive and big_round >= 2 and self.enter_hp_supply_pct > 0
+                and (self.enter_hp_supply_last_round is None
+                     or big_round <= self.enter_hp_supply_last_round)):
             unit.apply_heal(unit.base_hp_max * self.enter_hp_supply_pct)
 
     @staticmethod
@@ -731,6 +735,79 @@ class MimengliAutoHandler(BwikiAutoHandler):
             )
 
 
+class TianquanAutoHandler(BwikiAutoHandler):
+    """御鼎龙尊·圣主: contract effects and the delayed Tianquan clause."""
+
+    _SHIELD_ROLES = {"神平衡", "神盾"}
+    _ATTACK_ROLES = {"神速", "神攻"}
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        super().on_battle_enter(engine, unit)
+        if unit.skill_budgets.get("tianquan_contract_entry", 0):
+            return
+
+        contracts = own_contract_units(engine, unit)
+        shield_contracts = [c for c in contracts if c.base_role() in self._SHIELD_ROLES]
+        attack_contracts = [c for c in contracts if c.base_role() in self._ATTACK_ROLES]
+        if not shield_contracts and not attack_contracts:
+            return
+
+        if shield_contracts:
+            unit.flat_reduce += 2000.0
+            for contract in shield_contracts:
+                contract.flat_reduce += 2000.0
+        if attack_contracts:
+            unit.full_boost += 2000.0
+            for contract in attack_contracts:
+                contract.full_boost += 2000.0
+        unit.skill_budgets["tianquan_contract_entry"] = 1
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        super().on_big_round_start(engine, unit, big_round)
+        if unit.alive and big_round == 1 and self.enter_hp_supply_pct > 0:
+            unit.apply_heal(unit.base_hp_max * self.enter_hp_supply_pct)
+
+    def on_after_cast(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        results: List["HitResult"],
+    ) -> None:
+        super().on_after_cast(engine, unit, is_super, results)
+        if not is_super or not unit.alive:
+            return
+
+        engine.set_focus(unit, "集中·全体", enemy_pr_turns=2)
+        if unit.skill_budgets.get("tianquan_ready", 0) == 0:
+            unit.skill_budgets["tianquan_ready"] = 1
+            unit.add_status(
+                StatusInstance(
+                    name="天权圣令",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=2,
+                    timing_unit="enemy_full_turn",
+                )
+            )
+
+    def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
+        if ended_team_id == unit.team_id or not unit.alive or unit.shield_att <= 0:
+            return
+        status = next((s for s in unit.statuses if s.name == "天权圣令"), None)
+        if status is None or status.remaining_turns != 1:
+            return
+
+        unit.statuses.remove(status)
+        contracts = own_contract_units(engine, unit)
+        shield_contracts = [c for c in contracts if c.base_role() in self._SHIELD_ROLES]
+        attack_contracts = [c for c in contracts if c.base_role() in self._ATTACK_ROLES]
+        if shield_contracts:
+            shield_contracts[0].shield_att += float(round(unit.base_hp_max * 0.50))
+        if attack_contracts:
+            engine.grant_combo(attack_contracts[0], source_id=unit.uid)
+
+
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
     if clean in _AUTO_HANDLER_CACHE:
@@ -742,6 +819,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     handler_type = {
         "溯游忆梦·弥梦离": MimengliAutoHandler,
         "溯游洄梦·弥梦离": MimengliAutoHandler,
+        "御鼎龙尊·圣主": TianquanAutoHandler,
     }.get(clean, BwikiAutoHandler)
     h = handler_type(clean, entry)
     _AUTO_HANDLER_CACHE[clean] = h
