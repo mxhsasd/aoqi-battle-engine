@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING, Any, List, Optional
 from ..models import DamageKind, EffectTier, ReviveCharge, StatusInstance, Unit, check_attr_relation
 from .registry import SkillHandler, SkillSpec, register_race
 
+SUPERDRAGON_RACE_IDS = frozenset({7170, 7171, 7173, 7175, 7177, 7256})
+
 if TYPE_CHECKING:
     from ..damage import HitResult
     from ..runner import BattleEngine
@@ -229,7 +231,7 @@ def superdragon_round_start(engine, big_round):
         return
     for side in engine.sides.values():
         for source in side.alive_units():
-            if (source.race_id not in (*range(7179, 7185), 7170)
+            if (source.race_id not in (*range(7179, 7185), *SUPERDRAGON_RACE_IDS)
                     or "龙尊权能" not in source.flags):
                 continue
             enemies = engine.sides[1 - source.team_id].action_sequence()
@@ -253,9 +255,9 @@ def superdragon_before_cast(engine, target):
 
     sources = [
         source
-        for source in engine.sides[1 - target.team_id].alive_units()
-        if source.race_id == 7170
-        and "龙尊权能" in source.flags
+        for source in engine.sides[1 - target.team_id].all_roster()
+        if source.race_id in SUPERDRAGON_RACE_IDS
+        and source.summoned_entered
         and source.skill_budgets.get("superdragon_breath_charges", 0) > 0
     ]
     for source in sources:

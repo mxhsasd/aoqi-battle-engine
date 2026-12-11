@@ -57,6 +57,7 @@ class HitResult:
     log: List[str] = field(default_factory=list)
     target_uid: Optional[int] = None
     target_team: Optional[int] = None
+    countered: bool = False
 
 
 # [时朔复生] 复生当步的降气势豁免（`F:\奥奇传说\战斗回放.json` rec0 rl5/rl8 官方帧实锤）：
@@ -122,7 +123,8 @@ def strike(
             att.statuses = [s for s in att.statuses if not (s.name == "战意激增" and s.timing_unit == "casts")]
 
     mult_ratio = mult_pct / 100.0
-    res = HitResult(attacker=att.name, target=tgt.name, target_uid=tgt.uid, target_team=tgt.team_id, mult_pct=mult_pct, kind=kind, segments=seg)
+    res = HitResult(attacker=att.name, target=tgt.name, target_uid=tgt.uid, target_team=tgt.team_id,
+                    mult_pct=mult_pct, kind=kind, segments=seg, countered=countered)
 
     # R55: 未入场隐藏契约兽不吃任何伤害（包括全阵绝毁）
     if tgt.is_contract and not tgt.summoned_entered:

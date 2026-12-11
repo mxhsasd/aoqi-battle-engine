@@ -207,6 +207,7 @@ class BattleEngine:
         keep_on_block_or_immune: bool = False,
         full_turns: Optional[int] = None,
         timing_team_id: Optional[int] = None,
+        skip_current_full_turn: bool = False,
     ) -> None:
         self.focus_seq += 1
         unit.focus = focus_name
@@ -216,6 +217,9 @@ class BattleEngine:
         unit.focus_full_turn_team_id = (
             (unit.team_id if timing_team_id is None else timing_team_id)
             if full_turns is not None else None
+        )
+        unit.skill_budgets["focus_full_turn_skip_tick"] = int(
+            bool(full_turns is not None and skip_current_full_turn)
         )
         if hits_left is not None:
             unit.skill_budgets["focus_hits_left"] = hits_left
@@ -355,6 +359,7 @@ class BattleEngine:
                     u.summoned_entered = True
                     u.add_status(StatusInstance(PREEMPTIVE_STATUS, tier=EffectTier.LINGCHU))
                     get_handler_for_unit(u.race_id, u.name).on_battle_enter(self, u)
+            hero_fx.on_battle_enter(self, tid)
             s_tid = self.souls.get(tid)
             if s_tid and s_tid.rule.pbid in (220485, 220486) and not any(u.from_replay for u in self.sides[tid].units):
                 self.add_soul(tid, 5, "通灵入场+5魂")
@@ -699,7 +704,7 @@ class BattleEngine:
             if tgt.has_status("魔术变幻"):
                 target_attrs = [
                     attr for attr in ("21", "22", "23", "24", "25", "26", "27", "28")
-                    if check_attr_relation(unit.attr, attr)[0]
+                    if check_attr_relation(attr, magic_attack_attr)[0]
                 ]
                 if len(target_attrs) == 1:
                     effective_target_attr = target_attrs[0]
@@ -1004,12 +1009,15 @@ class BattleEngine:
                         u.focus_enemy_pr_left = None
                 if (u.focus and u.focus_full_turns_left is not None
                         and u.focus_full_turn_team_id == ended_team_id):
-                    u.focus_full_turns_left -= 1
-                    if u.focus_full_turns_left <= 0:
-                        u.focus = None
-                        u.focus_enemy_pr_left = None
-                        u.focus_full_turns_left = None
-                        u.focus_full_turn_team_id = None
+                    if u.skill_budgets.pop("focus_full_turn_skip_tick", 0):
+                        pass
+                    else:
+                        u.focus_full_turns_left -= 1
+                        if u.focus_full_turns_left <= 0:
+                            u.focus = None
+                            u.focus_enemy_pr_left = None
+                            u.focus_full_turns_left = None
+                            u.focus_full_turn_team_id = None
                 kept: List[StatusInstance] = []
                 for s in u.statuses:
                     should_tick = (

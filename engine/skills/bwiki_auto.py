@@ -1179,8 +1179,15 @@ class XiAutoHandler(BwikiAutoHandler):
 class WhiteKnightAutoHandler(BwikiAutoHandler):
     """圣冕白骑士的条件入场效果与全阵六次出手联动。"""
 
+    def __init__(self, cname: str, entry: Dict[str, Any]) -> None:
+        super().__init__(cname, entry)
+        self.atk_boost = 0.0
+
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         super().on_battle_enter(engine, unit)
+        if not unit.skill_budgets.get("white_knight_damage_entry", 0):
+            unit.atk_boost = min(1.50, unit.atk_boost + 0.40)
+            unit.skill_budgets["white_knight_damage_entry"] = 1
         if unit.skill_budgets.get("white_knight_passive_entry", 0):
             return
         unit.skill_budgets["white_knight_passive_entry"] = 1
@@ -1287,7 +1294,8 @@ class MoonShadowAutoHandler(BwikiAutoHandler):
         if used >= 3:
             return
         unit.skill_budgets[key] = used + 1
-        engine.set_focus(unit, "集中·全体", full_turns=2)
+        engine.set_focus(unit, "集中·全体", full_turns=2,
+                         skip_current_full_turn=True)
         engine.sides[unit.team_id].dodge_spirit += 800
 
 
@@ -1445,15 +1453,15 @@ class BuxiuDescentAutoHandler(BwikiAutoHandler):
         soul_points = soul.points
         engine.add_soul(1 - unit.team_id, -soul_points,
                         f"{unit.name}命运领域·降降低敌魂")
-        soul.force_trigger_pending += 1
-        soul.sealed_enemy_turns = 0
-        actor.add_status(
-            StatusInstance(
-                name="命运骤临",
-                tier=EffectTier.LINGCHU,
-                polarity="lingchu_pos",
+        if soul.sealed_enemy_turns <= 0:
+            soul.force_trigger_pending += 1
+            actor.add_status(
+                StatusInstance(
+                    name="命运骤临",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                )
             )
-        )
         unit.skill_budgets["buxiu_descent_pending"] = 0
 
     def on_owner_death(self, engine: "BattleEngine", unit: Unit) -> None:
@@ -1472,6 +1480,101 @@ class BuxiuDescentAutoHandler(BwikiAutoHandler):
             cleanses_no_heal=True,
             revive_source="气运纵横",
         )
+
+
+class BudongAutoHandler(BwikiAutoHandler):
+    """Evidence-backed life supply and soul effects for 6641."""
+
+    @staticmethod
+    def _grant_life_supply(engine: "BattleEngine", team_id: int, amount: int,
+                           status_name: str) -> None:
+        for ally in engine.sides[team_id].all_roster():
+            if ally.has_status(status_name):
+                ally.add_status(
+                    StatusInstance(
+                        name="生命补给",
+                        value=amount,
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_pos",
+                        meta={"mode": "flat"},
+                    ),
+                    allow_while_dead=True,
+                )
+
+    def on_after_hit(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        target: Unit,
+        hit_res: "HitResult",
+        is_super: bool,
+    ) -> None:
+        if hit_res.kind == DamageKind.ATTACK and hit_res.countered:
+            engine.add_soul(1 - unit.team_id, -1,
+                            f"{unit.name}克制攻击降敌1魂")
+
+        if not unit.has_status("命尽无常") or not hit_res.died or hit_res.revived:
+            return
+        key = f"budong_kill_supply_r{engine.current_big_round}"
+        if unit.skill_budgets.get(key, 0):
+            return
+        unit.skill_budgets[key] = 1
+        self._grant_life_supply(engine, unit.team_id, 200_000, "葬神不息")
+
+    def on_after_cast(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        results: List["HitResult"],
+    ) -> None:
+        super().on_after_cast(engine, unit, is_super, results)
+        if is_super:
+            uses = unit.skill_budgets.get("budong_super_supply_uses", 0)
+            if uses < 3:
+                unit.skill_budgets["budong_super_supply_uses"] = uses + 1
+                unit.add_status(
+                    StatusInstance(
+                        name="生命补给",
+                        value=2_000_000,
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_pos",
+                        meta={"mode": "flat"},
+                    )
+                )
+
+        key = f"budong_passive_r{engine.current_big_round}"
+        if unit.skill_budgets.get(key, 0):
+            return
+        unit.skill_budgets[key] = 1
+
+        enemy_soul = engine.souls.get(1 - unit.team_id)
+        own_soul = engine.souls.get(unit.team_id)
+        if enemy_soul is not None and own_soul is not None:
+            absorbed = min(3, enemy_soul.points)
+            if absorbed:
+                engine.add_soul(1 - unit.team_id, -absorbed,
+                                f"{unit.name}吸收敌阵通灵之魂")
+                engine.add_soul(unit.team_id, absorbed,
+                                f"{unit.name}吸收敌阵通灵之魂")
+        self._grant_life_supply(engine, unit.team_id, 2_000_000, "葬神不息")
+
+    def on_owner_death(self, engine: "BattleEngine", unit: Unit) -> None:
+        if unit.alive or not unit.has_status("葬神不息"):
+            return
+        key = f"budong_death_reserve_r{engine.current_big_round}"
+        if unit.skill_budgets.get(key, 0):
+            return
+        candidates = [ally for ally in engine.sides[unit.team_id].alive_units()
+                     if ally.has_status("命尽无常")]
+        if not candidates:
+            return
+        fewest = min(ally.combo_reserve for ally in candidates)
+        recipients = [ally for ally in candidates if ally.combo_reserve == fewest]
+        if len(recipients) != 1:
+            return
+        unit.skill_budgets[key] = 1
+        recipients[0].combo_reserve += 1
 
 
 def get_bwiki_auto_handler(cname: str, *, race_id: Optional[int] = None) -> Optional[SkillHandler]:
@@ -1496,6 +1599,7 @@ def get_bwiki_auto_handler(cname: str, *, race_id: Optional[int] = None) -> Opti
         "星宙超神·龙尊": SupergodDragonAutoHandler,
         "寂夜御影·月影王": MoonShadowAutoHandler,
         "惊魂幻戏·魔术师": MagicianAutoHandler,
+        "命尽葬神·我自不动": BudongAutoHandler,
     }.get(clean, BwikiAutoHandler)
     if race_id == 6586:
         handler_type = BuxiuDescentAutoHandler

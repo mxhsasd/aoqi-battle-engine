@@ -78,6 +78,8 @@ DIMENSION_HERO_SKILL = 307502
 DIMENSION_ATTRS = frozenset({"神光", "神无极"})
 DIMENSION_RACE_IDS = frozenset({7502, 7503, 7504, 7530})
 
+BUDONG_HERO_SKILL = 306641
+
 
 # ---- 307605 王血不朽·薇斯佩拉（[血冠眷属] / [万血之冠] 灵力机制） ----
 WEISIPEILA_HERO_SKILL = 307605
@@ -459,6 +461,28 @@ def on_big_round_start(engine: "BattleEngine", team_id: int) -> None:
                         polarity="lingchu_pos",
                     )
                 )
+
+
+def on_battle_enter(engine: "BattleEngine", team_id: int) -> None:
+    if engine.hero_skills.get(team_id) != BUDONG_HERO_SKILL:
+        return
+    used = _used_units(engine.sides[team_id].units)
+    speedsters = sorted(
+        (unit for unit in used if unit.base_role() == "神速"),
+        key=lambda unit: unit.slot_order,
+    )
+    attackers = sorted(
+        (unit for unit in used if unit.base_role() == "神攻"),
+        key=lambda unit: unit.slot_order,
+    )
+    if len(speedsters) < 2 or len(attackers) < 2:
+        return
+    for unit in speedsters[:2]:
+        unit.add_status(StatusInstance("葬神不息", tier=EffectTier.LINGCHU,
+                                       polarity="lingchu_pos"))
+    for unit in attackers[-2:]:
+        unit.add_status(StatusInstance("命尽无常", tier=EffectTier.LINGCHU,
+                                       polarity="lingchu_pos"))
 
 
 def on_before_cast(engine: "BattleEngine", unit: Unit, targets: Iterable[Unit]) -> None:

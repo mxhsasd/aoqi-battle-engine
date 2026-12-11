@@ -1,7 +1,7 @@
 import unittest
 
 from engine.damage import HitResult
-from engine.models import StatusInstance, Unit
+from engine.models import DamageKind, StatusInstance, Unit
 from engine.runner import BattleEngine
 from engine.soul import SoulState, get_resonance_rule
 from engine.skills.bwiki_auto import BwikiAutoHandler, get_bwiki_auto_handler
@@ -239,6 +239,17 @@ class TestAlois6618ConfiguredEffects(unittest.TestCase):
 
 
 class TestWhiteKnight7188ConfiguredEffects(unittest.TestCase):
+    def test_entry_grants_permanent_forty_percent_boost_once(self):
+        actor = make_unit(80, 0, "圣冕白骑士·寺", 7188)
+        target = make_unit(79, 1, "目标", 9000)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+        engine = make_engine(actor, target)
+
+        handler.on_battle_enter(engine, actor)
+        self.assertAlmostEqual(actor.atk_boost, 0.40)
+        handler.on_battle_enter(engine, actor)
+        self.assertAlmostEqual(actor.atk_boost, 0.40)
+
     def test_super_dmg_taken_resistance_cost_uses_skill_text_value(self):
         actor = make_unit(81, 0, "圣冕白骑士·寺", 7188)
         target = make_unit(82, 1, "目标", 9000)
@@ -338,6 +349,35 @@ class TestSupergodDragon7170ConfiguredEffects(unittest.TestCase):
         self.assertEqual(self.dragon.skill_budgets["superdragon_breath_charges"], 1)
         self.assertFalse(any("超星龙息" in event for event in self.engine.log.events))
 
+    def test_lineage_skin_charge_survives_source_death_and_is_consumed(self):
+        skin = make_unit(93, 0, "星际统领·龙尊", 7171, hp=0)
+        skin.summoned_entered = True
+        skin.flags.add("龙尊权能")
+        handler = get_handler_for_unit(skin.race_id, skin.name)
+        handler.on_after_cast(self.engine, skin, True, [])
+        self.assertEqual(skin.skill_budgets["superdragon_breath_charges"], 1)
+        skin.hp = 0
+        enemy = make_unit(94, 1, "敌人", 9000, hp=20_000_000, hp_max=20_000_000)
+        engine = make_engine(skin, enemy)
+
+        engine._execute_cast(enemy, fbs=False)
+
+        self.assertEqual(skin.skill_budgets["superdragon_breath_charges"], 0)
+        self.assertTrue(any("超星龙息" in event for event in engine.log.events))
+
+    def test_lineage_skin_gets_round_start_assist(self):
+        skin = make_unit(95, 0, "星际统领·龙尊", 7171)
+        skin.flags.add("龙尊权能")
+        enemy = make_unit(96, 1, "敌人", 9000)
+        enemy.resist_point = 0
+        enemy.resist_base = 0
+        engine = make_engine(skin, enemy)
+
+        engine._phase_big_round_start(1)
+
+        self.assertTrue(enemy.has_status("灵力枷锁"))
+        self.assertTrue(enemy.has_status("超星标记"))
+
 
 class TestLiaoshi7148ConfiguredStats(unittest.TestCase):
     def test_hp_and_max_hp_use_official_he_timing_wording(self):
@@ -384,10 +424,27 @@ class TestMoonShadow6913ConfiguredEffects(unittest.TestCase):
         engine._tick_statuses_on_full_turn_end(1)
         self.assertEqual(actor.focus_full_turns_left, 2)
         engine._tick_statuses_on_full_turn_end(0)
+        self.assertEqual(actor.focus_full_turns_left, 2)
+        engine._tick_statuses_on_full_turn_end(0)
         self.assertEqual(actor.focus_full_turns_left, 1)
         engine._tick_statuses_on_full_turn_end(0)
         self.assertIsNone(actor.focus)
         self.assertIsNone(actor.focus_full_turns_left)
+
+    def test_super_focus_duration_starts_after_the_current_full_turn(self):
+        actor = make_unit(100, 0, "寂夜御影·月影王", 6913, role="神速")
+        enemy = make_unit(101, 1, "敌人", 9000)
+        engine = make_engine(actor, enemy)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+
+        handler.on_after_cast(engine, actor, True, [])
+        self.assertEqual(actor.focus_full_turns_left, 2)
+        engine._tick_statuses_on_full_turn_end(0)
+        self.assertEqual(actor.focus_full_turns_left, 2)
+        engine._tick_statuses_on_full_turn_end(0)
+        self.assertEqual(actor.focus_full_turns_left, 1)
+        engine._tick_statuses_on_full_turn_end(0)
+        self.assertIsNone(actor.focus)
 
     def test_no_contract_has_no_contract_bonus_or_entry_focus(self):
         actor = make_unit(98, 0, "寂夜御影·月影王", 6913, role="神速")
@@ -458,7 +515,8 @@ class TestMagician6527ConfiguredEffects(unittest.TestCase):
         engine._execute_cast(attacker, fbs=False)
 
         hit = engine.log.steps[-1].hits[0]
-        self.assertIn("属性克制×1.5", hit.log)
+        self.assertIn("属性弱效×0.5", hit.log)
+        self.assertFalse(hit.countered)
         self.assertFalse(actor.has_status("魔术变幻"))
 
 
@@ -520,15 +578,35 @@ class TestBuxiuDescent6586ConfiguredEffects(unittest.TestCase):
         engine._execute_cast(owner, fbs=False)
 
         self.assertEqual(enemy_soul.points, 5)
-        self.assertEqual(own_soul.force_trigger_pending, 1)
-        self.assertTrue(own_soul.can_trigger())
-        self.assertEqual(own_soul.sealed_enemy_turns, 0)
-        self.assertTrue(owner.has_status("命运骤临"))
+        self.assertEqual(own_soul.force_trigger_pending, 0)
+        self.assertFalse(own_soul.can_trigger())
+        self.assertEqual(own_soul.sealed_enemy_turns, 2)
+        self.assertFalse(owner.has_status("命运骤临"))
 
         engine._try_trigger_resonance_chain()
-        self.assertEqual(own_soul.triggered, 1)
+        self.assertEqual(own_soul.triggered, 0)
         self.assertEqual(own_soul.force_trigger_pending, 0)
         self.assertFalse(owner.has_status("命运骤临"))
+
+    def test_descent_forces_once_when_own_soul_is_not_sealed(self):
+        actor = make_unit(134, 0, "无尽天命·我自不休", 6586)
+        actor.flags.add("龙尊权能")
+        owner = make_unit(135, 0, "己阵通灵师", 9103, role="神平衡")
+        enemy = make_unit(138, 1, "敌人", 9104, hp=20_000_000, hp_max=20_000_000)
+        own_soul = SoulState(0, get_resonance_rule(220483), points=4, owner_uid=owner.uid)
+        enemy_soul = SoulState(1, get_resonance_rule(220489), points=9)
+        engine = BattleEngine([actor, owner], [enemy], soul0=own_soul, soul1=enemy_soul)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+        handler.on_battle_enter(engine, actor)
+
+        handler.on_after_cast(engine, actor, True, [])
+        handler.on_after_cast(engine, actor, True, [])
+        engine._execute_cast(owner, fbs=False)
+
+        self.assertEqual(own_soul.force_trigger_pending, 1)
+        self.assertTrue(owner.has_status("命运骤临"))
+        engine._try_trigger_resonance_chain()
+        self.assertEqual(own_soul.triggered, 1)
 
     def test_qiyun_zongheng_death_revive_has_three_use_cap(self):
         actor = make_unit(136, 0, "无尽天命·我自不休", 6586, hp=0, hp_max=1_000_000)
@@ -549,6 +627,126 @@ class TestBuxiuDescent6586ConfiguredEffects(unittest.TestCase):
         actor.hp = 0
         handler.on_owner_death(engine, actor)
         self.assertEqual(actor.hp, 0)
+
+
+class TestBudong6641ConfiguredEffects(unittest.TestCase):
+    def setUp(self):
+        self.actor = make_unit(151, 0, "[灵初]命尽葬神·我自不动", 6641,
+                               hp=3_000_000, hp_max=5_000_000)
+        self.ally = make_unit(152, 0, "葬神不息持有者", 9100,
+                              hp=1_000_000, hp_max=3_000_000)
+        self.ally.add_status(StatusInstance("葬神不息"))
+        self.enemy = make_unit(153, 1, "敌人", 9101,
+                               hp=20_000_000, hp_max=20_000_000)
+        self.engine = BattleEngine(
+            [self.actor, self.ally], [self.enemy],
+            soul0=SoulState(0, get_resonance_rule(220483), points=4),
+            soul1=SoulState(1, get_resonance_rule(220489), points=8),
+        )
+        self.handler = get_handler_for_unit(self.actor.race_id, self.actor.name)
+
+    def test_super_supply_has_three_use_cap_and_heals_at_next_big_round(self):
+        for _ in range(4):
+            self.handler.on_after_cast(self.engine, self.actor, True, [])
+
+        supplies = [s for s in self.actor.statuses if s.name == "生命补给"]
+        self.assertEqual(len(supplies), 3)
+        self.assertEqual(self.actor.hp, 3_000_000)
+        self.assertEqual(self.actor.skill_budgets["budong_super_supply_uses"], 3)
+
+        self.actor.hp = 1_000_000
+        self.engine._phase_big_round_start(1)
+        self.assertEqual(self.actor.hp, 5_000_000)
+        self.assertFalse(any(s.name == "生命补给" for s in self.actor.statuses))
+
+    def test_passive_transfers_at_most_three_souls_once_per_big_round(self):
+        self.handler.on_after_cast(self.engine, self.actor, False, [])
+        self.handler.on_after_cast(self.engine, self.actor, False, [])
+
+        self.assertEqual(self.engine.souls[0].points, 7)
+        self.assertEqual(self.engine.souls[1].points, 5)
+        self.assertEqual(
+            sum(s.value for s in self.ally.statuses if s.name == "生命补给"),
+            2_000_000,
+        )
+
+    def test_countered_attack_drops_enemy_soul_and_non_attack_does_not(self):
+        countered = HitResult("我自不动", "目标", 200, kind=DamageKind.ATTACK,
+                              countered=True, target_uid=self.enemy.uid)
+        not_countered = HitResult("我自不动", "目标", 200, kind=DamageKind.ATTACK,
+                                  target_uid=self.enemy.uid)
+        self.handler.on_after_hit(self.engine, self.actor, self.enemy, countered, False)
+        self.handler.on_after_hit(self.engine, self.actor, self.enemy, not_countered, False)
+        self.assertEqual(self.engine.souls[1].points, 7)
+
+    def test_kill_supply_is_limited_per_big_round_and_requires_own_status(self):
+        self.actor.add_status(StatusInstance("命尽无常"))
+        killed = HitResult("我自不动", "目标", 200, died=True,
+                           target_uid=self.enemy.uid)
+        self.handler.on_after_hit(self.engine, self.actor, self.enemy, killed, False)
+        self.handler.on_after_hit(self.engine, self.actor, self.enemy, killed, False)
+        self.assertEqual(
+            sum(s.value for s in self.ally.statuses if s.name == "生命补给"),
+            200_000,
+        )
+
+        self.engine.current_big_round = 2
+        self.handler.on_after_hit(self.engine, self.actor, self.enemy, killed, False)
+        self.assertEqual(
+            sum(s.value for s in self.ally.statuses if s.name == "生命补给"),
+            400_000,
+        )
+
+    def test_hero_entry_selects_front_two_speedsters_and_rear_two_attackers(self):
+        subject = make_unit(154, 0, "[灵初]命尽葬神·我自不动", 6641)
+        speeds = [
+            make_unit(155 + i, 0, f"神速{i}", 9200 + i, x=i, y=0, role="神速")
+            for i in range(3)
+        ]
+        attacks = [
+            make_unit(158 + i, 0, f"神攻{i}", 9300 + i, x=i, y=1, role="神攻")
+            for i in range(3)
+        ]
+        enemy = make_unit(161, 1, "敌人", 9400)
+        engine = BattleEngine([subject, *speeds, *attacks], [enemy],
+                              hero_skills={0: 306641})
+
+        engine._phase_battle_enter()
+
+        self.assertEqual([u.has_status("葬神不息") for u in speeds], [True, True, False])
+        self.assertEqual([u.has_status("命尽无常") for u in attacks], [False, True, True])
+
+    def test_unique_lowest_combo_reserve_gets_death_reserve(self):
+        dead = make_unit(162, 0, "[灵初]命尽葬神·我自不动", 6641, hp=0)
+        dead.add_status(StatusInstance("葬神不息"), allow_while_dead=True)
+        first = make_unit(163, 0, "命尽无常1", 9401)
+        first.add_status(StatusInstance("命尽无常"))
+        second = make_unit(164, 0, "命尽无常2", 9402)
+        second.add_status(StatusInstance("命尽无常"))
+        first.combo_reserve = 1
+        second.combo_reserve = 2
+        enemy = make_unit(165, 1, "敌人", 9403)
+        engine = make_engine(dead, enemy)
+        engine.sides[0].units.extend([first, second])
+        self.handler.on_owner_death(engine, dead)
+
+        self.assertEqual((first.combo_reserve, second.combo_reserve), (2, 2))
+
+    def test_tied_death_reserve_target_is_not_guessed(self):
+        dead = make_unit(166, 0, "[灵初]命尽葬神·我自不动", 6641, hp=0)
+        dead.add_status(StatusInstance("葬神不息"), allow_while_dead=True)
+        recipients = [make_unit(167 + i, 0, f"命尽无常{i}", 9410 + i)
+                      for i in range(2)]
+        for recipient in recipients:
+            recipient.add_status(StatusInstance("命尽无常"))
+        enemy = make_unit(169, 1, "敌人", 9420)
+        engine = make_engine(dead, enemy)
+        engine.sides[0].units.extend(recipients)
+        self.handler.on_owner_death(engine, dead)
+
+        self.assertEqual([u.combo_reserve for u in recipients], [0, 0])
+        self.assertFalse(any(k.startswith("budong_death_reserve_r")
+                             for k in dead.skill_budgets))
 
 
 if __name__ == "__main__":
