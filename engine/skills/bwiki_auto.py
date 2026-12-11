@@ -681,6 +681,56 @@ class BwikiAutoHandler(SkillHandler):
                             engine._handle_true_deaths([row_target])
 
 
+class MimengliAutoHandler(BwikiAutoHandler):
+    """Shared 926531/926532 every-three-own-turn passive clause."""
+
+    def __init__(self, cname: str, entry: Dict[str, Any]) -> None:
+        super().__init__(cname, entry)
+        # The generic entry parser must not treat the periodic 15% clause as
+        # part of the permanent 30% reduction granted at battle entry.
+        passive_without_cycle = re.sub(
+            r"每3个己阵完整回合结束后[^；;。]*[；;。]?", "", self.passive_safe
+        )
+        self.dmg_red = sum(
+            x / 100.0
+            for x in _self_effect_values(passive_without_cycle, r"\[受伤降低·(\d+)%\]")
+        )
+        self.atk_boost = sum(
+            x / 100.0
+            for x in _self_effect_values(passive_without_cycle, r"\[伤害提升·(\d+)%\]")
+        )
+
+    def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
+        if ended_team_id != unit.team_id or not unit.alive:
+            return
+
+        key = "mimengli_periodic_turns"
+        turns = unit.skill_budgets.get(key, 0) + 1
+        if turns < 3:
+            unit.skill_budgets[key] = turns
+            return
+        unit.skill_budgets[key] = 0
+
+        if unit.get_total_dmg_red() >= 0.60:
+            unit.add_status(
+                StatusInstance(
+                    name="伤害提升",
+                    value=0.30,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                )
+            )
+        else:
+            unit.add_status(
+                StatusInstance(
+                    name="受伤降低",
+                    value=0.15,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                )
+            )
+
+
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
     if clean in _AUTO_HANDLER_CACHE:
@@ -689,6 +739,10 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     entry = pets.get(clean)
     if not entry:
         return None
-    h = BwikiAutoHandler(clean, entry)
+    handler_type = {
+        "溯游忆梦·弥梦离": MimengliAutoHandler,
+        "溯游洄梦·弥梦离": MimengliAutoHandler,
+    }.get(clean, BwikiAutoHandler)
+    h = handler_type(clean, entry)
     _AUTO_HANDLER_CACHE[clean] = h
     return h
