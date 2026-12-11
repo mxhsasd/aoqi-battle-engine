@@ -27,3 +27,6 @@ work/v24_26_*
 
 # 工作台/临时产物
 work/_wb_*.py
+dist/
+build/
+*.spec

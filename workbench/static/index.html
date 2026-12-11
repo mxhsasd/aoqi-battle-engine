@@ -6,60 +6,78 @@
 <title>奥奇传说 · 战斗工作台</title>
 <style>
   :root{
-    --bg:#0f1319; --panel:#161c24; --panel2:#1d242e; --line:#2a3340;
-    --fg:#dbe4ef; --dim:#8a99ab; --acc:#59b0ff; --ok:#3ddc84; --bad:#ff5d6c;
-    --warn:#ffc44d; --sel:#1b3a57;
+    --bg:#0d1117; --panel:#151b23; --panel2:#1b222c; --line:#293341;
+    --fg:#e2e8f0; --dim:#8b9bb0; --acc:#58a6ff; --ok:#3ddc84; --bad:#ff5d6c;
+    --warn:#ffc44d; --sel:#1a3652;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--fg);
     font:13px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
-  header{display:flex;align-items:center;gap:14px;padding:10px 16px;
+  header{display:flex;align-items:center;gap:12px;padding:10px 18px;
     border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:20}
-  header h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.5px}
-  header .meta{color:var(--dim);font-size:12px}
+  header h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.4px;white-space:nowrap}
+  header .meta{color:var(--dim);font-size:12px;white-space:nowrap}
   nav{display:flex;gap:6px;margin-left:auto}
   nav button{background:var(--panel2);color:var(--dim);border:1px solid var(--line);
-    padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px}
-  nav button.on{background:var(--sel);color:#fff;border-color:var(--acc)}
-  main{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
+    padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;transition:.15s}
+  nav button:hover{color:var(--fg);border-color:#3d4d63}
+  nav button.on{background:var(--sel);color:#fff;border-color:var(--acc);font-weight:600}
+  main{padding:14px 18px 36px;max-width:1520px;margin:0 auto}
   .tab{display:none} .tab.on{display:block}
   .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;flex:1 1 320px;min-width:300px}
-  .panel h2{font-size:13px;margin:0 0 10px;color:var(--acc);font-weight:600;letter-spacing:.4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 14px;flex:1 1 320px;min-width:290px}
+  .panel h2{font-size:13px;margin:0 0 10px;color:var(--acc);font-weight:600;letter-spacing:.4px;
+    display:flex;align-items:center;justify-content:space-between}
   label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   select,input[type=text],input[type=number]{width:100%;background:var(--panel2);color:var(--fg);
-    border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:12px;font-family:inherit}
+    border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;font-family:inherit}
+  select:focus,input:focus{outline:1px solid var(--acc);border-color:var(--acc)}
   input[type=checkbox]{accent-color:var(--acc)}
   button.act{background:var(--acc);color:#04121e;border:0;border-radius:6px;padding:7px 16px;
-    font-weight:600;cursor:pointer;font-size:13px}
+    font-weight:600;cursor:pointer;font-size:13px;transition:.15s}
+  button.act:hover{filter:brightness(1.08)}
   button.act:disabled{opacity:.45;cursor:default}
   button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);
-    border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px}
-  button.ghost:hover{color:var(--fg);border-color:var(--acc)}
-  .grids{display:flex;gap:26px;flex-wrap:wrap}
+    border-radius:6px;padding:6px 11px;cursor:pointer;font-size:12px;transition:.15s}
+  button.ghost:hover{color:var(--fg);border-color:var(--acc);background:#172230}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .form-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+  .toolbar .field{min-width:110px}
+  .toolbar .field.grow{flex:1 1 180px}
+  .grids{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+  .grid-card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .grid-card .team-title{font-size:12px;font-weight:600;color:var(--fg);margin-bottom:4px;
+    display:flex;justify-content:space-between;align-items:center}
+  .vs-badge{font-size:13px;font-weight:700;color:var(--acc);padding:4px 10px;border-radius:999px;
+    background:#152538;border:1px solid #2b486b;letter-spacing:1px;align-self:center}
   .grid-annotated{display:flex;align-items:flex-start;gap:6px}
-  .axis-side{display:grid;grid-template-rows:repeat(3,96px);gap:6px;width:42px;color:var(--dim);font-size:10px;text-align:right;white-space:nowrap}
+  .axis-side{display:grid;grid-template-rows:repeat(3,92px);gap:6px;width:42px;color:var(--dim);font-size:10px;text-align:right;white-space:nowrap}
   .axis-side span{display:flex;align-items:center;justify-content:flex-end}
-  .axis-head{display:grid;grid-template-columns:42px repeat(3,96px);gap:6px;margin:8px 0 2px}
+  .axis-head{display:grid;grid-template-columns:42px repeat(3,92px);gap:6px;margin:4px 0 3px}
   .axis-head span{color:var(--dim);font-size:10px;text-align:center}
-  .axis-head.compact{grid-template-columns:42px repeat(3,72px);margin-top:10px}
-  .grid-annotated.compact .axis-side{grid-template-rows:repeat(3,72px)}
+  .axis-head.compact{grid-template-columns:42px repeat(3,74px);margin-top:6px}
+  .grid-annotated.compact .axis-side{grid-template-rows:repeat(3,74px)}
   .grid.mirrored{direction:rtl}
   .grid.mirrored .cell{direction:ltr}
-  .trial-toggle{display:flex;align-items:center;gap:5px;margin:0;white-space:nowrap;color:var(--fg)}
-  .grid{display:grid;grid-template-columns:repeat(3,96px);grid-template-rows:repeat(3,96px);gap:6px}
-  .cell{background:var(--panel2);border:1px dashed var(--line);border-radius:7px;
+  .trial-toggle{display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;color:var(--fg);
+    background:var(--panel2);border:1px solid var(--line);padding:4px 10px;border-radius:999px;cursor:pointer;font-size:12px}
+  .trial-toggle:has(input:checked){border-color:var(--acc);background:#152a3d;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(3,92px);grid-template-rows:repeat(3,92px);gap:6px}
+  .cell{background:#131922;border:1px dashed var(--line);border-radius:7px;
     display:flex;flex-direction:column;justify-content:center;align-items:center;
-    font-size:11px;text-align:center;cursor:pointer;padding:3px;overflow:hidden;position:relative}
-  .cell.filled{border-style:solid;border-color:#39546e;background:#1a2532}
+    font-size:11px;text-align:center;cursor:pointer;padding:3px;overflow:hidden;position:relative;transition:.12s}
+  .cell:hover{border-color:#4b6787}
+  .cell.filled{border-style:solid;border-color:#3a5672;background:#1a2634}
   .cell.sel{outline:2px solid var(--acc);outline-offset:-2px}
   .cell.drag{border-color:var(--acc);background:#20313f}
-  .cell b{font-size:11.5px;line-height:1.2;display:block;word-break:break-all}
+  .cell b{font-size:11px;line-height:1.2;display:block;word-break:break-all}
   .cell small{color:var(--dim);font-size:10px}
   .k{color:var(--dim)}
-  table{width:100%;border-collapse:collapse;font-size:12px}
-  th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
-  th{color:var(--dim);font-weight:500;position:sticky;top:0;background:var(--panel)}
+  table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;word-break:break-word}
+  th{color:var(--dim);font-weight:500;position:sticky;top:0;background:var(--panel);z-index:2}
   tr.div td{background:#3a1d22}
   tr.div:first-child td{box-shadow:inset 3px 0 0 var(--bad)}
   .scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:6px}
@@ -67,18 +85,21 @@
   .pill.ok{color:var(--ok);border-color:#2b6b48;background:#12251b}
   .pill.bad{color:var(--bad);border-color:#6b2b33;background:#26131a}
   .pill.dim{color:var(--dim);border-color:var(--line)}
-  .petlist{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:8px}
-  .petitem{padding:5px 8px;border-bottom:1px solid #202833;cursor:pointer;display:flex;gap:8px;justify-content:space-between}
+  .petlist{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:8px}
+  .petitem{padding:6px 9px;border-bottom:1px solid #202833;cursor:pointer;display:flex;gap:8px;justify-content:space-between}
   .petitem:hover{background:#1e2a38}
   .petitem.on{background:var(--sel)}
-  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:6px 0}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:8px 0 12px}
   .bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
-  .cand{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:var(--panel2)}
-  .cand h3{margin:0 0 8px;font-size:12.5px;color:var(--fg)}
-  .cand .mini{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,42px);gap:4px}
+  .cand{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--panel2)}
+  .cand h3{margin:0 0 8px;font-size:12.5px;color:var(--fg);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .cand-body{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .cand .mini{display:grid;grid-template-columns:repeat(3,68px);grid-template-rows:repeat(3,44px);gap:4px}
   .cand .mini div{background:#131b24;border:1px solid var(--line);border-radius:4px;
-    font-size:9.5px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:1px}
-  .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px}
+    font-size:9.5px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:2px;line-height:1.15}
+  .cand .mini div.on{border-color:#3a5672;background:#1a2634;color:var(--fg)}
+  .cand-actions{display:flex;flex-direction:column;gap:6px;flex:1 1 160px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px}
   .kv .k{white-space:nowrap}
   .hint{color:var(--dim);font-size:11.5px;margin-top:6px}
   .toast{position:fixed;right:16px;bottom:16px;background:#20293a;border:1px solid var(--acc);
@@ -86,12 +107,13 @@
     transform:translateY(8px);transition:.2s;pointer-events:none;z-index:99;max-width:520px}
   .toast.on{opacity:1;transform:none}
   .toast.err{border-color:var(--bad)}
-  .drop{border:2px dashed var(--line);border-radius:8px;padding:14px;text-align:center;color:var(--dim);font-size:12px}
+  .drop{border:2px dashed var(--line);border-radius:8px;padding:14px;text-align:center;color:var(--dim);font-size:12px;cursor:pointer}
   .drop.hover{border-color:var(--acc);color:var(--acc)}
-  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;max-height:120px;overflow:auto}
-  .chip{font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;color:var(--dim);cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;max-height:140px;overflow:auto;
+    padding:4px;background:#11161e;border:1px solid var(--line);border-radius:6px}
+  .chip{font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;color:var(--dim);cursor:pointer;user-select:none}
   .chip.on{border-color:var(--acc);color:var(--acc);background:#152b3d}
-  .spacer{height:6px}
+  .spacer{height:8px}
 </style>
 </head>
 <body>
@@ -110,34 +132,42 @@
 <!-- ===================== Tab1 ===================== -->
 <section class="tab on" id="tab-compare">
   <div class="row">
-    <div class="panel" style="flex:0 0 380px">
+    <div class="panel" style="flex:0 0 340px">
       <h2>战报选择</h2>
       <label>战报文件</label>
       <select id="rep-select"></select>
       <div class="spacer"></div>
-      <label>report_index</label>
-      <select id="rep-index"></select>
+      <div class="form-2col">
+        <div>
+          <label>report_index</label>
+          <select id="rep-index"></select>
+        </div>
+        <div>
+          <label>引擎 seed（默认 42）</label>
+          <input type="number" id="rep-seed" value="42" />
+        </div>
+      </div>
       <div class="spacer"></div>
-      <label>引擎 seed（默认 42）</label>
-      <input type="number" id="rep-seed" value="42" />
-      <div class="spacer"></div>
-      <button class="act" id="btn-compare">开始对比</button>
-      <button class="ghost" id="btn-reload">重新扫描战报</button>
+      <div class="btn-row">
+        <button class="act" id="btn-compare">开始对比</button>
+        <button class="ghost" id="btn-reload">重新扫描战报</button>
+      </div>
       <div class="spacer"></div>
       <div class="drop" id="drop">把战报 JSON 拖到这里（或点击选择文件）</div>
       <input type="file" id="file-input" accept=".json,.txt" style="display:none" />
       <div class="hint">上传的文件仅用于本次对比，不写入仓库。</div>
     </div>
-    <div class="panel" style="flex:1 1 640px">
+    <div class="panel" style="flex:1 1 680px">
       <h2>双方站位（前/中/后排 × 上/中/下）</h2>
       <div class="grids">
-        <div>
-          <div class="k" style="margin-bottom:4px">己方 team0</div>
+        <div class="grid-card">
+          <div class="team-title"><span>己方 team0</span><span class="k">右为前排</span></div>
           <div class="axis-head"><span></span><span>后排 x=2</span><span>中排 x=1</span><span>前排 x=0</span></div>
           <div class="grid-annotated"><div class="axis-side"><span>上 y=0</span><span>中 y=1</span><span>下 y=2</span></div><div class="grid mirrored" id="g0"></div></div>
         </div>
-        <div>
-          <div class="k" style="margin-bottom:4px">敌方 team1</div>
+        <div class="vs-badge">VS</div>
+        <div class="grid-card">
+          <div class="team-title"><span>敌方 team1</span><span class="k">左为前排</span></div>
           <div class="axis-head"><span></span><span>前排 x=0</span><span>中排 x=1</span><span>后排 x=2</span></div>
           <div class="grid-annotated"><div class="axis-side"><span>上 y=0</span><span>中 y=1</span><span>下 y=2</span></div><div class="grid" id="g1"></div></div>
         </div>
@@ -149,7 +179,7 @@
   <div class="panel" style="margin-top:14px">
     <h2>逐行动时间轴（红底 = 首个分叉及其后续）</h2>
     <div class="scroll"><table id="timeline">
-      <thead><tr><th style="width:44px">#</th><th>官方</th><th>引擎</th><th style="width:60px">标记</th></tr></thead>
+      <thead><tr><th style="width:46px">#</th><th>官方</th><th>引擎</th><th style="width:68px">标记</th></tr></thead>
       <tbody></tbody></table></div>
     <div class="hint">判定口径：skill_id / actor 不同、目标 key 序列或伤害/暴击/格挡不同、官方记录到的单位 hp 或 vigour 不同 → 视为分叉。</div>
   </div>
@@ -158,49 +188,55 @@
 <!-- ===================== Tab2 ===================== -->
 <section class="tab" id="tab-sim">
   <div class="row">
-    <div class="panel" style="flex:0 0 300px">
+    <div class="panel" style="flex:0 0 290px">
       <h2>精灵库</h2>
       <input type="text" id="pet-q" placeholder="搜索名字…" />
       <div class="spacer"></div>
       <select id="pet-attr"></select>
-      <div class="spacer"></div>
-      <div class="k" style="font-size:12px">点击列表项 → 填入当前选中格；也可以直接拖到九宫格。</div>
+      <div class="hint">点击列表项 → 填入选中格；也可直接拖进九宫格。</div>
       <div class="petlist" id="pet-list"></div>
       <div class="hint" id="pet-count"></div>
     </div>
-    <div class="panel" style="flex:1 1 460px">
-      <h2>己方摆阵</h2>
+    <div class="panel" style="flex:1 1 720px">
+      <h2>九宫格摆阵与多局模拟</h2>
+      <div class="toolbar">
+        <div class="field grow">
+          <label>从战报导入敌方</label>
+          <select id="imp-replay"></select>
+        </div>
+        <div class="btn-row">
+          <button class="ghost" id="btn-imp-enemy">导入敌方</button>
+          <button class="ghost" id="btn-def-enemy">官方满配敌阵</button>
+          <button class="ghost" id="btn-clear0">清空己方</button>
+          <button class="ghost" id="btn-clear1">清空敌方</button>
+        </div>
+        <div class="field" style="width:92px">
+          <label>局数</label>
+          <select id="sim-seeds">
+            <option>1</option><option selected>10</option><option>30</option><option>60</option>
+          </select>
+        </div>
+        <div class="field" style="width:88px">
+          <label>基准 seed</label>
+          <input type="number" id="sim-seed" value="42" />
+        </div>
+        <button class="act" id="btn-sim">开始模拟</button>
+      </div>
+
       <div class="grids">
-        <div>
-          <div class="k" style="margin-bottom:4px">己方 team0</div>
+        <div class="grid-card">
+          <div class="team-title"><span>己方 team0</span><span class="k">右为前排</span></div>
           <div class="axis-head"><span></span><span>后排 x=2</span><span>中排 x=1</span><span>前排 x=0</span></div>
           <div class="grid-annotated"><div class="axis-side"><span>上 y=0</span><span>中 y=1</span><span>下 y=2</span></div><div class="grid mirrored" id="s0"></div></div>
         </div>
-        <div>
-          <div style="display:flex;flex-direction:column;gap:6px">
-            <button class="ghost" id="btn-clear0">清空己方</button>
-            <button class="ghost" id="btn-clear1">清空敌方</button>
-            <button class="ghost" id="btn-def-enemy">载入官方满配敌阵</button>
-            <button class="ghost" id="btn-imp-enemy">从战报导入敌方</button>
-            <label style="margin-top:6px">从哪个战报</label>
-            <select id="imp-replay"></select>
-            <div class="spacer"></div>
-            <label>局数（seed 数）</label>
-            <select id="sim-seeds">
-              <option>1</option><option selected>10</option><option>30</option><option>60</option>
-            </select>
-            <label>基准 seed</label>
-            <input type="number" id="sim-seed" value="42" />
-          </div>
-          <div>
-            <div class="k" style="margin-bottom:4px">敌方 team1</div>
-            <div class="axis-head"><span></span><span>前排 x=0</span><span>中排 x=1</span><span>后排 x=2</span></div>
-            <div class="grid-annotated"><div class="axis-side"><span>上 y=0</span><span>中 y=1</span><span>下 y=2</span></div><div class="grid" id="s1"></div></div>
-          </div>
+        <div class="vs-badge">VS</div>
+        <div class="grid-card">
+          <div class="team-title"><span>敌方 team1</span><span class="k">左为前排</span></div>
+          <div class="axis-head"><span></span><span>前排 x=0</span><span>中排 x=1</span><span>后排 x=2</span></div>
+          <div class="grid-annotated"><div class="axis-side"><span>上 y=0</span><span>中 y=1</span><span>下 y=2</span></div><div class="grid" id="s1"></div></div>
         </div>
       </div>
-      <div class="spacer"></div>
-      <button class="act" id="btn-sim">开始模拟</button>
+
       <div class="spacer"></div>
       <div class="kv" id="sim-result"></div>
     </div>
@@ -208,27 +244,31 @@
   <div class="panel" style="margin-top:14px">
     <h2>单局详细战报</h2>
     <div class="scroll"><table id="simlog"><thead><tr>
-      <th style="width:56px">回合</th><th style="width:44px">方</th><th>出手</th>
-      <th style="width:70px">技能</th><th>命中</th></tr></thead><tbody></tbody></table></div>
+      <th style="width:56px">回合</th><th style="width:48px">方</th><th style="width:180px">出手</th>
+      <th style="width:76px">技能</th><th>命中</th></tr></thead><tbody></tbody></table></div>
   </div>
 </section>
 
 <!-- ===================== Tab3 ===================== -->
 <section class="tab" id="tab-solve">
   <div class="row">
-    <div class="panel" style="flex:0 0 330px">
+    <div class="panel" style="flex:0 0 320px">
       <h2>目标敌阵</h2>
       <div class="axis-head compact"><span></span><span>前排 x=0</span><span>中排 x=1</span><span>后排 x=2</span></div>
-      <div class="grid-annotated compact"><div class="axis-side"><span>上 y=0</span><span>中 y=1</span><span>下 y=2</span></div><div class="grid" id="solve-enemy" style="grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px)"></div></div>
+      <div class="grid-annotated compact"><div class="axis-side"><span>上 y=0</span><span>中 y=1</span><span>下 y=2</span></div><div class="grid" id="solve-enemy" style="grid-template-columns:repeat(3,74px);grid-template-rows:repeat(3,74px)"></div></div>
       <div class="spacer"></div>
-      <button class="ghost" id="btn-solve-from-sim">沿用 Tab2 的敌方九宫格</button>
-      <button class="ghost" id="btn-solve-def">官方满配敌阵</button>
+      <div class="btn-row">
+        <button class="ghost" id="btn-solve-from-sim">沿用 Tab2 敌阵</button>
+        <button class="ghost" id="btn-solve-def">官方满配敌阵</button>
+      </div>
       <div class="spacer"></div>
       <label>从战报导入</label>
-      <select id="solve-replay"></select>
-      <button class="ghost" id="btn-solve-imp">导入该战报敌方</button>
+      <div class="btn-row">
+        <select id="solve-replay" style="flex:1"></select>
+        <button class="ghost" id="btn-solve-imp">导入</button>
+      </div>
     </div>
-    <div class="panel" style="flex:0 0 360px">
+    <div class="panel" style="flex:0 0 350px">
       <h2>搜索配置</h2>
       <label>可选精灵池（点击切换，未选=用默认池）</label>
       <div class="chips" id="pool-chips"></div>
@@ -236,17 +276,29 @@
       <label>排除精灵（逗号分隔）</label>
       <input type="text" id="solve-exclude" placeholder="例如：万灵神冕·究,恒规秩序·龙尊" />
       <div class="spacer"></div>
-      <label>搜索预算（迭代数）</label>
-      <input type="number" id="solve-iters" value="40" min="1" />
-      <label>时间上限（秒）</label>
-      <input type="number" id="solve-time" value="60" min="1" />
-      <label>搜索验证 seed 数</label>
-      <input type="number" id="solve-sseeds" value="2" min="1" max="10" />
-      <label>最终验证 seed 数</label>
-      <input type="number" id="solve-vseeds" value="5" min="1" max="30" />
+      <div class="form-2col">
+        <div>
+          <label>搜索预算（迭代数）</label>
+          <input type="number" id="solve-iters" value="40" min="1" />
+        </div>
+        <div>
+          <label>时间上限（秒）</label>
+          <input type="number" id="solve-time" value="60" min="1" />
+        </div>
+        <div>
+          <label>搜索验证 seed 数</label>
+          <input type="number" id="solve-sseeds" value="2" min="1" max="10" />
+        </div>
+        <div>
+          <label>最终验证 seed 数</label>
+          <input type="number" id="solve-vseeds" value="5" min="1" max="30" />
+        </div>
+      </div>
       <div class="spacer"></div>
-      <button class="act" id="btn-solve">开始破阵</button>
-      <button class="ghost" id="btn-cancel">取消</button>
+      <div class="btn-row">
+        <button class="act" id="btn-solve">开始破阵</button>
+        <button class="ghost" id="btn-cancel">取消</button>
+      </div>
     </div>
     <div class="panel" style="flex:1 1 480px">
       <h2>实时进度 &amp; Top-5</h2>

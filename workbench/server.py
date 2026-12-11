@@ -30,11 +30,12 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_BUNDLE_ROOT = getattr(sys, "_MEIPASS", None)
+ROOT = _BUNDLE_ROOT or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+STATIC_DIR = os.path.join(_BUNDLE_ROOT, "workbench", "static") if _BUNDLE_ROOT else os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 DEFAULT_PORT = 8765
 DEFAULT_HOST = "127.0.0.1"
 MAX_BODY = 4 * 1024 * 1024

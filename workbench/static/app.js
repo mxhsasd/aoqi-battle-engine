@@ -517,26 +517,45 @@ function renderJob(st) {
     const wr = c.verify_win_rate != null ? c.verify_win_rate : c.search_win_rate;
     const div = document.createElement('div');
     div.className = 'cand';
-    div.innerHTML = `<h3>#${i + 1} 验证胜率 ${(wr * 100).toFixed(0)}% ·
-      搜索 ${((c.search_win_rate || 0) * 100).toFixed(0)}% · 敌方残留 ${num(c.enemy_hp_left)}</h3>
-      <div class="mini"></div>
-      <div class="spacer"></div>
-      <button class="ghost">填入摆阵模拟复核</button>`;
+    div.innerHTML = `<h3><span>#${i + 1} 验证胜率 ${(wr * 100).toFixed(0)}%</span>
+      <span class="k">搜索 ${((c.search_win_rate || 0) * 100).toFixed(0)}% · 敌方残留 ${num(c.enemy_hp_left)}</span></h3>
+      <div class="cand-body">
+        <div class="mini"></div>
+        <div class="cand-actions">
+          <button class="ghost btn-fill">填入摆阵模拟复核</button>
+          <button class="ghost btn-copy">复制阵型文本</button>
+        </div>
+      </div>`;
     const mini = $('.mini', div);
     const map = {};
     (c.lineup || []).forEach((u) => { map[slotKey(u.x, u.y)] = u.name; });
     for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) {
       const cell = document.createElement('div');
-      cell.textContent = map[slotKey(x, y)] || '';
+      const nm = map[slotKey(x, y)] || '';
+      cell.textContent = nm;
+      if (nm) cell.className = 'on';
       mini.appendChild(cell);
     }
-    $('button', div).addEventListener('click', () => {
+    $('.btn-fill', div).addEventListener('click', () => {
       S.lineup0 = {};
       (c.lineup || []).forEach((u) => { S.lineup0[slotKey(u.x, u.y)] = u.name; });
       refreshLineupGrids();
       $$('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === 'sim'));
       $$('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-sim'));
       toast('已填入 Tab2 己方九宫格，点「开始模拟」复核');
+    });
+    $('.btn-copy', div).addEventListener('click', async () => {
+      const lines = (c.lineup || [])
+        .slice()
+        .sort((a, b) => a.y - b.y || a.x - b.x)
+        .map((u) => `(${u.x},${u.y}) ${u.name}`);
+      const txt = `#${i + 1} 胜率 ${(wr * 100).toFixed(0)}%\n` + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast('已复制阵型文本到剪贴板');
+      } catch {
+        toast('剪贴板不可用，请手动查看坐标', true);
+      }
     });
     box.appendChild(div);
   });
