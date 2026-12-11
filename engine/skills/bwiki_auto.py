@@ -984,6 +984,29 @@ class DimensionAutoHandler(BwikiAutoHandler):
         unit.no_damage += 2
 
 
+class XiAutoHandler(BwikiAutoHandler):
+    """圣翎启世·夕 gains focus only when no living ally already has it."""
+
+    def __init__(self, cname: str, entry: Dict[str, Any]) -> None:
+        super().__init__(cname, entry)
+        self.super_focus_enemy_turns = 0
+
+    def on_after_cast(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        results: List["HitResult"],
+    ) -> None:
+        super().on_after_cast(engine, unit, is_super, results)
+        if not is_super or not unit.alive:
+            return
+        allies = engine.sides[unit.team_id].alive_units()
+        if any(ally.focus and "集中" in ally.focus for ally in allies):
+            return
+        engine.set_focus(unit, "集中·全体", enemy_pr_turns=2)
+
+
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
     if clean in _AUTO_HANDLER_CACHE:
@@ -998,6 +1021,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
         "御鼎龙尊·圣主": TianquanAutoHandler,
         "因缘自渡·满月": FullmoonAutoHandler,
         "执御次元·龙尊": DimensionAutoHandler,
+        "圣翎启世·夕": XiAutoHandler,
     }.get(clean, BwikiAutoHandler)
     h = handler_type(clean, entry)
     _AUTO_HANDLER_CACHE[clean] = h
