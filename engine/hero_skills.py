@@ -74,6 +74,10 @@ LONGSHEN_RACE_ID = 7434
 YISA_HERO_SKILL = 307006
 YISA_ATTRS = frozenset({"神灵", "神无极"})
 
+DIMENSION_HERO_SKILL = 307502
+DIMENSION_ATTRS = frozenset({"神光", "神无极"})
+DIMENSION_RACE_IDS = frozenset({7502, 7503, 7504, 7530})
+
 
 # ---- 307605 王血不朽·薇斯佩拉（[血冠眷属] / [万血之冠] 灵力机制） ----
 WEISIPEILA_HERO_SKILL = 307605
@@ -292,6 +296,10 @@ def yisa_condition_met(units: Iterable[Unit]) -> bool:
     return sum(1 for u in _used_units(units) if normalize_attr(u.attr) in YISA_ATTRS) >= 5
 
 
+def dimension_condition_met(units: Iterable[Unit]) -> bool:
+    return sum(1 for u in _used_units(units) if normalize_attr(u.attr) in DIMENSION_ATTRS) >= 5
+
+
 def on_heal(engine: "BattleEngine", healed_unit: Unit, amount: float) -> None:
     if amount <= 0:
         return
@@ -438,6 +446,19 @@ def on_big_round_start(engine: "BattleEngine", team_id: int) -> None:
                         )
                     )
                     engine.log.events.append(f"剑纵星澜: T{team_id} uid={front_ally.uid} 获得死亡复生40%+暴击蓄力100%")
+    elif hs == DIMENSION_HERO_SKILL and 1 <= engine.current_big_round <= 3:
+        if not dimension_condition_met(side.units):
+            return
+        for unit in side.units:
+            if (unit.alive and unit.race_id in DIMENSION_RACE_IDS
+                    and not unit.has_status("执御次元")):
+                unit.add_status(
+                    StatusInstance(
+                        name="执御次元",
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_pos",
+                    )
+                )
 
 
 def on_before_cast(engine: "BattleEngine", unit: Unit, targets: Iterable[Unit]) -> None:

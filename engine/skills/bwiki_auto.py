@@ -931,6 +931,59 @@ class FullmoonAutoHandler(BwikiAutoHandler):
             )
 
 
+class DimensionAutoHandler(BwikiAutoHandler):
+    """执御次元·龙尊's super, no-HP-loss soul drain and resonance effect."""
+
+    _RACE_IDS = {7502, 7503, 7504, 7530}
+
+    def on_after_cast(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        results: List["HitResult"],
+    ) -> None:
+        super().on_after_cast(engine, unit, is_super, results)
+        if is_super and unit.alive:
+            key = "dimension_super_immunity_uses"
+            used = unit.skill_budgets.get(key, 0)
+            if used < 3:
+                unit.skill_budgets[key] = used + 1
+                unit.no_damage += 1
+            engine.set_focus(unit, "集中·全体", enemy_pr_turns=3)
+
+    def on_being_hit(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        attacker: Unit,
+        hit_res: "HitResult",
+        is_super: bool,
+    ) -> None:
+        if (hit_res.kind != DamageKind.ATTACK or hit_res.dodged or hit_res.immune
+                or hit_res.to_hp > 0 or not unit.alive or attacker.is_envoy
+                or getattr(engine, "_in_order_assist", False)):
+            return
+
+        key = f"dimension_zero_hit_soul_r{engine.current_big_round}"
+        used = unit.skill_budgets.get(key, 0)
+        if used >= 2:
+            return
+        unit.skill_budgets[key] = used + 1
+        engine.add_soul(1 - unit.team_id, -4, f"{unit.name}免伤命中降魂")
+
+    def on_ally_resonance(self, engine: "BattleEngine", unit: Unit, owner: Unit) -> None:
+        if unit.race_id not in self._RACE_IDS or not unit.has_status("执御次元"):
+            return
+        soul = engine.souls.get(unit.team_id)
+        if soul is None or soul.triggered != 3:
+            return
+
+        unit.statuses = [s for s in unit.statuses if s.name != "执御次元"]
+        engine.set_focus(unit, "集中·全体", enemy_pr_turns=2)
+        unit.no_damage += 2
+
+
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
     if clean in _AUTO_HANDLER_CACHE:
@@ -944,6 +997,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
         "溯游洄梦·弥梦离": MimengliAutoHandler,
         "御鼎龙尊·圣主": TianquanAutoHandler,
         "因缘自渡·满月": FullmoonAutoHandler,
+        "执御次元·龙尊": DimensionAutoHandler,
     }.get(clean, BwikiAutoHandler)
     h = handler_type(clean, entry)
     _AUTO_HANDLER_CACHE[clean] = h
