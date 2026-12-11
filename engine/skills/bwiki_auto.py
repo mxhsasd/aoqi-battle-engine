@@ -1291,6 +1291,50 @@ class MoonShadowAutoHandler(BwikiAutoHandler):
         engine.sides[unit.team_id].dodge_spirit += 800
 
 
+class MagicianAutoHandler(BwikiAutoHandler):
+    """惊魂幻戏·魔术师的同排入场条件与竞技变幻次数。"""
+
+    def __init__(self, cname: str, entry: Dict[str, Any]) -> None:
+        super().__init__(cname, entry)
+        # Both boosts are behind a same-row condition and are granted in battle
+        # entry, so they must not flow through the unconditional auto parser.
+        self.atk_boost = 0.0
+        self.dmg_red = 0.0
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        super().on_battle_enter(engine, unit)
+        if unit.skill_budgets.get("magician_entry_done", 0):
+            return
+        unit.skill_budgets["magician_entry_done"] = 1
+        enemies = engine.sides[1 - unit.team_id].alive_units()
+        if any(sum(enemy.y == y for enemy in enemies) >= 3 for y in (0, 1, 2)):
+            unit.add_status(
+                StatusInstance(
+                    name="伤害提升",
+                    value=0.25,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                )
+            )
+            unit.add_status(
+                StatusInstance(
+                    name="受伤降低",
+                    value=0.20,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                )
+            )
+        if unit.has_status("竞技专精"):
+            for _ in range(7):
+                unit.add_status(
+                    StatusInstance(
+                        name="魔术变幻",
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_pos",
+                    )
+                )
+
+
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
     if clean in _AUTO_HANDLER_CACHE:
@@ -1311,6 +1355,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
         "圣冕白骑士·寺": WhiteKnightAutoHandler,
         "星宙超神·龙尊": SupergodDragonAutoHandler,
         "寂夜御影·月影王": MoonShadowAutoHandler,
+        "惊魂幻戏·魔术师": MagicianAutoHandler,
     }.get(clean, BwikiAutoHandler)
     h = handler_type(clean, entry)
     _AUTO_HANDLER_CACHE[clean] = h

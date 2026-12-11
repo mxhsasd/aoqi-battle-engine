@@ -643,6 +643,20 @@ class BattleEngine:
         if is_super:
             jieshen_before_marked_super(self, unit)
         handler.on_before_cast(self, unit, is_super, actual_targets)
+
+        magic_attack_attr = unit.attr
+        if actual_targets and unit.has_status("魔术变幻"):
+            counter_attrs = [
+                attr for attr in ("21", "22", "23", "24", "25", "26", "27", "28")
+                if check_attr_relation(attr, actual_targets[0].attr)[0]
+            ]
+            if len(counter_attrs) == 1:
+                magic_attack_attr = counter_attrs[0]
+                status_index = next(
+                    i for i, status in enumerate(unit.statuses)
+                    if status.name == "魔术变幻"
+                )
+                unit.statuses.pop(status_index)
         if unit.is_elite and unit.transformed_from is not None:
             get_handler_for_unit(unit.transformed_from).on_before_cast(self, unit, is_super, actual_targets)
 
@@ -680,8 +694,25 @@ class BattleEngine:
             original_attr = tgt.attr
             if converted_attr is not None:
                 tgt.attr = converted_attr
-            countered, weak = check_attr_relation(unit.attr, tgt.attr)
-            if "auto_counter_defend" in tgt.flags and not tgt.has_status("秩序灵力·属性变化"):
+            defender_magic_change = False
+            effective_target_attr = tgt.attr
+            if tgt.has_status("魔术变幻"):
+                target_attrs = [
+                    attr for attr in ("21", "22", "23", "24", "25", "26", "27", "28")
+                    if check_attr_relation(unit.attr, attr)[0]
+                ]
+                if len(target_attrs) == 1:
+                    effective_target_attr = target_attrs[0]
+                    defender_magic_change = True
+                    status_index = next(
+                        i for i, status in enumerate(tgt.statuses)
+                        if status.name == "魔术变幻"
+                    )
+                    tgt.statuses.pop(status_index)
+            countered, weak = check_attr_relation(magic_attack_attr, effective_target_attr)
+            if ("auto_counter_defend" in tgt.flags
+                    and not tgt.has_status("秩序灵力·属性变化")
+                    and not defender_magic_change):
                 countered, weak = False, True
             if idx == 0 and unit.has_status("元素变化·进攻"):
                 countered, weak = True, False

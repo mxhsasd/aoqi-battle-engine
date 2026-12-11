@@ -401,5 +401,66 @@ class TestMoonShadow6913ConfiguredEffects(unittest.TestCase):
         self.assertEqual(engine.sides[0].dodge_spirit, 0)
 
 
+class TestMagician6527ConfiguredEffects(unittest.TestCase):
+    def test_entry_boost_requires_three_enemies_in_one_row(self):
+        actor = make_unit(101, 0, "惊魂幻戏·魔术师", 6527, y=1)
+        enemy_row = [make_unit(102 + i, 1, f"敌人{i}", 9000 + i, x=i, y=1) for i in range(3)]
+        engine = BattleEngine(
+            [actor],
+            enemy_row,
+            soul0=SoulState(0, get_resonance_rule(220483)),
+            soul1=SoulState(1, get_resonance_rule(220489)),
+        )
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+
+        handler.on_battle_enter(engine, actor)
+        boosts = [s.value for s in actor.statuses if s.name == "伤害提升"]
+        reductions = [s.value for s in actor.statuses if s.name == "受伤降低"]
+        self.assertEqual(boosts, [0.25])
+        self.assertEqual(reductions, [0.20])
+        self.assertEqual(sum(s.name == "魔术变幻" for s in actor.statuses), 0)
+
+        actor2 = make_unit(106, 0, "惊魂幻戏·魔术师", 6527, y=1)
+        two_enemies = [make_unit(107 + i, 1, f"敌人{i}", 9010 + i, x=i, y=1) for i in range(2)]
+        engine2 = BattleEngine(
+            [actor2],
+            two_enemies,
+            soul0=SoulState(0, get_resonance_rule(220483)),
+            soul1=SoulState(1, get_resonance_rule(220489)),
+        )
+        get_handler_for_unit(actor2.race_id, actor2.name).on_battle_enter(engine2, actor2)
+        self.assertFalse(any(s.name in ("伤害提升", "受伤降低") for s in actor2.statuses))
+
+    def test_competition_status_grants_seven_consumable_unique_counter_changes(self):
+        actor = make_unit(111, 0, "惊魂幻戏·魔术师", 6527, attr="27", y=1)
+        actor.vigour = 0
+        actor.add_status(StatusInstance("竞技专精"))
+        target = make_unit(112, 1, "神水目标", 9000, attr="22", x=0, y=1,
+                           hp=20_000_000, hp_max=20_000_000)
+        engine = make_engine(actor, target)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+
+        handler.on_battle_enter(engine, actor)
+        self.assertEqual(sum(s.name == "魔术变幻" for s in actor.statuses), 7)
+        engine._execute_cast(actor, fbs=False)
+
+        self.assertEqual(sum(s.name == "魔术变幻" for s in actor.statuses), 6)
+        self.assertEqual(actor.attr, "27")
+        self.assertIn("属性克制×1.5", engine.log.steps[-1].hits[0].log)
+
+    def test_received_attack_uses_unique_defensive_counter_change(self):
+        actor = make_unit(113, 0, "惊魂幻戏·魔术师", 6527, attr="27", y=1,
+                          hp=20_000_000, hp_max=20_000_000)
+        actor.add_status(StatusInstance("魔术变幻"))
+        attacker = make_unit(114, 1, "神水攻击者", 9000, attr="22", x=0, y=1)
+        engine = make_engine(actor, attacker)
+
+        engine._execute_cast(attacker, fbs=False)
+
+        hit = engine.log.steps[-1].hits[0]
+        self.assertIn("属性克制×1.5", hit.log)
+        self.assertFalse(actor.has_status("魔术变幻"))
+
+
 if __name__ == "__main__":
     unittest.main()
