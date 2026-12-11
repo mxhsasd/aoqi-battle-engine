@@ -238,5 +238,65 @@ class TestAlois6618ConfiguredEffects(unittest.TestCase):
         self.assertEqual(sum(s.value for s in ally.statuses if s.name == "伤害提升"), 0.1)
 
 
+class TestWhiteKnight7188ConfiguredEffects(unittest.TestCase):
+    def test_super_dmg_taken_resistance_cost_uses_skill_text_value(self):
+        actor = make_unit(81, 0, "圣冕白骑士·寺", 7188)
+        target = make_unit(82, 1, "目标", 9000)
+        handler = get_handler_for_unit(actor.race_id, actor.name)
+        engine = make_engine(actor, target)
+
+        target.resist_point = 176
+        handler.on_before_cast(engine, actor, True, [target])
+        self.assertEqual(target.resist_point, 0)
+        self.assertFalse(target.has_status("受伤提升"))
+
+        target.resist_point = 175.98
+        handler.on_before_cast(engine, actor, True, [target])
+        self.assertAlmostEqual(target.resist_point, 175.98)
+        self.assertTrue(target.has_status("受伤提升"))
+
+    def test_entry_condition_and_sixth_team_cast(self):
+        knight = make_unit(83, 0, "圣冕白骑士·寺", 7188, role="神速")
+        ally = make_unit(84, 0, "队友", 9000, role="神平衡")
+        enemy = make_unit(85, 1, "敌人", 9001, hp=20_000_000, hp_max=20_000_000)
+        engine = BattleEngine([knight, ally], [enemy])
+        handler = get_handler_for_unit(knight.race_id, knight.name)
+
+        handler.on_battle_enter(engine, knight)
+        self.assertTrue(knight.has_status("净邪断魄"))
+        self.assertTrue(knight.has_status("隐身"))
+
+        attacker = make_unit(86, 0, "执行出手的队友", 9002, role="神攻")
+        engine.sides[0].units.append(attacker)
+        for _ in range(5):
+            engine._execute_cast(attacker, fbs=False)
+        self.assertEqual(knight.skill_budgets["white_knight_team_casts"], 5)
+        self.assertEqual(knight.vigour_reserve, 0)
+        self.assertEqual(len(knight.combo_ready), 0)
+
+        engine._execute_cast(attacker, fbs=False)
+        self.assertEqual(knight.skill_budgets["white_knight_team_casts"], 6)
+        self.assertEqual(knight.vigour_reserve, 100)
+        self.assertEqual(len(knight.combo_ready), 1)
+        engine._execute_cast(attacker, fbs=False)
+        self.assertEqual(knight.skill_budgets["white_knight_team_casts"], 6)
+        self.assertEqual(knight.vigour_reserve, 100)
+        self.assertEqual(len(knight.combo_ready), 1)
+
+    def test_two_attackers_suppress_conditional_entry_statuses(self):
+        knight = make_unit(87, 0, "圣冕白骑士·寺", 7188, role="神速")
+        attackers = [
+            make_unit(88, 0, "攻手1", 9003, role="神攻"),
+            make_unit(89, 0, "攻手2", 9004, role="神攻"),
+        ]
+        enemy = make_unit(90, 1, "敌人", 9005)
+        engine = BattleEngine([knight, *attackers], [enemy])
+
+        get_handler_for_unit(knight.race_id, knight.name).on_battle_enter(engine, knight)
+
+        self.assertFalse(knight.has_status("净邪断魄"))
+        self.assertFalse(knight.has_status("隐身"))
+
+
 if __name__ == "__main__":
     unittest.main()

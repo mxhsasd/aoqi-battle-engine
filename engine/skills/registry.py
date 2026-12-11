@@ -173,6 +173,15 @@ class SkillHandler:
     ) -> None:
         pass
 
+    def on_team_cast_completed(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        actor: Unit,
+        is_super: bool,
+    ) -> None:
+        pass
+
     def on_owner_death(self, engine: "BattleEngine", unit: Unit) -> None:
         pass
 

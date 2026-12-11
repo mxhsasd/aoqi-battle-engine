@@ -854,6 +854,12 @@ class BattleEngine:
                         self, spirit, unit, is_super, hits
                     )
 
+        if unit.race_id != 7356:
+            for ally in list(self.sides[unit.team_id].alive_units()):
+                get_handler_for_unit(ally.race_id, ally.name).on_team_cast_completed(
+                    self, ally, unit, is_super
+                )
+
         # [战神领域]：每位精灵每个大回合出手后，雷（含阵亡）获得 1 点[战意]
         seen_map = getattr(self, "_lei_domain_acted", None)
         if seen_map is None:

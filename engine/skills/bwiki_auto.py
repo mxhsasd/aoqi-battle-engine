@@ -310,6 +310,11 @@ class BwikiAutoHandler(SkillHandler):
 
         m_dt = re.search(r"\[受伤提升·(\d+)%\]", self.super_safe)
         self.super_dmg_taken_up = float(m_dt.group(1)) / 100.0 if m_dt else 0.0
+        m_dt_resist = re.search(
+            r"受伤提升·\d+%[^；;。]*?目标可消耗(\d+)点\[抵抗之力\]",
+            self.super_safe,
+        )
+        self.super_dmg_taken_up_resist = float(m_dt_resist.group(1)) if m_dt_resist else 88.0
 
         # [龙尊权能] 条件句专属解析
         self.auth_enter_immunity = 1 if ("拥有[免疫]" in self.passive_auth or "获得[免疫]" in self.passive_auth) else 0
@@ -613,7 +618,7 @@ class BwikiAutoHandler(SkillHandler):
                         tier=EffectTier.LINGCHU,
                         polarity="lingchu_neg",
                     ),
-                    resist_cost=88.0,
+                    resist_cost=self.super_dmg_taken_up_resist,
                 )
 
     def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
@@ -1171,6 +1176,56 @@ class XiAutoHandler(BwikiAutoHandler):
         engine.set_focus(unit, "集中·全体", enemy_pr_turns=2)
 
 
+class WhiteKnightAutoHandler(BwikiAutoHandler):
+    """圣冕白骑士的条件入场效果与全阵六次出手联动。"""
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        super().on_battle_enter(engine, unit)
+        if unit.skill_budgets.get("white_knight_passive_entry", 0):
+            return
+        unit.skill_budgets["white_knight_passive_entry"] = 1
+        attackers = sum(
+            ally.base_role() == "神攻"
+            for ally in engine.sides[unit.team_id].all_roster()
+        )
+        if attackers <= 1:
+            unit.add_status(
+                StatusInstance(
+                    name="净邪断魄",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                )
+            )
+            unit.add_status(
+                StatusInstance(
+                    name="隐身",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_pos",
+                    remaining_turns=1,
+                    timing_unit="big_round",
+                )
+            )
+
+    def on_team_cast_completed(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        actor: Unit,
+        is_super: bool,
+    ) -> None:
+        if not unit.alive or not unit.has_status("净邪断魄"):
+            return
+        key = "white_knight_team_casts"
+        count = unit.skill_budgets.get(key, 0)
+        if count >= 6:
+            return
+        count += 1
+        unit.skill_budgets[key] = count
+        if count == 6:
+            engine.grant_combo(unit, source_id=unit.uid, mode="direct")
+            unit.vigour_reserve += 100
+
+
 def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
     clean = re.sub(r"^\[[^\]]+\]", "", cname).strip()
     if clean in _AUTO_HANDLER_CACHE:
@@ -1188,6 +1243,7 @@ def get_bwiki_auto_handler(cname: str) -> Optional[SkillHandler]:
         "因缘自渡·满月": FullmoonAutoHandler,
         "执御次元·龙尊": DimensionAutoHandler,
         "圣翎启世·夕": XiAutoHandler,
+        "圣冕白骑士·寺": WhiteKnightAutoHandler,
     }.get(clean, BwikiAutoHandler)
     h = handler_type(clean, entry)
     _AUTO_HANDLER_CACHE[clean] = h
