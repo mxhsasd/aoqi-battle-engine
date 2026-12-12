@@ -19,6 +19,8 @@ def main():
                     help='检查精度对比集：配置 compare_dir 下匹配 compare_glob 的文件（未配置时回退 replay_dir 的所有 txt/json）')
     ap.add_argument('--profile', type=Path, help='显式规则/装备假设JSON；在报告中保留依据标签')
     ap.add_argument('--seed', type=int, default=42)
+    ap.add_argument('--buff-diagnostics', action='store_true',
+                    help='按需加载客户端Buff字典，输出状态快照与首差上下文（不参与胜负判定）')
     ap.add_argument('--json-out', type=Path)
     ap.add_argument('--strict', action='store_true', help='任何偏差、胜负差异或读取失败返回非零')
     args = ap.parse_args()
@@ -51,7 +53,8 @@ def main():
             continue
         for i in range(len(reports)):
             try:
-                result = compare_bundle(load_battle_from_replay(str(p), i), args.seed, profile)
+                result = compare_bundle(load_battle_from_replay(str(p), i), args.seed, profile,
+                                        buff_diagnostics=args.buff_diagnostics)
                 result['report_index'] = i
                 rows.append(result)
                 d = result['first_divergence']

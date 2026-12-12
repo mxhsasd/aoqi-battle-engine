@@ -136,7 +136,7 @@ def first_divergence(expected, actual, tolerance=1.0):
     return None
 
 
-def compare_bundle(bundle, seed=42, profile=None):
+def compare_bundle(bundle, seed=42, profile=None, *, buff_diagnostics=False):
     import random
     from .profiles import apply_profile
     selected_profile = profile if profile is not None else getattr(bundle, "applied_profile", None)
@@ -152,7 +152,11 @@ def compare_bundle(bundle, seed=42, profile=None):
         coverage['default' if h is DEFAULT_HANDLER else 'auto' if type(h).__name__ == 'BwikiAutoHandler' else 'manual'] += 1
         if 'stats_loaded' not in u.flags:
             missing.append({'name': u.name, 'race_id': u.race_id, 'team': u.team_id, 'uid': u.uid})
-    engine = BattleEngine(bundle.team0_units, bundle.team1_units, bundle.soul0, bundle.soul1,
+    engine_type = BattleEngine
+    if buff_diagnostics:
+        from .buff_diagnostics import BuffDiagnosticEngine
+        engine_type = BuffDiagnosticEngine
+    engine = engine_type(bundle.team0_units, bundle.team1_units, bundle.soul0, bundle.soul1,
                           team0_speed=bundle.team0_speed, team1_speed=bundle.team1_speed,
                           challenge=bundle.challenge, rng=random.Random(seed), trace_states=True,
                           duola_rules=selected.get("duola_rules", "june_2026"),
@@ -160,10 +164,15 @@ def compare_bundle(bundle, seed=42, profile=None):
                           hero_skills=bundle.hero_skills)
     log = engine.run()
     expected, actual = official_actions(bundle.raw_br), simulated_actions(log)
-    return {'profile': selected, 'stats_provenance': ('SWF set3默认配置重建，未验证用户覆盖项' if selected.get('stats_source') else '缓存面板参考，不代表试用真实面板'), 'path': bundle.path, 'seed': seed, 'scene': bundle.scene,
+    result = {'profile': selected, 'stats_provenance': ('SWF set3默认配置重建，未验证用户覆盖项' if selected.get('stats_source') else '缓存面板参考，不代表试用真实面板'), 'path': bundle.path, 'seed': seed, 'scene': bundle.scene,
             'official_winner': bundle.winner, 'engine_winner': log.winner,
             'winner_matches': bundle.winner == log.winner, 'coverage': dict(coverage),
             'missing_stats': missing, 'official_actions': len(expected), 'engine_actions': len(actual),
             'raw_records': sum(len(f.get('rl', [])) for f in bundle.raw_br.get('fr', [])),
             'first_divergence': first_divergence(expected, actual),
             'official_trace': expected, 'engine_trace': actual}
+    if buff_diagnostics:
+        from .buff_diagnostics import build_buff_diagnostics
+        result['buff_diagnostics'] = build_buff_diagnostics(
+            bundle.raw_br, expected, actual, result['first_divergence'])
+    return result

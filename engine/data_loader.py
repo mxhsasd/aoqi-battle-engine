@@ -16,6 +16,7 @@ from .challenge import (
     make_standard_elite_challenge,
 )
 from .models import Unit
+from .buff_catalog import parse_initial_buff_ids as _parse_initial_buff_ids
 from .soul import SoulState, get_resonance_rule
 
 from .config import data_path
@@ -462,24 +463,6 @@ def _estimate_base_hp(raw_unit: Dict[str, Any], hero_count: int) -> float:
     max_hp = float(raw_unit.get("maxHp", 1_000_000))
     deduct = hero_count * 50_000.0
     return max(1.0, max_hp - deduct)
-
-
-def _parse_initial_buff_ids(value: Any) -> List[int]:
-    """Preserve cts[].bfs IDs without assigning mechanics to undocumented entries."""
-    if isinstance(value, str):
-        parts = value.split(",")
-    elif isinstance(value, (list, tuple)):
-        parts = value
-    elif value is None:
-        return []
-    else:
-        parts = [value]
-    out: List[int] = []
-    for part in parts:
-        text = str(part).strip()
-        if text.isdigit():
-            out.append(int(text))
-    return out
 
 
 def extract_reports(data: Any) -> List[Dict[str, Any]]:
