@@ -532,11 +532,21 @@ def _play_one(
         _apply_trial_rules(u0, hero_skills.get(0))
         _apply_trial_rules(u1, hero_skills.get(1))
 
+    team0_speed = sum(
+        float(getattr(u, "speed", 0.0) or 0.0)
+        for u in u0
+        if not getattr(u, "is_contract", False)
+        and not getattr(u, "is_envoy", False)
+        and getattr(u, "race_id", 0) != 7356
+        and not getattr(u, "is_summon", False)
+    )
+
     eng = BattleEngine(
         u0,
         u1,
         s0,
         s1,
+        team0_speed=team0_speed,
         team1_speed=spd1,
         challenge=None,
         hero_skills=hero_skills,
