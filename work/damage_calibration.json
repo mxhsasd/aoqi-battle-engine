@@ -1,0 +1,12 @@
+{
+  "aligned_samples": 342,
+  "global_factor": 1.0112835475917945,
+  "sum_ratio": 1.070354120908908,
+  "err_before": 0.14248334602124,
+  "err_after_global": 0.13985327715240498,
+  "crit_flag_mismatch": 63,
+  "block_flag_mismatch": 86,
+  "missed_crit": 22,
+  "missed_block": 15,
+  "conclusion": "全局基线≈1.0，校准无效；病灶为暴击/格挡判定错位"
+}
