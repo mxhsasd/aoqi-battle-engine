@@ -148,5 +148,30 @@ class JiZhiyuanPendingLockTests(unittest.TestCase):
         self.assertEqual(engine._next_actor_lock_pending[1], [264.0])
 
 
+class ResonanceTurnOrderTests(unittest.TestCase):
+    def test_resonance_extra_action_alternates_next_regular_turn(self):
+        from engine.soul import SoulState, get_resonance_rule
+
+        u0_fragile = Unit(1, 99999, "t0_fragile", 0, 0, 0, hp=100, hp_max=100, atk=10, speed=1600)
+        u0_spirit = Unit(2, 99990, "t0_spirit", 0, 2, 0, hp=5_000_000, hp_max=5_000_000, atk=10, speed=1400)
+        u0_tail = Unit(5, 99999, "t0_tail", 0, 4, 0, hp=5_000_000, hp_max=5_000_000, atk=10, speed=1200)
+        u1_killer = Unit(3, 99999, "t1_killer", 1, 0, 0, hp=5_000_000, hp_max=5_000_000, atk=500_000, speed=1500)
+        u1_next = Unit(4, 99999, "t1_next", 1, 1, 0, hp=5_000_000, hp_max=5_000_000, atk=10_000, speed=1300)
+
+        soul0 = SoulState(team_id=0, rule=get_resonance_rule(220486), points=12, owner_uid=2)
+        engine = BattleEngine(
+            [u0_fragile, u0_spirit, u0_tail],
+            [u1_killer, u1_next],
+            team0_speed=10_000,
+            team1_speed=9_000,
+            soul0=soul0,
+            max_big_rounds=1,
+        )
+        log = engine.run()
+        actors = [(s.team_id, s.actor_uid, s.is_resonance) for s in log.steps]
+        # 顺序：t0(1) 出手满魂 -> t0(2, 通灵额外出手) -> t1(3, 严格交替，而非继续t0) -> t0(2)
+        self.assertEqual(actors[:4], [(0, 1, False), (0, 2, True), (1, 3, False), (0, 2, False)])
+
+
 if __name__ == "__main__":
     unittest.main()

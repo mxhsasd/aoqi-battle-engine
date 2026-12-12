@@ -1345,54 +1345,51 @@ class BattleEngine:
             if self._check_winner() is not None:
                 break
 
-            seq0 = self.sides[first_team].action_sequence(include_dead=True)
-            seq1 = self.sides[second_team].action_sequence(include_dead=True)
+            seqs = {
+                first_team: self.sides[first_team].action_sequence(include_dead=True),
+                second_team: self.sides[second_team].action_sequence(include_dead=True),
+            }
+            idxs = {first_team: 0, second_team: 0}
             acted_uids: set[tuple[int, int]] = set()
-            i0 = i1 = 0
+            next_team = first_team
 
-            while i0 < len(seq0) or i1 < len(seq1):
-                while i0 < len(seq0):
-                    u0 = seq0[i0]
-                    i0 += 1
-                    if (u0.team_id, u0.uid) not in acted_uids and u0.alive:
-                        acted_uids.add((u0.team_id, u0.uid))
-                        self._run_full_turn(first_team, u0)
-                        self._try_trigger_resonance_chain()
-                        break
+            def _pop_next(tid: int) -> Optional[Unit]:
+                seq = seqs[tid]
+                while idxs[tid] < len(seq):
+                    cand = seq[idxs[tid]]
+                    idxs[tid] += 1
+                    if (cand.team_id, cand.uid) not in acted_uids and cand.alive:
+                        acted_uids.add((cand.team_id, cand.uid))
+                        return cand
+                return None
+
+            while self._check_winner() is None:
+                active_team = next_team
+                actor = _pop_next(active_team)
+                if actor is None:
+                    active_team = 1 - next_team
+                    actor = _pop_next(active_team)
+                if actor is None:
+                    break
+                self._run_full_turn(active_team, actor)
+                self._try_trigger_resonance_chain()
                 if self._check_winner() is not None:
                     break
                 while getattr(self, "_battle_frenzy_team", None) is not None and self._check_winner() is None:
                     ft = self._battle_frenzy_team
                     self._battle_frenzy_team = None
-                    f_seq = seq0 if ft == first_team else seq1
-                    next_u = next((ux for ux in f_seq if (ux.team_id, ux.uid) not in acted_uids and ux.alive), None)
+                    next_u = next((ux for ux in seqs[ft] if (ux.team_id, ux.uid) not in acted_uids and ux.alive), None)
                     if next_u is not None:
                         acted_uids.add((next_u.team_id, next_u.uid))
                         self._run_full_turn(ft, next_u)
                         self._try_trigger_resonance_chain()
                 if self._check_winner() is not None:
                     break
-                while i1 < len(seq1):
-                    u1 = seq1[i1]
-                    i1 += 1
-                    if (u1.team_id, u1.uid) not in acted_uids and u1.alive:
-                        acted_uids.add((u1.team_id, u1.uid))
-                        self._run_full_turn(second_team, u1)
-                        self._try_trigger_resonance_chain()
-                        break
-                if self._check_winner() is not None:
-                    break
-                while getattr(self, "_battle_frenzy_team", None) is not None and self._check_winner() is None:
-                    ft = self._battle_frenzy_team
-                    self._battle_frenzy_team = None
-                    f_seq = seq0 if ft == first_team else seq1
-                    next_u = next((ux for ux in f_seq if (ux.team_id, ux.uid) not in acted_uids and ux.alive), None)
-                    if next_u is not None:
-                        acted_uids.add((next_u.team_id, next_u.uid))
-                        self._run_full_turn(ft, next_u)
-                        self._try_trigger_resonance_chain()
-                if self._check_winner() is not None:
-                    break
+                next_team = (
+                    1 - self.last_full_turn_team
+                    if self.last_full_turn_team is not None
+                    else (1 - active_team)
+                )
 
             # 挑战关卡：大回合末精英额外末位完整回合
             if self._check_winner() is None and self.challenge and self.challenge.elite_profile:
