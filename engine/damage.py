@@ -365,7 +365,8 @@ def strike(
             trial_hero_red = 0.20 if trial_mode and "trial_hero_aura_applied" in tgt.flags and tgt.hero_dmg_red else 0.0
             hero_d = 1.0 if trial_mode else (0.80 if tgt.hero_dmg_red else 1.0)
             res_def_bonus = 0.30 if ("元素共鸣" in tgt.flags and not countered) else 0.0
-            red = min(tgt.get_total_dmg_red() + tgt.trial_damage_red + trial_hero_red + el_red + res_def_bonus, 0.60)
+            non_wuji_bonus = 0.30 if ("non_wuji_dmg_red_60" in tgt.flags and att.attr not in ("27", "神无极")) else 0.0
+            red = min(tgt.get_total_dmg_red() + tgt.trial_damage_red + trial_hero_red + el_red + res_def_bonus + non_wuji_bonus, 0.60)
             amp = min(tgt.get_total_dmg_amp(), 1.50)
             badge_body = 1.0
             badge_total = 1.0
@@ -414,7 +415,8 @@ def strike(
             trial_hero_red = 0.20 if trial_mode and "trial_hero_aura_applied" in tgt.flags and tgt.hero_dmg_red else 0.0
             hero_d = 1.0 if trial_mode else (0.80 if tgt.hero_dmg_red else 1.0)
             res_def_bonus = 0.30 if ("元素共鸣" in tgt.flags and not countered) else 0.0
-            red = min(tgt.get_total_dmg_red() + tgt.trial_damage_red + trial_hero_red + el_red + res_def_bonus, 0.60)
+            non_wuji_bonus = 0.30 if ("non_wuji_dmg_red_60" in tgt.flags and att.attr not in ("27", "神无极")) else 0.0
+            red = min(tgt.get_total_dmg_red() + tgt.trial_damage_red + trial_hero_red + el_red + res_def_bonus + non_wuji_bonus, 0.60)
             amp = min(tgt.get_total_dmg_amp(), 1.50)
             if d_body > 0:
                 block_m = 0.5 if blocked else 1.0

@@ -3537,3 +3537,128 @@ class YinmiePoShengLongHandler(SkillHandler):
                 attack_type="physical",
             )
         return SkillSpec(mult_pct=100.0, attack_type="physical")
+
+
+def _seal_next_enemy_super(engine: "BattleEngine", team_id: int) -> None:
+    """令敌阵下一位出手的存活精灵获得[超杀封印]（持续1回合）。"""
+    enemies = engine.sides[1 - team_id].action_sequence()
+    if not enemies:
+        return
+    enemies[0].add_status(
+        StatusInstance(
+            name="超杀封印",
+            tier=EffectTier.LINGCHU,
+            polarity="lingchu_neg",
+            remaining_turns=1,
+            timing_unit="own_full_turn",
+        )
+    )
+
+
+def _trigger_wuji_power_after_cast(engine: "BattleEngine", actor: Unit) -> None:
+    """[无极之力]出手后：+1点通灵之魂，并令存活的6371获得1点[无极至元]（上限8，每累计4点封印并降3魂）。"""
+    charges = int(actor.skill_budgets.get("wuji_power_charges", 0))
+    if charges <= 0:
+        return
+    actor.skill_budgets["wuji_power_charges"] = charges - 1
+    engine.add_soul(actor.team_id, 1, "无极之力+1魂")
+    for ji in engine.sides[actor.team_id].alive_units():
+        if ji.race_id != 6371:
+            continue
+        layers = int(ji.skill_budgets.get("wuji_zhiyuan_layers", 0))
+        if layers >= 8:
+            continue
+        layers += 1
+        ji.skill_budgets["wuji_zhiyuan_layers"] = layers
+        ji.atk_boost = min(ji.atk_boost + 0.15, 1.50)
+        ji.add_status(
+            StatusInstance(
+                name="无极至元",
+                value=float(layers),
+                tier=EffectTier.LINGCHU,
+                polarity="lingchu_pos",
+                remaining_turns=None,
+            )
+        )
+        if layers % 4 == 0:
+            _seal_next_enemy_super(engine, ji.team_id)
+            engine.add_soul(1 - ji.team_id, -3, "无极至元4层降3魂")
+
+
+@register_race(6371)
+class ShenyunJiHandler(SkillHandler):
+    """[神运]元始御尊·极（6371）：
+    - 106371 普攻 100%；206371 超杀 200%，出手后+150%灵盾+敌下位[超杀封印]（各限2次）。
+    - 506371 元素技：全阵神无极获[元素活化]。
+    - 926371 天命技：受伤-30%（非神无极攻击升至-60%）；入场神无极>=4时全阵神无极获2次[无极之力]。
+    """
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("免疫初级负面")
+        unit.flags.add("non_wuji_dmg_red_60")
+        unit.dmg_red = min(0.60, unit.dmg_red + 0.30)
+        allies = engine.sides[unit.team_id].units
+        for ally in allies:
+            if _norm_attr(ally.attr) == "神无极" and not ally.has_status("元素活化"):
+                ally.add_status(
+                    StatusInstance(
+                        name="元素活化",
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_pos",
+                        remaining_turns=None,
+                    )
+                )
+        wuji_main_cnt = sum(
+            1
+            for ally in allies
+            if not getattr(ally, "is_summon", False)
+            and not getattr(ally, "is_envoy", False)
+            and _norm_attr(ally.attr) == "神无极"
+        )
+        if wuji_main_cnt >= 4:
+            for ally in allies:
+                if _norm_attr(ally.attr) == "神无极":
+                    ally.skill_budgets["wuji_power_charges"] = (
+                        int(ally.skill_budgets.get("wuji_power_charges", 0)) + 2
+                    )
+                    ally.add_status(
+                        StatusInstance(
+                            name="无极之力",
+                            value=float(ally.skill_budgets["wuji_power_charges"]),
+                            tier=EffectTier.LINGCHU,
+                            polarity="lingchu_pos",
+                            remaining_turns=None,
+                        )
+                    )
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return SkillSpec(mult_pct=200.0 if is_super else 100.0)
+
+    def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
+        if int(unit.skill_budgets.get("wuji_power_charges", 0)) > 0:
+            unit.pierce_rate += 1.20
+            unit.flags.add("ji6371_pierce_active")
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if "ji6371_pierce_active" in unit.flags:
+            unit.flags.discard("ji6371_pierce_active")
+            unit.pierce_rate = max(0.0, unit.pierce_rate - 1.20)
+        _trigger_wuji_power_after_cast(engine, unit)
+        if is_super:
+            if unit.skill_budgets.get("ji6371_shield_cnt", 0) < 2:
+                unit.skill_budgets["ji6371_shield_cnt"] = unit.skill_budgets.get("ji6371_shield_cnt", 0) + 1
+                _grant_lingdun(unit, 1.50)
+            if unit.skill_budgets.get("ji6371_seal_cnt", 0) < 2:
+                unit.skill_budgets["ji6371_seal_cnt"] = unit.skill_budgets.get("ji6371_seal_cnt", 0) + 1
+                _seal_next_enemy_super(engine, unit.team_id)
+
+    def on_ally_after_cast(
+        self, engine: "BattleEngine", unit: Unit, actor: Unit, is_super: bool, results: List["HitResult"]
+    ) -> None:
+        if actor.uid == unit.uid:
+            return
+        # 只由第1只存活6371统一消耗actor的[无极之力]并发放给场上所有6371，避免多只6371重复扣次数
+        first_ji = next((u for u in engine.sides[unit.team_id].alive_units() if u.race_id == 6371), None)
+        if first_ji is None or first_ji.uid != unit.uid:
+            return
+        _trigger_wuji_power_after_cast(engine, actor)
