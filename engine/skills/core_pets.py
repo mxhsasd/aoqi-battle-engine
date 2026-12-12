@@ -4,6 +4,7 @@ from copy import deepcopy
 from typing import TYPE_CHECKING, Any, List, Optional
 
 from ..models import DamageKind, EffectTier, ReviveCharge, StatusInstance, Unit, check_attr_relation
+from ..transform import transform_to
 from .registry import SkillHandler, SkillSpec, register_race
 
 SUPERDRAGON_RACE_IDS = frozenset({7170, 7171, 7173, 7175, 7177, 7256})
@@ -3496,3 +3497,38 @@ class MiracleAresHandler(SkillHandler):
                 tgt = max(allies, key=lambda u: (u.hp_max, -u.uid))
                 _grant_lingdun(tgt, 1.0)
                 engine.set_focus(tgt, "集中·全体", enemy_pr_turns=2)
+
+
+@register_race(6295, 6296)
+class YinmiePoShengLongHandler(SkillHandler):
+    """堙灭·破坏圣龙（6295 → 6296）。
+
+    - 第 2 个大回合开始一次性变身（战报 `战斗回放24` 实锤 csn=2、cr=6296）。
+    - 变身后血量补满（战报实锤：685086 -> 694359 == hp_max）。
+    - 技能：普攻 106296 / 超杀 206296 均为「攻击 3 位，合计 450%」（超物攻/物理）。
+    """
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        if unit.race_id == 6295 and big_round == 2 and unit.alive:
+            transform_to(
+                unit,
+                6296,
+                name="堙灭·破坏圣龙",
+                skill_ids={"normal": 106296, "super": 206296},
+                hp_max=unit.hp_max,
+                inherit_hp_ratio=False,
+                reason="第2大回合变身",
+                engine=engine,
+            )
+            unit.hp = unit.hp_max  # 变身补满
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        if is_super or unit.race_id == 6296:
+            return SkillSpec(
+                mult_pct=450.0,
+                total_share=True,
+                target_mode="multi",
+                target_count=3,
+                attack_type="physical",
+            )
+        return SkillSpec(mult_pct=100.0, attack_type="physical")
