@@ -3509,6 +3509,11 @@ class YinmiePoShengLongHandler(SkillHandler):
     """
 
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        # 天命技 926295/926296 第2条：每个大回合开始获得「伤害提升10%、受伤减少10%」
+        # （持续2个大回合、可永久叠加）。文本明示 10% 数值，非猜测；上限沿用引擎乘区封顶。
+        if unit.race_id in (6295, 6296) and unit.alive:
+            unit.atk_boost = min(unit.atk_boost + 0.10, 1.50)
+            unit.dmg_red = min(unit.dmg_red + 0.10, 0.60)
         if unit.race_id == 6295 and big_round == 2 and unit.alive:
             transform_to(
                 unit,

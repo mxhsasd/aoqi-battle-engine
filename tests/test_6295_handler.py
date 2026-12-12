@@ -50,6 +50,22 @@ class Test6295Handler(unittest.TestCase):
         self.assertEqual(u.skill_ids["super"], 206296)
         self.assertAlmostEqual(u.hp, u.hp_max)  # 变身补满
 
+    def test_passive_dmg_stack(self):
+        # 天命技第②条：每个大回合开始 伤害提升10% / 受伤减少10%（永久叠加、封顶）
+        u = make_unit()
+        h = get_handler_for_unit(6295)
+        h.on_big_round_start(dummy_engine(), u, 1)
+        self.assertAlmostEqual(u.atk_boost, 0.10)
+        self.assertAlmostEqual(u.dmg_red, 0.10)
+        h.on_big_round_start(dummy_engine(), u, 2)  # 此轮同时变身
+        self.assertAlmostEqual(u.atk_boost, 0.20)
+        self.assertAlmostEqual(u.dmg_red, 0.20)
+        # 封顶：增伤≤1.5、减伤≤0.6
+        u.atk_boost, u.dmg_red = 1.45, 0.55
+        h.on_big_round_start(dummy_engine(), u, 3)
+        self.assertAlmostEqual(u.atk_boost, 1.50)
+        self.assertAlmostEqual(u.dmg_red, 0.60)
+
     def test_spec_values(self):
         h = get_handler_for_unit(6295)
         u = make_unit()
