@@ -325,18 +325,9 @@ def _gain_wuji_lingli(engine: "BattleEngine", unit: Unit) -> None:
             )
         )
     elif layers == 6:
-        enemies = engine.sides[1 - unit.team_id].action_sequence()
-        if enemies:
-            enemies[0].add_status(
-                StatusInstance(
-                    name="灵力枷锁",
-                    tier=EffectTier.LINGCHU,
-                    polarity="lingchu_neg",
-                    remaining_turns=1,
-                    timing_unit="casts",
-                ),
-                resist_cost=264.0,
-            )
+        pending = getattr(engine, "_next_actor_lock_pending", None)
+        if pending is not None:
+            pending.setdefault(1 - unit.team_id, []).append(264.0)
 
 
 _ATTR_NORM = {
@@ -1644,18 +1635,25 @@ class JiZhiyuanHandler(SkillHandler):
         if is_super and unit.skill_budgets.get("jizhiyuan_super", 0) < 3:
             unit.skill_budgets["jizhiyuan_super"] = unit.skill_budgets.get("jizhiyuan_super", 0) + 1
             _grant_lingdun(unit, 0.50)
-            enemies = engine.sides[1 - unit.team_id].action_sequence()
-            if enemies:
-                enemies[0].add_status(
-                    StatusInstance(
-                        name="灵力枷锁",
-                        tier=EffectTier.LINGCHU,
-                        polarity="lingchu_neg",
-                        remaining_turns=1,
-                        timing_unit="casts",
-                    ),
-                    resist_cost=264.0,
-                )
+            pending = getattr(engine, "_next_actor_lock_pending", None)
+            if pending is not None:
+                pending.setdefault(1 - unit.team_id, []).append(264.0)
+
+    def on_ally_after_cast(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        actor: Unit,
+        is_super: bool,
+        results: List["HitResult"],
+    ) -> None:
+        if (
+            unit.alive
+            and actor.has_status("至元御寰")
+            and actor.skill_budgets.get("zhi_yuan_wuji_round") != engine.current_big_round
+        ):
+            actor.skill_budgets["zhi_yuan_wuji_round"] = engine.current_big_round
+            _gain_wuji_lingli(engine, unit)
 
     def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
         if (

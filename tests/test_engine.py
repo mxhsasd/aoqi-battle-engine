@@ -708,8 +708,12 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(second.skill_budgets["wuji_lingli_layers"], 6)
         self.assertEqual(first.shield_att, 1_500_000)
         self.assertTrue(first.has_status("瞬杀"))
-        self.assertTrue(enemy.is_action_locked())
+        self.assertFalse(enemy.is_action_locked())
+        self.assertEqual(engine._next_actor_lock_pending[1], [264.0, 264.0])
         self.assertEqual(enemy.resist_point, 0)
+        engine._execute_cast(enemy, force_normal=True)
+        self.assertTrue(engine.log.steps[-1].action_skipped)
+        self.assertEqual(engine._next_actor_lock_pending[1], [264.0])
 
         engine._execute_cast(first, force_normal=True)
         self.assertFalse(first.has_status("瞬杀"))

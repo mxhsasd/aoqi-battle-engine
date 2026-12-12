@@ -176,6 +176,7 @@ class BattleEngine:
         self._post_cast_queue: Deque[Tuple[int, Callable[[], None]]] = deque()
         self._lingchu_combo_used_this_pr: int = 0
         self._jieshen_confuse_pending: set[int] = set()
+        self._next_actor_lock_pending: dict[int, list[float]] = {0: [], 1: []}
 
         # Unit owns only a weak reference, so copied replay teams can be rebound
         # without retaining an old battle or copying its queues and log.
@@ -534,6 +535,23 @@ class BattleEngine:
                 ally.summoned_entered = True
                 self.log.events.append(f"首次出手召唤: T{unit.team_id} {ally.name}")
                 get_handler_for_unit(ally.race_id, ally.name).on_battle_enter(self, ally)
+
+        if (
+            not getattr(self, "_in_order_assist", False)
+            and unit.race_id != 7356
+            and self._next_actor_lock_pending.get(unit.team_id)
+        ):
+            resist_cost = self._next_actor_lock_pending[unit.team_id].pop(0)
+            unit.add_status(
+                StatusInstance(
+                    name="灵力枷锁",
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_neg",
+                    remaining_turns=1,
+                    timing_unit="casts",
+                ),
+                resist_cost=resist_cost,
+            )
 
         # 检查是否被锁定无法行动
         if unit.is_action_locked():
