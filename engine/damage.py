@@ -315,7 +315,7 @@ def strike(
         # 1点[吞噬灵力]。噬神护盾只在本次受击内有效、先于灵盾抵扣；官方战报 att_shps 不含它
         # （战斗回放15/18：薄伽丘首次受击 att_hps=0、att_shps=0）。
         shishen_left = 0.0
-        if (not shishen_triggered and M["att"] and tgt.has_status("噬神灵界")
+        if (not shishen_triggered and kind == DamageKind.ATTACK and tgt.has_status("噬神灵界")
                 and tgt.skill_budgets.get("shishen_br_cnt", 0) < 5):
             shishen_triggered = True
             tgt.skill_budgets["shishen_br_cnt"] = tgt.skill_budgets.get("shishen_br_cnt", 0) + 1
