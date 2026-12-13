@@ -474,6 +474,14 @@ class TestCrownSettle(unittest.TestCase):
         self.assertEqual(len(nuoya.combo_ready), 1)
         self.assertEqual(nuoya.vigour_reserve, 1)
 
+    def test_nuoya_skin_7702_uses_nuoya_chef_handler(self):
+        from engine.skills.registry import get_handler_for_unit
+
+        self.assertIs(
+            type(get_handler_for_unit(7702, "香橙战宝·诺亚")),
+            type(get_handler_for_unit(6874)),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

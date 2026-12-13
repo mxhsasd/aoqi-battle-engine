@@ -1532,7 +1532,7 @@ class BogaqiuHandler(SkillHandler):
                 )
 
 
-@register_race(6874, 6877, 2947)
+@register_race(6874, 6877, 2947, 7702)
 class NuoyaChefHandler(SkillHandler):
     """[灵初]时朔天神·诺亚 / 厨魂激燃·诺亚：超杀前暴击+20%，攻击4位220%，首死复生30%，连携+回气储备"""
 
