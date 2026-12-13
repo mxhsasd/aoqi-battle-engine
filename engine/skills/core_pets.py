@@ -446,10 +446,46 @@ class MiyaHandler(SkillHandler):
         unit.dmg_red = min(0.60, unit.dmg_red + 0.30)
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
-        return SkillSpec(mult_pct=400.0 if is_super else 200.0)
+        if "miya_resonated" in unit.flags or unit.race_id == 7649:
+            return SkillSpec(mult_pct=400.0, total_share=True, target_mode="row", target_count=2)
+        return SkillSpec(mult_pct=100.0)
+
+    def select_targets(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        is_super: bool,
+        spec: SkillSpec,
+        enemy_side: Side,
+    ) -> List[Unit]:
+        if spec.target_mode == "row":
+            primary = enemy_side.default_primary_target(unit)
+            if not primary:
+                return []
+            row_units = sorted(
+                (u for u in enemy_side.alive_units() if u.y == primary.y),
+                key=lambda u: (u.x, u.uid),
+            )
+            chosen = row_units[: spec.target_count]
+            if primary not in chosen:
+                chosen = [primary] + [u for u in row_units if u.uid != primary.uid][: max(0, spec.target_count - 1)]
+            return chosen
+        return super().select_targets(engine, unit, is_super, spec, enemy_side)
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        if (
+            is_super
+            and ("miya_resonated" in unit.flags or unit.race_id == 7649)
+            and unit.alive
+            and unit.full_turn_casts == 1
+        ):
+            engine.enqueue_extra_hit(unit)
 
     def on_resonance(self, engine: "BattleEngine", unit: Unit) -> None:
         """[造化万象]需神幻/神光/神火/神无极各>=1且同属性<=3，否则触发[造化归一]"""
+        unit.flags.add("miya_resonated")
+        unit.skill_ids["normal"] = 107649
+        unit.skill_ids["super"] = 207649
         attrs = [_norm_attr(u.attr) for u in engine.sides[unit.team_id].units]
         req = {"神幻", "神光", "神火", "神无极"}
         same_cnt = {}
@@ -458,11 +494,21 @@ class MiyaHandler(SkillHandler):
         if req.issubset(set(attrs)) and max(same_cnt.values(), default=0) <= 3:
             for ally in engine.sides[unit.team_id].alive_units():
                 ally.atk_boost = min(1.50, ally.atk_boost + 0.50)
-            for low in engine.sides[unit.team_id].min_hp_targets(2):
-                low.apply_heal(low.base_hp_max * 0.50)
+            for low in engine.sides[unit.team_id].min_hp_targets(2, include_dead=True):
+                low.apply_heal(
+                    low.base_hp_max * 0.50,
+                    is_revive=True,
+                    revive_tier=EffectTier.LINGCHU,
+                    cleanses_no_heal=True,
+                )
         else:
-            for low in engine.sides[unit.team_id].min_hp_targets(1):
-                low.apply_heal(low.base_hp_max * 0.50)
+            for low in engine.sides[unit.team_id].min_hp_targets(1, include_dead=True):
+                low.apply_heal(
+                    low.base_hp_max * 0.50,
+                    is_revive=True,
+                    revive_tier=EffectTier.LINGCHU,
+                    cleanses_no_heal=True,
+                )
             engine.add_soul(unit.team_id, 6, f"{unit.name}造化归一+6魂")
 
 
@@ -579,10 +625,16 @@ class LuyinBreakHandler(SkillHandler):
                 unit.add_status(StatusInstance("抢占先机", tier=EffectTier.LINGCHU))
             unit.cleanse_by_tier(("疗愈衰减", "无法回血"), max_tier=EffectTier.LINGCHU)
             unit.apply_heal(unit.base_hp_max * 1.0)
-            for ally in engine.sides[unit.team_id].alive_units():
+            for ally in engine.sides[unit.team_id].units:
                 if ally.race_id == 7573 or "终湮魔誓" in ally.name:
-                    healed = ally.apply_heal(ally.base_hp_max * 1.0)
-                    if healed > 0:
+                    was_dead = not ally.alive
+                    healed = ally.apply_heal(
+                        ally.base_hp_max * 1.0,
+                        is_revive=was_dead,
+                        revive_tier=EffectTier.LINGCHU,
+                        cleanses_no_heal=was_dead,
+                    )
+                    if healed > 0 and ally.alive:
                         engine.set_focus(ally, "集中·全体", enemy_pr_turns=2)
 
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
