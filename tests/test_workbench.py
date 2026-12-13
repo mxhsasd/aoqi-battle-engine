@@ -616,5 +616,61 @@ class CliTests(unittest.TestCase):
         self.assertIn("首个分叉", out.stdout)
 
 
+class TestWorkbenchFairnessAndLegality(unittest.TestCase):
+    def test_play_one_uses_fair_stats_against_replay_and_symmetric_for_custom_enemy(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        player = SimpleNamespace(uid=1, team_id=0, envoy_owner_uid=None, vigour=0, hp=100, race_id=1, name="P")
+        enemy = SimpleNamespace(uid=2, team_id=0, envoy_owner_uid=None, vigour=0, hp=100, race_id=2, name="E")
+        calls = []
+
+        def fake_build(*args, **kwargs):
+            calls.append((kwargs["full_stars"], kwargs["bogaqiu_book"], kwargs["use_swf_trial"]))
+            return ([player] if len(calls) % 2 == 1 else [enemy], None)
+
+        with patch.object(service, "build_player_side", side_effect=fake_build), \
+                patch.object(service, "_apply_verified_multipliers"), \
+                patch.object(service, "_default_enemy", return_value=([enemy], None, 9000.0)), \
+                patch.object(service, "_apply_trial_rules"), \
+                patch.object(service, "BattleEngine") as engine_type:
+            engine_type.return_value.run.return_value = SimpleNamespace(
+                winner=0, big_rounds_played=1, first_team=0, steps=[]
+            )
+            # 对抗回放敌方（enemy_lineup=None）：无论 trial=False 或 True，均应关闭 full_stars/book
+            service._play_one([("P", (0, 0))], 42, None, None, enemy_lineup=None, trial=False)
+            service._play_one([("P", (0, 0))], 42, None, None, enemy_lineup=None, trial=True)
+            self.assertEqual(calls, [(False, None, False), (False, None, True)])
+
+            # 对抗自定义敌方（enemy_lineup 非空）：双方 full_stars 对称一致
+            calls.clear()
+            service._play_one([("P", (0, 0))], 42, None, None, enemy_lineup=[("E", (2, 2))], trial=False)
+            self.assertEqual(calls[0][0], calls[1][0])
+            self.assertTrue(calls[0][0])
+
+            calls.clear()
+            service._play_one([("P", (0, 0))], 42, None, None, enemy_lineup=[("E", (2, 2))], trial=True)
+            self.assertEqual(calls[0][0], calls[1][0])
+            self.assertFalse(calls[0][0])
+
+    def test_longzun_awakening_and_resonator_legality_helpers(self):
+        service.ensure_library()
+        pets = service._pets()
+        for name in (
+            "星宙超神·龙尊",
+            "断界终湮·路因加德",
+            "无尽天命·我自不休",
+            "初启神源·斐希司",
+            "恒规秩序·龙尊",
+            "至高王者·龙尊",
+        ):
+            self.assertTrue(service._is_longzun_awakening(name), name)
+        self.assertFalse(service._is_longzun_awakening("万血之冠·薇斯佩拉"))
+
+        for name in ("造化凝时·弥娅", "万灵神冕·究", "业炎虚无·伏妖"):
+            self.assertTrue(service._is_resonator(name, pets), name)
+        self.assertFalse(service._is_resonator("万血之冠·薇斯佩拉", pets))
+
+
 if __name__ == "__main__":
     unittest.main()

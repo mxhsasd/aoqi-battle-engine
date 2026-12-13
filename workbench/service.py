@@ -36,7 +36,7 @@ from engine.data_loader import (
     load_pet_stats,
 )
 from engine.models import Unit
-from engine.runner import BattleEngine, LONGZUN_AWAKENING_FP
+from engine.runner import BattleEngine, LONGZUN_AWAKENING_FP, LONGZUN_AWAKENING_RID_FP
 from tools.solve_challenge import (
     CORE_HEROES,
     CORE_RESONATORS,
@@ -48,6 +48,7 @@ from tools.solve_challenge import (
     resolve_race_map,
 )
 from tools.solve_pvp import (
+    ALL_LINGCHU_RESONATORS,
     PVP_ENEMY_LINEUP,
     _apply_verified_multipliers,
     load_real_pvp_enemy_data,
@@ -488,6 +489,21 @@ def _default_enemy(*, trial: bool = False):
     return load_real_pvp_enemy_data(pets, CNAME_TO_RID, trial=trial)
 
 
+def _is_longzun_awakening(cn: str) -> bool:
+    return (
+        cn in LONGZUN_AWAKENING_FP
+        or CNAME_TO_RID.get(cn, 0) in LONGZUN_AWAKENING_RID_FP
+        or "龙尊" in cn
+        or "断界终湮" in cn
+        or "初启神源" in cn
+        or "我自不休" in cn
+    )
+
+
+def _is_resonator(cn: str, pets: Dict[str, Any]) -> bool:
+    return cn in ALL_LINGCHU_RESONATORS or "通灵" in str(pets.get(cn, {}).get("role", ""))
+
+
 def _play_one(
     lineup: Sequence[Tuple[str, Tuple[int, int]]],
     seed: int,
@@ -500,13 +516,14 @@ def _play_one(
 ) -> Dict[str, Any]:
     """跑一局。返回 winner / rounds / 剩余血量 / 可选日志。"""
     pets = _pets()
+    use_full_stars = bool(enemy_lineup) and not trial
     with _LIB_LOCK:
         u0, s0 = build_player_side(
             list(lineup),
             pets,
             CNAME_TO_RID,
-            full_stars=True,
-            bogaqiu_book="书灵:阿特拉斯",
+            full_stars=use_full_stars,
+            bogaqiu_book=("书灵:阿特拉斯" if use_full_stars else None),
             use_swf_trial=trial,
         )
     if not trial:
@@ -813,8 +830,22 @@ def _solve_worker(job_id: str) -> None:
                 break
             size = rng.choice((3, 4, 5, 6))
             size = min(size, len(pool_names))
-            chosen = rng.sample(pool_names, size)
-            if sum(cn in LONGZUN_AWAKENING_FP for cn in chosen) > 2:
+            chosen: List[str] = []
+            lz_cnt = 0
+            res_cnt = 0
+            for cn in rng.sample(pool_names, len(pool_names)):
+                if _is_longzun_awakening(cn):
+                    if lz_cnt >= 2:
+                        continue
+                    lz_cnt += 1
+                if _is_resonator(cn, pets):
+                    if res_cnt >= 1:
+                        continue
+                    res_cnt += 1
+                chosen.append(cn)
+                if len(chosen) >= size:
+                    break
+            if not chosen:
                 continue
             lineup = assign_heuristic_slots(chosen, pets, rng)
             if not lineup:
@@ -918,7 +949,7 @@ def _build_enemy_from_lineup(
             list(lineup),
             pets,
             CNAME_TO_RID,
-            full_stars=True,
+            full_stars=not trial,
             bogaqiu_book=None,
             use_swf_trial=trial,
         )
