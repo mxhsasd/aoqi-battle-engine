@@ -8,3 +8,5 @@ __all__ = [
     "register_race",
     "REGISTRY",
 ]
+
+from . import lingchu_longzun_rest  # noqa: F401  确保灵初 P2 专属 handler 注册
