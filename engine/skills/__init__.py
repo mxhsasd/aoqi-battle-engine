@@ -4,6 +4,7 @@ from . import lingchu_meta_new  # noqa: F401
 from . import lingchu_resonators  # noqa: F401
 from . import lingchu_heroes  # noqa: F401
 from . import lingchu_roster_mid  # noqa: F401
+from . import lingchu_roster_old  # noqa: F401
 
 __all__ = [
     "SkillSpec",

@@ -166,6 +166,8 @@ class TestAomiHandler(unittest.TestCase):
             h.on_full_turn_end(engine, u, 1)
         self.assertEqual(u.skill_budgets["aomi_lingli"], 2)
         self.assertIn((1, -4, f"{u.name}奥秘灵力2层吸魂"), engine.soul_events)
+        # 同一时刻己方回魂 +4
+        self.assertIn((0, 4, f"{u.name}奥秘灵力2层回魂"), engine.soul_events)
         # 同属性再出手（新回合前）不重复计数
         engine.log.steps = [types.SimpleNamespace(team_id=1, actor_uid=enemy_a.uid)]
         h.on_full_turn_end(engine, u, 1)

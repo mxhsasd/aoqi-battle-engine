@@ -3769,6 +3769,7 @@ class AomiYamiHandler(SkillHandler):
         unit.skill_budgets["aomi_lingli"] = layers
         if layers == 2:
             engine.add_soul(1 - unit.team_id, -4, f"{unit.name}奥秘灵力2层吸魂")
+            engine.add_soul(unit.team_id, 4, f"{unit.name}奥秘灵力2层回魂")
         elif layers == 4:
             engine.grant_combo(unit, source_id=unit.uid)
             unit.vigour_reserve += 100
