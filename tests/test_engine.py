@@ -40,6 +40,11 @@ def make_unit(uid: int, name: str = "U", team: int = 0, x: int = 0, y: int = 0, 
     return Unit(**base)
 
 
+# 金样战报 fixture 可能未随仓库分发（data/replays 下按需配置）；缺失时跳过而非报错。
+_GOLDEN_160448 = (data_path("replay_dir", "data/replays") / "20261119160448-0-win.txt").exists()
+_GOLDEN_203625 = (data_path("replay_dir", "data/replays") / "20261122203625-12-win.txt").exists()
+
+
 class TestAoqiBattleEngine(unittest.TestCase):
     def test_01_three_damage_kinds_and_shield_before_reduce(self):
         att = make_unit(1, "攻", atk=100_000)
@@ -218,6 +223,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertTrue(c.summoned_entered)
         self.assertIn("开局召唤", eng.log.events[0])
 
+    @unittest.skipUnless(_GOLDEN_160448, "缺少金样战报 fixture 20261119160448-0-win.txt")
     def test_14_golden_replay_160448_runs_cleanly(self):
         p = str(data_path("replay_dir", "data/replays") / "20261119160448-0-win.txt")
         bundle = load_battle_from_replay(p)
@@ -234,6 +240,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertIn(log.winner, (0, 1))
         self.assertGreater(len(log.steps), 5)
 
+    @unittest.skipUnless(_GOLDEN_203625, "缺少金样战报 fixture 20261122203625-12-win.txt")
     def test_15_golden_replay_203625_runs_cleanly(self):
         p = str(data_path("replay_dir", "data/replays") / "20261122203625-12-win.txt")
         bundle = load_battle_from_replay(p)
@@ -404,6 +411,7 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertIsNotNone(s_skin)
         self.assertGreater(s_skin["atk"], 500_000)
 
+    @unittest.skipUnless(_GOLDEN_160448, "缺少金样战报 fixture 20261119160448-0-win.txt")
     def test_26_low_build_pet_scales_to_replay_hp(self):
         # 20261119160448-0-win.txt 中若出现低练度表精灵在高血量战报中应按比例缩放攻防
         from engine.data_loader import load_battle_from_replay, lookup_pet_stats
