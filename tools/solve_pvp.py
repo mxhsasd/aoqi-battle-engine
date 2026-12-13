@@ -137,11 +137,14 @@ def load_real_pvp_enemy_data(
     if cache_key not in _REAL_ENEMY_TEMPLATES and os.path.exists(replay_path):
         b = load_battle_from_replay(replay_path, trial=trial)
         _apply_verified_multipliers(b.team1_units)
+        enemy_hero_skills = (
+            {1: int(b.hero_skills[1])} if 1 in b.hero_skills else {}
+        )
         _REAL_ENEMY_TEMPLATES[cache_key] = (
             b.team1_units,
             b.soul1,
             float(b.team1_speed),
-            dict(b.hero_skills),
+            enemy_hero_skills,
         )
     if cache_key in _REAL_ENEMY_TEMPLATES:
         u1, s1, spd1, hero_skills = _REAL_ENEMY_TEMPLATES[cache_key]
