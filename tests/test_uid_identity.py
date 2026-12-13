@@ -180,6 +180,7 @@ class UnitIdentityTests(unittest.TestCase):
         clone_ids = []
         for enemy_uid in (3352, 5000):
             caster, enemy = unit(0, race_id=7666), unit(1, enemy_uid)
+            caster.flags.add("龙尊权能")
             engine = BattleEngine([caster], [enemy])
             get_handler_for_unit(7666).on_battle_enter(engine, caster)
             clone_ids.append([u.uid for u in engine.sides[0].units])
