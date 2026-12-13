@@ -1346,9 +1346,10 @@ class WangzheLongzunHandler(SkillHandler):
         if not unit.from_replay:
             unit.hp_max += unit.base_hp_max
             unit.hp += unit.base_hp_max
-        if "龙尊权能" in unit.flags:
-            unit.atk_boost = min(1.50, unit.atk_boost + 0.50)
-            unit.block_point += unit.crit_rate * 800.0
+        if "龙尊权能" not in unit.flags:
+            return
+        unit.atk_boost = min(1.50, unit.atk_boost + 0.50)
+        unit.block_point += unit.crit_rate * 800.0
         if unit.from_replay:
             # 回放但官方没有登记分身（无 ibs 实体）：不凭空生成分身实体。
             self._grant_blade_and_front_stealth(side)

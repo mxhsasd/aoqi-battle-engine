@@ -108,6 +108,44 @@ class WangzheReplayCloneTests(unittest.TestCase):
 class WangzheFreeSimCloneTests(unittest.TestCase):
     """覆盖点 2：自由模拟 from_replay=False 正常生成分身。"""
 
+    def test_unentitled_king_does_not_clone_or_receive_blade_or_stealth(self):
+        yi = longzun(41, 0, x=0, y=0, from_replay=False)
+        yi.name = "圣意解神·亦"
+        yi.race_id = 7546
+        henggui = longzun(42, 0, x=0, y=1, from_replay=False)
+        henggui.name = "恒规秩序·龙尊"
+        henggui.race_id = 7356
+        henggui_companion = longzun(46, 0, x=1, y=1, from_replay=False)
+        henggui_companion.name = "恒规秩序·龙尊"
+        henggui_companion.race_id = 7355
+        body = longzun(43, 0, x=2, y=2, from_replay=False)
+
+        engine = engine_for([yi, henggui, henggui_companion, body])
+
+        kings = [u for u in engine.sides[0].units if u.race_id == RACE_LONGZUN]
+        self.assertEqual([u.uid for u in kings], [43])
+        self.assertNotIn("龙尊权能", body.flags)
+        self.assertNotIn("王者之刃", body.flags)
+        self.assertFalse(body.has_status("隐身"))
+
+    def test_entitled_king_with_two_longzun_generates_two_clones(self):
+        henggui = longzun(44, 0, x=0, y=0, from_replay=False)
+        henggui.name = "恒规秩序·龙尊"
+        henggui.race_id = 7356
+        henggui_companion = longzun(47, 0, x=0, y=2, from_replay=False)
+        henggui_companion.name = "恒规秩序·龙尊"
+        henggui_companion.race_id = 7355
+        body = longzun(45, 0, x=1, y=0, from_replay=False)
+
+        engine = engine_for([henggui, henggui_companion, body])
+
+        kings = [u for u in engine.sides[0].units if u.race_id == RACE_LONGZUN]
+        clones = [u for u in kings if "wangzhe_clone" in u.flags]
+        self.assertIn("龙尊权能", body.flags)
+        self.assertEqual(len(clones), 2)
+        self.assertTrue(all("王者之刃" in u.flags for u in kings))
+        self.assertTrue(any(u.has_status("隐身") for u in kings))
+
     def test_free_sim_generates_two_clones(self):
         body = longzun(40, 0, x=2, y=1, from_replay=False, power=True)
         engine = engine_for([body])
@@ -128,7 +166,7 @@ class WangzheFreeSimCloneTests(unittest.TestCase):
         self.assertEqual(body.hp, body.base_hp_max * 1.25 + body.base_hp_max)
 
     def test_free_sim_clone_positions_avoid_occupied_slots(self):
-        body = longzun(50, 0, x=2, y=1, from_replay=False)
+        body = longzun(50, 0, x=2, y=1, from_replay=False, power=True)
         block1 = fodder(51, 0)
         block1.x, block1.y = 2, 0
         block2 = fodder(52, 0)
