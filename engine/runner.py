@@ -1284,8 +1284,8 @@ class BattleEngine:
                 break
             s0 = self.souls.get(0)
             s1 = self.souls.get(1)
-            r0 = s0.can_trigger() if s0 else False
-            r1 = s1.can_trigger() if s1 else False
+            r0 = s0.can_trigger(self.last_full_turn_team == 0) if s0 else False
+            r1 = s1.can_trigger(self.last_full_turn_team == 1) if s1 else False
             if not r0 and not r1:
                 break
             # 若敌我双方已有一方彻底团灭且团灭方无法靠通灵复活，则结束

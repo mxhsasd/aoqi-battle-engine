@@ -14,10 +14,14 @@ class ResonanceRule:
     death_revive_pct: float = 0.20
     extra_action: bool = True
     cleanse_decay: bool = True
+    # 官方战报实证：220486 昆吾首次通灵在「己阵首个完整回合结束后」即触发，
+    # 三场战报首个触发点魂值分别 5/6/10（均 < mp=14），故首通灵按「本队回合结束且魂>0」判定；
+    # 后续通灵仍按 threshold 累计。
+    first_free: bool = False
 
 
 RESONANCE_RULES: Dict[int, ResonanceRule] = {
-    220486: ResonanceRule("创始开初·昆吾", 220486, threshold=14),
+    220486: ResonanceRule("创始开初·昆吾", 220486, threshold=14, first_free=True),
     220489: ResonanceRule("造化凝时·弥娅", 220489, threshold=16),
     220459: ResonanceRule("圣佑御魂·暗黑", 220459, threshold=12),
     220471: ResonanceRule("无上绝武·无敌", 220471, threshold=12),
@@ -64,12 +68,17 @@ class SoulState:
             self.log.append(f"T{self.team_id} 魂 {old}->{self.points} ({delta:+d}: {reason})")
         return self.points
 
-    def can_trigger(self) -> bool:
+    def can_trigger(self, own_turn: bool = True) -> bool:
         if self.rule.times is not None and self.triggered >= self.rule.times:
             return False
         if self.sealed_enemy_turns > 0 and self.force_trigger_pending <= 0:
             return False
-        return self.force_trigger_pending > 0 or self.points >= self.rule.threshold
+        if self.force_trigger_pending > 0:
+            return True
+        # 首通灵特例（昆吾）：己阵本回合结束后魂>0 即触发
+        if self.rule.first_free and self.triggered == 0 and self.points > 0 and own_turn:
+            return True
+        return self.points >= self.rule.threshold
 
     def consume_for_trigger(self) -> int:
         old = self.points

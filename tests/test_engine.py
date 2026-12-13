@@ -1579,6 +1579,28 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertEqual(a2.crit_rate, crit_before)
         self.assertTrue(a2.has_status("暴击蓄力"))
 
+    def test_63_kunwu_first_resonance_rule(self):
+        from engine.soul import SoulState, get_resonance_rule
+        # 官方战报：昆吾首通灵发生在魂=5/6/10（均< mp=14）时，且都在己阵本回合结束后。
+        kw = make_unit(1, "[灵初]创始开初·昆吾", team=0, race_id=7560, attr="神水")
+        target = make_unit(2, "靶", team=1, hp=80_000_000, hp_max=80_000_000)
+        s0 = SoulState(0, get_resonance_rule(220486), points=6, owner_uid=1)
+        eng = BattleEngine([kw], [target], soul0=s0)
+        eng._phase_battle_enter()
+        # 敌方回合结束时（own_turn=False）不触发首通灵
+        eng.last_full_turn_team = 1
+        eng._try_trigger_resonance_chain()
+        self.assertEqual(s0.triggered, 0)
+        # 己阵回合结束时（own_turn=True）且魂>0 触发首通灵
+        eng.last_full_turn_team = 0
+        eng._try_trigger_resonance_chain()
+        self.assertEqual(s0.triggered, 1)
+        self.assertIn("kunwu_resonated", kw.flags)
+        # 首通灵特例只对第 1 次生效：触发后魂 5<14 不触发，魂 14 才触发
+        self.assertFalse(s0.can_trigger(True))
+        s0.points = 14
+        self.assertTrue(s0.can_trigger(True))
+
     def test_60_nuoya_revive_combo_counter(self):
         # 厨魂激燃·诺亚触发首次[时朔复生]锁血复活后，在队友出手后自动触发1次连携反打（限1次）
         ally = make_unit(1, "队友", team=0, vigour=130, atk=100_000)
