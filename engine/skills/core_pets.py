@@ -861,7 +861,7 @@ class AresHandler(SkillHandler):
                 engine.grant_combo_reserve(ally, count=1)
 
 
-@register_race(6582, 6583)
+@register_race(6581, 6582, 6583)
 class BuxiuHandler(SkillHandler):
     """无尽天命·我自不休 / 逆时空·不休神女 / 幸运星星·不休"""
 
@@ -3661,3 +3661,4 @@ class ShenyunJiHandler(SkillHandler):
         if first_ji is None or first_ji.uid != unit.uid:
             return
         _trigger_wuji_power_after_cast(engine, actor)
+

@@ -234,6 +234,7 @@ def get_handler_for_unit(race_id: int, name: str = "") -> SkillHandler:
         lookup_client_race_record,
         lookup_client_skin_ancestors,
         load_client_race_stats,
+        load_client_non_skin_derived_ids,
         lookup_pet_stats,
     )
     from .bwiki_auto import get_bwiki_auto_handler
@@ -256,9 +257,11 @@ def get_handler_for_unit(race_id: int, name: str = "") -> SkillHandler:
     skin_ancestors = lookup_client_skin_ancestors(
         official_id, "" if has_official_id_record else official_name
     )
-    for skin_parent in skin_ancestors:
-        if skin_parent in REGISTRY:
-            return REGISTRY[skin_parent]
+    # 仅“皮肤”允许惰性回退到本体 handler；“旧版/召唤或其他派生”机制不同，禁止并入。
+    if official_id not in load_client_non_skin_derived_ids():
+        for skin_parent in skin_ancestors:
+            if skin_parent in REGISTRY:
+                return REGISTRY[skin_parent]
 
     st = lookup_pet_stats(race_id, name)
     cname = st.get("canonical_name") if st else ""

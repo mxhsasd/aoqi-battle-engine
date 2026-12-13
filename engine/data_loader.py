@@ -174,6 +174,31 @@ def load_client_skin_parents() -> Dict[str, str]:
     return _CLIENT_SKIN_PARENT_CACHE
 
 
+_NON_SKIN_DERIVED_IDS: Optional[frozenset[int]] = None
+
+
+def load_client_non_skin_derived_ids() -> frozenset[int]:
+    """16_同源外观派生关系.csv 中 identity != "皮肤" 的派生子种族ID集合。
+
+    这些是“旧版、召唤或其他派生”，机制与本体不同，禁止自动并入本体 handler。
+    """
+    global _NON_SKIN_DERIVED_IDS
+    if _NON_SKIN_DERIVED_IDS is None:
+        ids: set[int] = set()
+        try:
+            with open(CLIENT_IDENTITY_LINKS_PATH, "r", encoding="utf-8-sig", newline="") as stream:
+                for row in csv.DictReader(stream):
+                    if str(row.get("identity", "")).strip() == "皮肤":
+                        continue
+                    rid = str(row.get("race_id", "")).strip()
+                    if rid.isdigit():
+                        ids.add(int(rid))
+        except FileNotFoundError:
+            pass
+        _NON_SKIN_DERIVED_IDS = frozenset(ids)
+    return _NON_SKIN_DERIVED_IDS
+
+
 def lookup_client_skin_parents_by_name(name: str) -> tuple[int, ...]:
     load_client_skin_parents()
     parent_ids = (_CLIENT_SKIN_NAME_PARENTS_CACHE or {}).get(_norm_pet_name(name), ())
