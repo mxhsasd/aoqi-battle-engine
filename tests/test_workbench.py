@@ -103,6 +103,33 @@ class ServiceTests(unittest.TestCase):
     def test_list_pets_miss_returns_empty(self):
         self.assertEqual(service.list_pets(query="这个名字肯定不存在XYZ"), [])
 
+    def test_resolved_hero_skill_matches_replay_lineups(self):
+        from tools.solve_challenge import check_hero_skill_condition
+
+        pets = service._pets()
+        replay1_lineup = [
+            ("圣意解神·亦", (0, 0)),
+            ("恒规秩序·龙尊", (0, 2)),
+            ("至元御寰·极", (1, 0)),
+            ("万血之冠·薇斯佩拉", (1, 2)),
+            ("万灵神冕·究", (2, 1)),
+            ("至高王者·龙尊", (2, 2)),
+        ]
+        replay_lineup_with_ares = [
+            ("至高王者·龙尊", (0, 0)),
+            ("万血之冠·薇斯佩拉", (0, 1)),
+            ("万灵神冕·究", (0, 2)),
+            ("至元御寰·极", (1, 0)),
+            ("恒规秩序·龙尊", (1, 2)),
+            ("天鹰守域·阿瑞斯", (2, 1)),
+        ]
+
+        self.assertIn("超级英雄", pets["万血之冠·薇斯佩拉"]["role"])
+        self.assertIsNone(check_hero_skill_condition(replay1_lineup, pets))
+        self.assertEqual(service._resolve_hero_skill_id(replay1_lineup, pets), 307605)
+        self.assertEqual(service._resolve_hero_skill_id(replay_lineup_with_ares, pets), 307616)
+        self.assertEqual(check_hero_skill_condition(replay_lineup_with_ares, pets), "天鹰守域·阿瑞斯")
+
     def test_list_pets_attr_filter(self):
         attrs = service.pet_facets()["attrs"]
         self.assertTrue(attrs)

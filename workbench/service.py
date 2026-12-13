@@ -434,12 +434,23 @@ def _resolve_hero_skill_id(
     lineup: Optional[Sequence[Tuple[str, Tuple[int, int]]]],
     pets: Dict[str, Dict[str, Any]],
 ) -> Optional[int]:
+    """优先选择满足条件的英雄技；条件结算由战斗引擎按实时单位属性处理。"""
     if not lineup:
         return None
     valid = [(cn, pos) for cn, pos in lineup if cn in pets]
     if not valid:
         return None
     hero_cn = check_hero_skill_condition(valid, pets)
+    if not hero_cn:
+        hero_cn = next(
+            (
+                cn
+                for cn, _ in valid
+                if "超级英雄" in str(pets[cn].get("role", ""))
+                or "元素英雄" in str(pets[cn].get("role", ""))
+            ),
+            None,
+        )
     if not hero_cn:
         return None
     rid = int(CNAME_TO_RID.get(hero_cn, 0) or 0)
