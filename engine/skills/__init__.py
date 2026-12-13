@@ -2,6 +2,7 @@ from .registry import SkillSpec, SkillHandler, get_handler, register_race, REGIS
 from . import core_pets  # noqa: F401  确保注册表加载
 from . import lingchu_meta_new  # noqa: F401
 from . import lingchu_resonators  # noqa: F401
+from . import lingchu_heroes  # noqa: F401
 
 __all__ = [
     "SkillSpec",
