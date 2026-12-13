@@ -1995,8 +1995,14 @@ class LediHandler(SkillHandler):
         own_side = engine.sides[unit.team_id]
         has_dead = any(u.hp <= 0 and u.summoned_entered and not u.is_phantom for u in own_side.units)
         if has_dead:
-            for ally in own_side.min_hp_targets(6):
-                ally.apply_heal(unit.base_hp_max * 0.30)
+            for ally in own_side.min_hp_targets(6, include_dead=True):
+                was_dead = not ally.alive
+                ally.apply_heal(
+                    unit.base_hp_max * 0.30,
+                    is_revive=was_dead,
+                    revive_tier=EffectTier.LINGCHU,
+                    cleanses_no_heal=was_dead,
+                )
         else:
             for ally in own_side.alive_units():
                 if ally.x == unit.x or ally.y == unit.y:

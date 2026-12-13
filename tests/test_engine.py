@@ -1951,6 +1951,17 @@ class TestAoqiBattleEngine(unittest.TestCase):
         self.assertTrue(acts[-1]["targets"][0]["crit"])
         self.assertTrue(acts[-1]["targets"][0]["block"])
 
+    def test_64_ledi_super_revives_dead_allies(self):
+        from engine.skills.core_pets import LediHandler
+
+        ledi = make_unit(1, "[灵初]欢悦之神·乐蒂", team=0, race_id=7211, x=0, y=2, hp=1_000_000, hp_max=1_000_000, base_hp_max=1_000_000)
+        dead_ally = make_unit(2, "已阵亡队友", team=0, race_id=7580, x=0, y=0, hp=0, hp_max=4_000_000, base_hp_max=4_000_000)
+        enemy = make_unit(3, "靶", team=1, x=0, y=0)
+        eng = BattleEngine([ledi, dead_ally], [enemy])
+        LediHandler().on_after_cast(eng, ledi, True, [])
+        self.assertTrue(dead_ally.alive)
+        self.assertEqual(dead_ally.hp, 300_000)
+
 
 if __name__ == "__main__":
     unittest.main()
