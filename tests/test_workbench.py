@@ -130,6 +130,23 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(service._resolve_hero_skill_id(replay_lineup_with_ares, pets), 307616)
         self.assertEqual(check_hero_skill_condition(replay_lineup_with_ares, pets), "天鹰守域·阿瑞斯")
 
+    def test_default_pvp_enemy_matches_fixed_real_fixture(self):
+        from engine.data_loader import load_battle_from_replay
+        from tools.solve_pvp import DEFAULT_PVP_ENEMY_REPLAY, PVP_ENEMY_LINEUP
+
+        expected = load_battle_from_replay(DEFAULT_PVP_ENEMY_REPLAY, trial=True)
+        units, soul, speed, hero_skills = service._default_enemy(trial=True)
+
+        self.assertEqual(len(units), len(expected.team1_units))
+        self.assertEqual(sum(u.race_id == 7666 for u in units), 3)
+        self.assertEqual(speed, expected.team1_speed)
+        self.assertEqual(speed, 9280)
+        self.assertEqual(hero_skills, expected.hero_skills)
+        self.assertEqual(hero_skills[1], 307605)
+        self.assertTrue(any(u.race_id == 6877 for u in units))
+        self.assertIn(("厨魂激燃·诺亚", (0, 2)), PVP_ENEMY_LINEUP)
+        self.assertNotIn(("厨魂激燃·诺亚契约", (0, 2)), PVP_ENEMY_LINEUP)
+
     def test_list_pets_attr_filter(self):
         attrs = service.pet_facets()["attrs"]
         self.assertTrue(attrs)

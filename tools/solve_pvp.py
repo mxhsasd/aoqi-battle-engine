@@ -37,16 +37,31 @@ from tools.solve_challenge import (
     resolve_race_map,
 )
 
-# 敌阵 7 人满配 PVP 配置（右阵面向左：前排 x=0 -> 后排 x=2，上 y=0 -> 下 y=2；第7位诺亚为契约召唤）
+# 敌阵默认回退阵容；可用时由固定实战夹具覆盖。
+DEFAULT_PVP_ENEMY_REPLAY = os.path.join(
+    ROOT, "data", "pvp_enemy", "real_pvp_enemy_20261212.json"
+)
 PVP_ENEMY_LINEUP: List[Tuple[str, Tuple[int, int]]] = [
     ("万血之冠·薇斯佩拉", (0, 0)),
     ("至元御寰·极", (0, 1)),
+    ("厨魂激燃·诺亚", (0, 2)),
     ("恒规秩序·龙尊", (1, 0)),
     ("万灵神冕·究", (1, 1)),
     ("至高王者·龙尊", (1, 2)),
     ("万始归终·极", (2, 2)),
-    ("时朔天神·诺亚", (0, 2)),  # 契约召唤
 ]
+
+if os.path.exists(DEFAULT_PVP_ENEMY_REPLAY):
+    _fixture = load_battle_from_replay(DEFAULT_PVP_ENEMY_REPLAY)
+    _seen = set()
+    PVP_ENEMY_LINEUP = []
+    for _unit in _fixture.team1_units:
+        _name = _unit.name.split("]")[-1].strip()
+        if _unit.is_phantom or _unit.race_id == 7355 or _name in _seen:
+            continue
+        _seen.add(_name)
+        PVP_ENEMY_LINEUP.append((_name, (_unit.x, _unit.y)))
+    del _fixture, _seen, _name, _unit
 
 
 def _apply_verified_multipliers(units: List[Unit]) -> None:
@@ -66,8 +81,9 @@ def build_pvp_enemy_side(
     *,
     use_swf_trial: bool = True,
 ) -> Tuple[List[Unit], Optional[SoulState]]:
+    fallback_lineup = [(cn, pos) for cn, pos in PVP_ENEMY_LINEUP if cn in pets]
     units, soul = build_player_side(
-        PVP_ENEMY_LINEUP,
+        fallback_lineup,
         pets,
         cname_to_rid,
         full_stars=True,
@@ -91,26 +107,64 @@ def build_pvp_enemy_side(
     return units, soul
 
 
-_REAL_ENEMY_TEMPLATES: Dict[Tuple[bool, str], Tuple[List[Unit], Optional[SoulState], float]] = {}
+_REAL_ENEMY_TEMPLATES: Dict[
+    Tuple[bool, str],
+    Tuple[List[Unit], Optional[SoulState], float, Dict[int, int]],
+] = {}
 
 
 def load_real_pvp_enemy(
     pets: Dict[str, Dict[str, Any]],
     cname_to_rid: Dict[str, int],
-    replay_path: str = r"F:\奥奇传说\战斗回放17.json",
+    replay_path: Optional[str] = None,
     *,
     trial: bool = False,
 ) -> Tuple[List[Unit], Optional[SoulState], Optional[float]]:
+    return load_real_pvp_enemy_data(
+        pets, cname_to_rid, replay_path, trial=trial
+    )[:3]
+
+
+def load_real_pvp_enemy_data(
+    pets: Dict[str, Dict[str, Any]],
+    cname_to_rid: Dict[str, int],
+    replay_path: Optional[str] = None,
+    *,
+    trial: bool = False,
+) -> Tuple[List[Unit], Optional[SoulState], Optional[float], Dict[int, int]]:
+    replay_path = replay_path or DEFAULT_PVP_ENEMY_REPLAY
     cache_key = (bool(trial), os.path.abspath(replay_path))
     if cache_key not in _REAL_ENEMY_TEMPLATES and os.path.exists(replay_path):
         b = load_battle_from_replay(replay_path, trial=trial)
         _apply_verified_multipliers(b.team1_units)
-        _REAL_ENEMY_TEMPLATES[cache_key] = (b.team1_units, b.soul1, float(b.team1_speed))
+        _REAL_ENEMY_TEMPLATES[cache_key] = (
+            b.team1_units,
+            b.soul1,
+            float(b.team1_speed),
+            dict(b.hero_skills),
+        )
     if cache_key in _REAL_ENEMY_TEMPLATES:
-        u1, s1, spd1 = _REAL_ENEMY_TEMPLATES[cache_key]
-        return copy.deepcopy(u1), copy.deepcopy(s1), spd1
+        u1, s1, spd1, hero_skills = _REAL_ENEMY_TEMPLATES[cache_key]
+        return copy.deepcopy(u1), copy.deepcopy(s1), spd1, dict(hero_skills)
     u1, s1 = build_pvp_enemy_side(pets, cname_to_rid, use_swf_trial=trial)
-    return u1, s1, None
+    fallback_lineup = [(cn, pos) for cn, pos in PVP_ENEMY_LINEUP if cn in pets]
+    hero_cn = check_hero_skill_condition(fallback_lineup, pets)
+    if not hero_cn:
+        hero_cn = next(
+            (
+                cn
+                for cn, _ in fallback_lineup
+                if cn in pets
+                and (
+                    "超级英雄" in str(pets[cn].get("role", ""))
+                    or "元素英雄" in str(pets[cn].get("role", ""))
+                )
+            ),
+            None,
+        )
+    skill_id = int(cname_to_rid.get(hero_cn, 0) or 0) + 300000 if hero_cn else 0
+    hero_skills = {1: skill_id} if skill_id else {}
+    return u1, s1, None, hero_skills
 
 
 def evaluate_pvp_lineup(
@@ -139,8 +193,20 @@ def evaluate_pvp_lineup(
             for u in u0:
                 u.vigour = 0 if u.race_id == 7356 else 50 if "万灵神冕·究" in u.name else 130
         _apply_verified_multipliers(u0)
-        u1, s1, spd1 = load_real_pvp_enemy(pets, cname_to_rid, trial=trial)
-        eng = BattleEngine(u0, u1, s0, s1, team1_speed=spd1, challenge=None, rng=random.Random(sd), duola_rules="local_legacy")
+        u1, s1, spd1, hero_skills = load_real_pvp_enemy_data(
+            pets, cname_to_rid, trial=trial
+        )
+        eng = BattleEngine(
+            u0,
+            u1,
+            s0,
+            s1,
+            team1_speed=spd1,
+            challenge=None,
+            hero_skills=hero_skills,
+            rng=random.Random(sd),
+            duola_rules="local_legacy",
+        )
         log = eng.run()
         if log.winner == 0:
             wins += 1
@@ -173,8 +239,20 @@ def print_pvp_debug(
         for u in u0:
             u.vigour = 0 if u.race_id == 7356 else 50 if "万灵神冕·究" in u.name else 130
     _apply_verified_multipliers(u0)
-    u1, s1, spd1 = load_real_pvp_enemy(pets, cname_to_rid, trial=trial)
-    eng = BattleEngine(u0, u1, s0, s1, team1_speed=spd1, challenge=None, rng=random.Random(seed), duola_rules="local_legacy")
+    u1, s1, spd1, hero_skills = load_real_pvp_enemy_data(
+        pets, cname_to_rid, trial=trial
+    )
+    eng = BattleEngine(
+        u0,
+        u1,
+        s0,
+        s1,
+        team1_speed=spd1,
+        challenge=None,
+        hero_skills=hero_skills,
+        rng=random.Random(seed),
+        duola_rules="local_legacy",
+    )
     log = eng.run()
 
     spd0 = sum(
@@ -419,7 +497,11 @@ def main() -> None:
     final_list.sort(key=lambda x: x[0], reverse=True)
 
     elapsed = time.time() - t0
-    enemy_spd = sum(pets[cn]["speed"] for cn, _ in PVP_ENEMY_LINEUP[:6])
+    enemy_spd = sum(
+        pets[cn]["speed"]
+        for cn, _ in PVP_ENEMY_LINEUP[:6]
+        if cn in pets
+    )
     print(f"=== 普通 PVP 自动破阵完成 (耗时 {elapsed:.2f}s | 严格合法样本 {len(candidates)} 组 + Top20×20局复测 + Top3爬山精调) ===")
     print(f"敌阵 6 人主阵速度={int(enemy_spd)} | 通灵师=万灵神冕·究 | 英雄=万血之冠·薇斯佩拉\n")
 

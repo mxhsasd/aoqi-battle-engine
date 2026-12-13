@@ -50,7 +50,7 @@ from tools.solve_challenge import (
 from tools.solve_pvp import (
     PVP_ENEMY_LINEUP,
     _apply_verified_multipliers,
-    load_real_pvp_enemy,
+    load_real_pvp_enemy_data,
 )
 
 # ---------------------------------------------------------------- 常量
@@ -485,8 +485,7 @@ def _apply_trial_rules(
 
 def _default_enemy(*, trial: bool = False):
     pets = _pets()
-    u1, s1, spd1 = load_real_pvp_enemy(pets, CNAME_TO_RID, trial=trial)
-    return u1, s1, spd1
+    return load_real_pvp_enemy_data(pets, CNAME_TO_RID, trial=trial)
 
 
 def _play_one(
@@ -532,12 +531,11 @@ def _play_one(
             hero_skills[1] = int(bundle.hero_skills[1])
     else:
         enemy = _default_enemy(trial=trial)
-        hs1 = _resolve_hero_skill_id(PVP_ENEMY_LINEUP, pets)
-        if hs1 is not None:
-            hero_skills[1] = hs1
     if enemy is None or not enemy[0]:
         enemy = _default_enemy(trial=trial)
-    u1, s1, spd1 = enemy
+    if len(enemy) > 3 and 1 in enemy[3]:
+        hero_skills[1] = int(enemy[3][1])
+    u1, s1, spd1 = enemy[:3]
 
     if trial:
         _apply_trial_rules(u0, hero_skills.get(0))
