@@ -3662,3 +3662,113 @@ class ShenyunJiHandler(SkillHandler):
             return
         _trigger_wuji_power_after_cast(engine, actor)
 
+
+@register_race(7390)
+class AomiYamiHandler(SkillHandler):
+    """[灵初]奥秘栖心·小亚咪（神速/幻元师）
+
+    官方文本（data/bwiki_pets_skills.json + bwiki_glossary[奥秘灵力]）：
+      - 灵初被动；
+      - 普攻：优先攻击属性克制的1位精灵，造成200%；
+      - 超杀：出手前令目标获得[疗愈衰减·45%]，优先攻击属性克制的1位精灵造成400%，
+              出手后获得[连击]；
+      - 神运技：攻击属性克制的目标后，降低敌阵1点通灵之魂；出手前若敌阵存活精灵中
+              没有被自身克制的属性精灵，则令自身变为克制敌阵存活精灵中极限战斗力最低
+              1位的属性（持续1次出手）；敌阵精灵出手后或死亡后获得1层[奥秘灵力]
+              （每种神属性的精灵每个大回合最多触发1次）；
+              奥秘灵力：第2层吸收敌阵4点通灵之魂；第4层获得1次[连携]与1次[回气储备]；
+              每个大回合开始时层数清空。
+    """
+
+    _COUNTER_ATTRS = ("21", "22", "23", "24", "25", "26", "27", "28")
+
+    def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
+        unit.flags.add("灵初被动")
+        unit.skill_budgets["aomi_lingli"] = 0
+        unit.skill_budgets["aomi_attr_round"] = set()
+
+    def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
+        unit.skill_budgets["aomi_lingli"] = 0
+        unit.skill_budgets["aomi_attr_round"] = set()
+
+    def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
+        return SkillSpec(mult_pct=400.0 if is_super else 200.0, target_mode="front")
+
+    def select_targets(self, engine: "BattleEngine", unit: Unit, is_super: bool, spec: SkillSpec, enemy_side) -> List[Unit]:
+        enemies = [u for u in enemy_side.alive_units() if not u.has_status("隐身")]
+        if not enemies:
+            enemies = enemy_side.alive_units()
+        if not enemies:
+            return []
+        countered = [u for u in enemies if check_attr_relation(unit.attr, u.attr)[0]]
+        if countered:
+            return [min(countered, key=lambda u: (u.y, u.x, u.uid))]
+        # 敌阵没有可被自身克制的属性：变为克制极限战斗力最低1位敌人的属性，并攻击之。
+        target = min(enemies, key=lambda u: (u.fight_power, u.y, u.x, u.uid))
+        counter_attrs = [a for a in self._COUNTER_ATTRS if check_attr_relation(a, target.attr)[0]]
+        if counter_attrs:
+            if "aomi_orig_attr" not in unit.skill_budgets:
+                unit.skill_budgets["aomi_orig_attr"] = unit.attr
+            unit.attr = counter_attrs[0]
+        return [target]
+
+    def on_before_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, targets: List[Unit]) -> None:
+        if is_super and targets:
+            tgt = targets[0]
+            if tgt.alive:
+                tgt.add_status(
+                    StatusInstance(
+                        name="疗愈衰减",
+                        value=0.45,
+                        tier=EffectTier.LINGCHU,
+                        polarity="lingchu_neg",
+                        source_unit_id=unit.uid,
+                        source_team_id=unit.team_id,
+                        source_base_hp=unit.base_hp_max,
+                    )
+                )
+
+    def on_after_cast(self, engine: "BattleEngine", unit: Unit, is_super: bool, results: List["HitResult"]) -> None:
+        # 攻击属性克制的目标后，降低敌阵1点通灵之魂（同一次出手只结算1次）。
+        countered_hit = False
+        for r in results:
+            if r.dodged or r.target_team == unit.team_id:
+                continue
+            tgt = next((u for u in engine.sides[r.target_team].units if u.uid == r.target_uid), None)
+            if tgt is not None and check_attr_relation(unit.attr, tgt.attr)[0]:
+                countered_hit = True
+                break
+        if countered_hit:
+            engine.add_soul(1 - unit.team_id, -1, f"{unit.name}克制降敌魂")
+        if is_super and unit.alive and results:
+            engine.enqueue_extra_hit(unit, count=1)  # [连击]
+        # 恢复出手前的属性（属性变化仅持续本次出手）。
+        orig = unit.skill_budgets.pop("aomi_orig_attr", None)
+        if orig is not None:
+            unit.attr = orig
+
+    def on_full_turn_end(self, engine: "BattleEngine", unit: Unit, ended_team_id: int) -> None:
+        # 敌阵精灵出手后获得1层[奥秘灵力]，每种神属性的精灵每个大回合最多触发1次。
+        if not unit.alive or ended_team_id == unit.team_id or not engine.log.steps:
+            return
+        step = engine.log.steps[-1]
+        if getattr(step, "team_id", None) != ended_team_id:
+            return
+        actor = next((u for u in engine.sides[ended_team_id].units if u.uid == step.actor_uid), None)
+        attr = actor.attr if actor is not None else None
+        if attr is None:
+            return
+        seen = unit.skill_budgets.get("aomi_attr_round")
+        if not isinstance(seen, set):
+            seen = set()
+            unit.skill_budgets["aomi_attr_round"] = seen
+        if attr in seen:
+            return
+        seen.add(attr)
+        layers = unit.skill_budgets.get("aomi_lingli", 0) + 1
+        unit.skill_budgets["aomi_lingli"] = layers
+        if layers == 2:
+            engine.add_soul(1 - unit.team_id, -4, f"{unit.name}奥秘灵力2层吸魂")
+        elif layers == 4:
+            engine.grant_combo(unit, source_id=unit.uid)
+            unit.vigour_reserve += 100
