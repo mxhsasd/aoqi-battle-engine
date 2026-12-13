@@ -40,7 +40,9 @@ class TestBogaqiu7342ConfiguredSuperShield(unittest.TestCase):
         actor = make_unit(1, 0, "[灵初]渊尽诡述·薄伽丘", 7342, hp_max=10)
         enemy = make_unit(2, 1, "敌人", 9000)
         engine = make_engine(actor, enemy)
-        handler = get_handler_for_unit(actor.race_id, actor.name)
+        # 7342 已由专属 BojiaqiuYuanjinHandler 接管路由（lingchu_meta_new 注册），
+        # 本用例旨在校验“数据驱动 BwikiAutoHandler”的配置解析，故显式取配置处理器。
+        handler = get_bwiki_auto_handler("渊尽诡述·薄伽丘")
 
         self.assertEqual(handler.super_shield_pct, 0.5)
         self.assertEqual(handler.super_limit, 3)
