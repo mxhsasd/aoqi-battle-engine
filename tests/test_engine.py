@@ -925,11 +925,12 @@ class TestAoqiBattleEngine(unittest.TestCase):
             u.hp = 100.0
         eng_w._tick_statuses_on_full_turn_end(0)
         self.assertEqual(a2.hp, 100.0)
-        # 灵力够 2000 → 治疗最低血 2 位（存活）
+        # 灵力够 2000 → 优先复活阵亡队友 dead_ally(hp=0) 并治疗最低血存活友军 a2
         w.xueguan_pool = 2000.0
         eng_w._tick_statuses_on_full_turn_end(0)
+        self.assertTrue(dead_ally.alive)
+        self.assertEqual(int(dead_ally.hp), int(dead_ally.base_hp_max * 0.75))
         self.assertGreater(a2.hp, 100.0)
-        self.assertGreater(a3.hp, 100.0)
         self.assertAlmostEqual(w.xueguan_pool, 0.0, places=6)
 
     def test_45_xiayin_envoy_and_no_free_ally_combo(self):

@@ -140,12 +140,21 @@ def xueguan_cost_for(unit: Unit) -> float:
 
 
 def xueguan_heal_targets(side, count: int = 2) -> List[Unit]:
-    """己阵生命值最低的 count 位存活精灵；优先神盾/神平衡职业。"""
-    alive = [u for u in side.alive_units() if not u.is_envoy and u.race_id != 7356]
-    优先 = [u for u in alive if u.base_role() in XUEGUAN_SHIELD_BALANCE]
-    rest = [u for u in alive if u.base_role() not in XUEGUAN_SHIELD_BALANCE]
-    ordered = sorted(优先, key=lambda u: (u.hp, u.y, u.x, u.uid)) + \
-        sorted(rest, key=lambda u: (u.hp, u.y, u.x, u.uid))
+    """己阵生命值最低的 count 位已入场未满血精灵（含阵亡）；优先神盾/神平衡职业。"""
+    candidates = [
+        u for u in side.units
+        if u.summoned_entered and not u.is_envoy and u.race_id != 7356 and u.hp < u.hp_max
+    ]
+    ordered = sorted(
+        candidates,
+        key=lambda u: (
+            u.hp,
+            0 if u.base_role() in XUEGUAN_SHIELD_BALANCE else 1,
+            u.y,
+            u.x,
+            u.uid,
+        ),
+    )
     return ordered[:count]
 
 
@@ -614,25 +623,42 @@ def on_full_turn_end(engine: "BattleEngine", team_id: int, actor: Optional[Unit]
 
 
 def resolve_xueguan_crown(engine: "BattleEngine", team_id: int) -> Optional[list]:
-    """[万血之冠] 结算：消耗灵力（存活 2000 / 死亡 4000），治疗己阵最低血 2 位
-    （优先神盾/神平衡）各 75% 基础生命上限。灵力不足/状态缺失/胜负已定返回 None。"""
+    """[万血之冠] 结算：汇总全队[血冠灵力]并消耗（存活 2000 / 死亡 4000），
+    治疗或复活己阵最低血 2 位（优先神盾/神平衡）各 75% 基础生命上限。"""
     side = engine.sides[team_id]
     king = next((u for u in side.units if _is_weisipeila_king(u)), None)
     if king is None or not _crown_active(king):
         return None
     cost = xueguan_cost_for(king)
-    if float(king.xueguan_pool) < cost:
+    total_pool = sum(float(u.xueguan_pool) for u in side.units)
+    if total_pool < cost:
         return None
     if engine._check_winner() is not None:
         return None
-    king.xueguan_pool = max(0.0, float(king.xueguan_pool) - cost)
+    targets = xueguan_heal_targets(side, 2)
+    if not targets:
+        return None
+    remain = cost
+    for donor in [king, *[u for u in side.units if u is not king]]:
+        if remain <= 0:
+            break
+        take = min(float(donor.xueguan_pool), remain)
+        if take > 0:
+            donor.xueguan_pool = max(0.0, float(donor.xueguan_pool) - take)
+            remain -= take
     healed_uids = []
-    for u in xueguan_heal_targets(side, 2):
-        actual = u.apply_heal(float(u.base_hp_max) * XUEGUAN_HEAL_PCT)
+    for u in targets:
+        was_dead = u.hp <= 0
+        actual = u.apply_heal(
+            float(u.base_hp_max) * XUEGUAN_HEAL_PCT,
+            is_revive=was_dead,
+            revive_tier=EffectTier.LINGCHU,
+            floor_mode=True,
+        )
         healed_uids.append(u.uid)
         engine.log.events.append(
-            f"万血之冠: T{team_id} uid={u.uid} 回复{actual}({XUEGUAN_HEAL_PCT:.0%}基础生命) "
-            f"耗灵力{cost:.0f} 余{king.xueguan_pool:.0f}"
+            f"万血之冠: T{team_id} uid={u.uid} {'复活并' if was_dead else ''}回复{actual}({XUEGUAN_HEAL_PCT:.0%}基础生命) "
+            f"耗灵力{cost:.0f} 全队余{sum(float(x.xueguan_pool) for x in side.units):.0f}"
         )
     return healed_uids
 
@@ -645,7 +671,7 @@ def settle_xueguan_crown(engine: "BattleEngine", team_id: int) -> bool:
         return False
     st = _state(engine)
     used = st.setdefault("xueguan_crown_fired", {})
-    key = (team_id, engine.current_big_round)
+    key = (team_id, engine.current_big_round, engine.pr_counter.get(team_id, 0))
     if used.get(key):
         return False
     if resolve_xueguan_crown(engine, team_id) is None:

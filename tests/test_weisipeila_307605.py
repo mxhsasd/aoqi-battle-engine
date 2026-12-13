@@ -425,6 +425,55 @@ class TestCrownSettle(unittest.TestCase):
         self.assertIsNone(hero_fx.settle_xueguan_crown(e, 1) or None)
         self.assertEqual(shield.hp, 100.0)
 
+    def test_team_shared_pool_reaches_2000_and_revives_dead_ally(self):
+        team, k, shield, balance, attack = self._team_for_crown()
+        e = self._engine(team)
+        # 单人封顶 1200，但全队合计 >= 2000 可触发并复活 hp==0 的阵亡队友
+        k.xueguan_pool = 800.0
+        shield.xueguan_pool = 800.0
+        balance.xueguan_pool = 600.0
+        attack.hp = 0.0
+        shield.hp = 100.0
+        healed = hero_fx.resolve_xueguan_crown(e, 1)
+        self.assertIsNotNone(healed)
+        self.assertEqual(sorted(healed), [31, 33])
+        self.assertTrue(attack.alive)
+        self.assertEqual(int(attack.hp), int(attack.base_hp_max * 0.75))
+        remaining = sum(float(u.xueguan_pool) for u in e.sides[1].units)
+        self.assertAlmostEqual(remaining, 200.0, places=6)
+
+    def test_settle_allows_multiple_triggers_in_same_big_round_across_prs(self):
+        team, k, shield, balance, attack = self._team_for_crown()
+        e = self._engine(team)
+        e.pr_counter[1] = 1
+        k.xueguan_pool = 1200.0
+        shield.xueguan_pool = 1000.0
+        shield.hp = 100.0
+        balance.hp = 200.0
+        self.assertTrue(hero_fx.settle_xueguan_crown(e, 1))
+        self.assertFalse(hero_fx.settle_xueguan_crown(e, 1))
+        # 同一大回合推进到 pr=2，灵力再次达到 2000 时可结算第 2 次
+        e.pr_counter[1] = 2
+        k.xueguan_pool = 1000.0
+        balance.xueguan_pool = 1000.0
+        self.assertTrue(hero_fx.settle_xueguan_crown(e, 1))
+
+    def test_revived_nuoya_triggers_recovery_combo(self):
+        team = weisipeila_team(3, 2)
+        k = king(team)
+        nuoya = unit(60, 1, "神火", race_id=6877, role="神攻", hp=0.0,
+                     hp_max=3_828_906.0, base_hp_max=3_828_906.0)
+        nuoya.name = "厨魂激燃·诺亚"
+        team.append(nuoya)
+        e = self._engine(team)
+        k.xueguan_pool = 1200.0
+        nuoya.xueguan_pool = 1000.0
+        healed = hero_fx.resolve_xueguan_crown(e, 1)
+        self.assertEqual(healed, [60])
+        self.assertTrue(nuoya.alive)
+        self.assertEqual(len(nuoya.combo_ready), 1)
+        self.assertEqual(nuoya.vigour_reserve, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
