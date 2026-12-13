@@ -339,6 +339,50 @@ class ServiceTests(unittest.TestCase):
         self.assertFalse(res["ok"])
         self.assertEqual(res["error"], "job_not_found")
 
+    def test_solve_top_never_uses_more_than_two_awakened_longzun(self):
+        from unittest.mock import patch
+        from engine.runner import LONGZUN_AWAKENING_FP
+
+        pets = service._pets()
+        awakeners = [cn for cn in LONGZUN_AWAKENING_FP if cn in pets][:3]
+        others = [cn for cn in pets if cn not in LONGZUN_AWAKENING_FP][:4]
+        self.assertEqual(len(awakeners), 3)
+        pool = awakeners + others
+        job_id = service._job_new(
+            {
+                "enemy_lineup": [],
+                "enemy_replay": None,
+                "enemy_report_index": None,
+                "pool": pool,
+                "exclude": [],
+                "iterations": 40,
+                "time_limit": 30.0,
+                "verify_seeds": 1,
+                "search_seeds": 1,
+                "base_seed": 42,
+                "trial": False,
+            }
+        )
+        try:
+            with patch.object(
+                service,
+                "_play_one",
+                return_value={"winner": 0, "team1_hp_left": 1000, "team1_alive": 1},
+            ):
+                service._solve_worker(job_id)
+            result = service.solve_status(job_id)
+            self.assertEqual(result["status"], "done", result)
+            self.assertGreater(result["evaluated"], 0)
+            self.assertTrue(result["top"])
+            for candidate in result["top"]:
+                self.assertLessEqual(
+                    sum(unit["name"] in LONGZUN_AWAKENING_FP for unit in candidate["lineup"]),
+                    2,
+                )
+        finally:
+            with service._JOB_LOCK:
+                service._JOBS.pop(job_id, None)
+
     def test_solve_cancel_unknown(self):
         self.assertFalse(service.solve_cancel("nope")["ok"])
 

@@ -36,7 +36,7 @@ from engine.data_loader import (
     load_pet_stats,
 )
 from engine.models import Unit
-from engine.runner import BattleEngine
+from engine.runner import BattleEngine, LONGZUN_AWAKENING_FP
 from tools.solve_challenge import (
     CORE_HEROES,
     CORE_RESONATORS,
@@ -814,6 +814,8 @@ def _solve_worker(job_id: str) -> None:
             size = rng.choice((3, 4, 5, 6))
             size = min(size, len(pool_names))
             chosen = rng.sample(pool_names, size)
+            if sum(cn in LONGZUN_AWAKENING_FP for cn in chosen) > 2:
+                continue
             lineup = assign_heuristic_slots(chosen, pets, rng)
             if not lineup:
                 continue
