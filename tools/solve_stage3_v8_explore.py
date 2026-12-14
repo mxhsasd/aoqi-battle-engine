@@ -216,7 +216,7 @@ def main():
         "report_index": 0,
         "stats_source": str(base.REAL_STATS_PATH),
         "stats_sha256": hashes_before[str(Path(base.REAL_STATS_PATH).relative_to(ROOT))],
-        "owned_roster_source": r"C:\Users\666\.gemini\antigravity\scratch\aoqi-capture\captures\lingchu_sprites.csv",
+        "owned_roster_source": base.OWNED_ROSTER_PATH,
         "owned_pet_count": len(owned),
         "candidate_count": len(candidates),
         "systems": list(SYSTEMS),

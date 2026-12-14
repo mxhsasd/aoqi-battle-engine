@@ -410,7 +410,7 @@ def main():
         "fixed_core_names": sorted(FIXED_NAMES),
         "v5_result": V5_RESULT_PATH,
         "stats_source": base.REAL_STATS_PATH,
-        "owned_roster_source": r"C:\Users\666\.gemini\antigravity\scratch\aoqi-capture\captures\lingchu_sprites.csv",
+        "owned_roster_source": base.OWNED_ROSTER_PATH,
         "owned_pet_count": len(owned),
         "candidate_count_stage1": len(candidates),
         "skipped_stage1": skipped,

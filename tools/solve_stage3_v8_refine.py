@@ -307,7 +307,7 @@ def main():
         "v7_gate_evidence": gate,
         "stats_source": str(Path(base.REAL_STATS_PATH)),
         "stats_sha256": panel_hash,
-        "owned_roster_source": r"C:\Users\666\.gemini\antigravity\scratch\aoqi-capture\captures\lingchu_sprites.csv",
+        "owned_roster_source": base.OWNED_ROSTER_PATH,
         "owned_pet_count": len(owned),
         "replay": REPLAY_PATH,
         "report_index": 0,

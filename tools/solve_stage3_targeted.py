@@ -90,8 +90,11 @@ def canonical_name(unit) -> str:
     return unit.name.split("]", 1)[-1].strip()
 
 
+OWNED_ROSTER_PATH = os.environ.get("AOQI_OWNED_ROSTER_CSV", "data/lingchu_sprites.csv")
+
+
 def load_owned_pet_names(db):
-    capture_path = r"C:\Users\666\.gemini\antigravity\scratch\aoqi-capture\captures\lingchu_sprites.csv"
+    capture_path = OWNED_ROSTER_PATH
     if not os.path.exists(capture_path):
         raise FileNotFoundError(f"缺少背包拥有精灵清单 {capture_path}")
     owned = set()
@@ -698,7 +701,7 @@ def main():
         "enemy_speed": replay.team1_speed,
         "enemy_hero_skill": replay.hero_skills.get(1),
         "challenge": replay.challenge.__dict__,
-        "owned_roster_source": r"C:\Users\666\.gemini\antigravity\scratch\aoqi-capture\captures\lingchu_sprites.csv",
+        "owned_roster_source": OWNED_ROSTER_PATH,
         "owned_pet_count": len(owned),
         "owned_pet_names": sorted(owned),
         "candidate_count": len(candidates),

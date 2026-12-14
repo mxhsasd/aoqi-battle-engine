@@ -30,3 +30,7 @@ work/_wb_*.py
 dist/
 build/
 *.spec
+
+# 公开仓库排除项（反编译脚本与历史大体积对比产物）
+data/client_tables/*.as
+work/replay_compare_*.json
