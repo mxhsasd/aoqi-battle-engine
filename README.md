@@ -1,3 +1,50 @@
+# Aoqi Battle Engine (奥奇战斗引擎)
+
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+An open-source, deterministic turn-based tactical battle simulation engine, replay verification harness, lineup counter-solver, and desktop workbench for *Aoqi Legend* (奥奇传说).
+
+- **Zero-dependency runtime core**: The simulation engine, replay comparator, and lineup solver run purely on the Python 3.10+ standard library (`openpyxl>=3.1,<4` is only needed for Excel stat-cache import tools).
+- **Modular combat mechanics**: Dedicated handler framework covering skills, hero skills, resonance/soul mechanics, buffs, contracts, and summon logic, including dedicated handlers for 169 Lingchu units.
+- **Replay-driven verification**: Trace-level replay diffing (`tools/replay_diff.py`), shape/regression suites, and **737+ automated unit tests** (`unittest`) to guard combat accuracy.
+- **Counter-lineup solver & desktop workbench**: Automated PVP/PVE counter-lineup search (`tools/solve_pvp.py`, `tools/solve_challenge.py`) and an interactive local workbench (`workbench/`).
+
+## Repository Structure / 目录结构
+
+- `engine/` — Core turn-based combat engine, damage calculation, buff/status system, hero skills, and modular unit skill handlers
+- `workbench/` — Local desktop workbench backend & UI service for lineup inspection and counter-solving
+- `tools/` — Replay diffing, regression suites, stat-cache builders, and PVP/PVE lineup solvers
+- `tests/` — Automated unit and regression test suite (`737+` tests)
+- `data/` — Unit metadata, skill descriptors, profiles, and stat caches
+- `docs/` — Architecture notes, calibration records, and mechanics documentation
+
+## Quick Start / 快速开始
+
+```powershell
+# Run full unit test suite (Python 3.10+ stdlib)
+python -B -m unittest discover -s tests -p "test_*.py"
+
+# Compare replays against engine simulation
+python -B tools/replay_diff.py --all --json-out reports/replays.json
+
+# Run PVP / challenge lineup solvers
+python -B tools/solve_pvp.py --samples 100
+python -B tools/solve_challenge.py --samples 100 --debug
+```
+
+Optional dependency for Excel stat-cache import:
+
+```powershell
+pip install -r requirements.txt
+```
+
+## License / 开源协议
+
+Released under the [MIT License](LICENSE).
+
+---
+
 # 奥奇战斗引擎
 
 Python 3.10+。模拟引擎、阵容搜索、战报比较仅用标准库；构建 Excel 面板缓存需 `pip install -r requirements.txt`。
