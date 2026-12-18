@@ -1,0 +1,21 @@
+{
+  "snapshot_source": "d5fa42a2fa15fd4d5c5fee5ce1a64727320cd699641dfbed6bdb71e049b88c38",
+  "source_file_sha256": "ca53c3f615ed6b0f0a6d7f9f27e427595aa8ec5a1dda1705a987bdd34758e4a9",
+  "seed": 42,
+  "valid_reports": 298,
+  "missing_indices": [
+    0,
+    95,
+    96,
+    98,
+    280
+  ],
+  "wins": 274,
+  "blind_wins": 24,
+  "blind_total": 24,
+  "global_ratios": {
+    "wins": 274,
+    "blind_wins": 24,
+    "blind_total": 24
+  }
+}

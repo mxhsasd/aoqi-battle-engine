@@ -34,3 +34,10 @@ build/
 # 公开仓库排除项（反编译脚本与历史大体积对比产物）
 data/client_tables/*.as
 work/replay_compare_*.json
+
+# 大体积对齐/回归产物（本地复验用，不入库）
+work/alignment_full_*.json
+work/baseline_91b1e5c*.json
+work/gate_observed.json
+work/gate_unified.json
+work/target_replay15_compare.json
