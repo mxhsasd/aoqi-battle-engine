@@ -503,12 +503,21 @@ def extract_reports(data: Any) -> List[Dict[str, Any]]:
     raise ValueError("不支持的战报结构：需要 br、or/fr、reports 或 records")
 
 
-def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = False) -> ReplayBundle:
+def load_battle_from_replay(
+    txt_path: str,
+    report_index: int = 0,
+    trial: bool = False,
+    *,
+    infer_trial_panels: bool = False,
+    exact_report_index: bool = False,
+) -> ReplayBundle:
     """读取战报构建 ReplayBundle。
 
     trial=True 时构建「试用角色专用」战斗：用 trial_all_lingchu_components.json
     的试用面板（swf_lingchu_set3）覆盖旧 pet_stats 表，并套用试用团队英雄光环。
     试用战报的 atk/破击/暴击/生命等面板与旧表不同，必须走这条路径才对得上伤害。
+    infer_trial_panels=True 仅用于显式对照：保留常规判定，仅对开局阵容精确匹配的面板作推定。
+    exact_report_index=True 按原始导出序号读取，不启用第 0 条战前快照的兼容替换。
     """
     if not os.path.exists(txt_path):
         alt_path = os.path.join(os.path.dirname(txt_path), "replays", os.path.basename(txt_path))
@@ -519,7 +528,7 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = 
     # 战前快照跳过：部分战报的 record 0 是「战前准备」帧（英雄加成尚未生效，
     # 总 maxHp 明显低于 record 1）。此时自动改用第一个战斗记录，否则血量偏低、
     # 行动数对不上（如回放33 阿瑞斯 4,234,463 → 应为 5,293,078）。
-    if report_index == 0 and len(reports) > 1:
+    if not exact_report_index and report_index == 0 and len(reports) > 1:
         def _total_maxhp(rep: Dict[str, Any]) -> float:
             try:
                 return sum(
@@ -544,6 +553,9 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = 
     first_frames = br.get("fr") or []
     if first_frames and isinstance(first_frames[0], dict):
         for rec in first_frames[0].get("rl") or []:
+            # 同一帧可能包含整场战斗。出手后的死亡/复生不属于开局快照。
+            if rec.get("orrt", 1) == 1 and "cci" in rec and "si" in rec:
+                break
             if rec.get("orrt") != 2:
                 continue
             for tgt in rec.get("trl") or []:
@@ -632,6 +644,7 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = 
                 x=int(c.get("y", 0)),
                 y=int(c.get("x", 0)),
                 attr=str(c.get("attr", "27")),
+                gender=str(c.get("gender") or c.get("sex") or ""),
                 fight_power=lookup_max_fp(rid, raw_name) or (float(player.get("fp", 0)) / max(1, len(player.get("cts", [])))),
                 is_contract=bool(c.get("ics", False)),
                 is_envoy=bool(c.get("icr", False) and rid != 7356),
@@ -729,4 +742,7 @@ def load_battle_from_replay(txt_path: str, report_index: int = 0, trial: bool = 
             "duola_rules": "local_legacy",
             "trial_damage_pool": True,
         })
+    elif infer_trial_panels:
+        from .trial_stats import apply_matching_replay_defaults
+        apply_matching_replay_defaults(bundle, lookup_pet_stats)
     return bundle

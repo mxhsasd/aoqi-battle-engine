@@ -18,12 +18,20 @@ def main():
     ap.add_argument('--all', action='store_true',
                     help='检查精度对比集：配置 compare_dir 下匹配 compare_glob 的文件（未配置时回退 replay_dir 的所有 txt/json）')
     ap.add_argument('--profile', type=Path, help='显式规则/装备假设JSON；在报告中保留依据标签')
+    ap.add_argument('--infer-trial-panels', action='store_true',
+                    help='诊断：只推定双方开局特征都吻合的试用面板，不代表实战配装')
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--buff-diagnostics', action='store_true',
-                    help='按需加载客户端Buff字典，输出状态快照与首差上下文（不参与胜负判定）')
+                    help='输出状态、气势与变身的逐行动上下文（不参与胜负判定）')
+    ap.add_argument('--exact-report-index', action='store_true',
+                    help='按导出序号逐场读取；为兼容保留，现为默认行为')
+    ap.add_argument('--legacy-report-selection', action='store_true',
+                    help='兼容旧版：若第 0 场总生命较低，则用第 1 场替换')
     ap.add_argument('--json-out', type=Path)
     ap.add_argument('--strict', action='store_true', help='任何偏差、胜负差异或读取失败返回非零')
     args = ap.parse_args()
+    if args.profile and args.infer_trial_panels:
+        ap.error('--profile 与 --infer-trial-panels 不能同时使用')
     profile = None
     if args.profile:
         from engine.profiles import validate_profile
@@ -53,11 +61,16 @@ def main():
             continue
         for i in range(len(reports)):
             try:
-                result = compare_bundle(load_battle_from_replay(str(p), i), args.seed, profile,
+                exact_index = not args.legacy_report_selection
+                bundle = load_battle_from_replay(str(p), i, infer_trial_panels=args.infer_trial_panels,
+                                                 exact_report_index=exact_index)
+                result = compare_bundle(bundle, args.seed, profile,
                                         buff_diagnostics=args.buff_diagnostics)
                 result['report_index'] = i
                 rows.append(result)
                 d = result['first_divergence']
+                if args.infer_trial_panels:
+                    print(f"推定面板 {len(result.get('inferred_trial_panels', []))} 个（非实测装备）")
                 print(f"{p.name}#{i}: 胜负 {result['official_winner']}/{result['engine_winner']}; 行动 {result['official_actions']}/{result['engine_actions']}; 首差 {d}")
             except (OSError, ValueError, KeyError, TypeError, IndexError) as e:
                 errors.append({'path':str(p), 'report_index':i, 'error':str(e)})

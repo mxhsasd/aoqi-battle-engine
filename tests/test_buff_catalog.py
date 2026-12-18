@@ -85,6 +85,31 @@ class BuffCatalogTests(unittest.TestCase):
         self.assertEqual(report["events"][0]["orrt"], 2)
         self.assertEqual(report["events"][0]["effects"]["0:1"]["ad_bfs"][0]["buff_id"], 40167)
 
+    def test_vigour_and_borrowed_form_context_preserves_separate_casts(self):
+        raw = {"fr": [{"rl": [
+            {"cti": 1, "cci": 8, "si": 201, "csn": 1, "pr": 1,
+             "cn": {"att_vgs": "-130", "ab_vgs": "7303_180_8", "avg": 180,
+                    "rl": [{"t": 1, "or": 11, "cr": 22, "cn": 123, "cu": "202"}]},
+             "trl": [{"tti": 0, "tci": 8,
+                      "tn": {"att_vgs": "50", "ab_vgs": "7303_-180_7",
+                             "avg": 0, "att_hps": "0"}}]},
+            {"cti": 1, "cci": 8, "si": 202, "csn": 1, "pr": 1,
+             "cn": {"att_vgs": "-180", "avg": 0,
+                    "rl": [{"t": 1, "or": 22, "cr": 11}, {"t": 1, "or": 11, "cr": 11}]},
+             "trl": [{"tti": 0, "tci": 8, "tn": {"att_hps": "-42"}}]},
+        ]}]}
+        original = copy.deepcopy(raw)
+        opening, followup = build_buff_diagnostics(raw, [], [], None)["events"]
+        self.assertEqual(raw, original)
+        self.assertEqual(opening["cast"], {"actor": "1:8", "skill_id": 201, "round": 1, "pr": 1})
+        self.assertEqual(opening["cast_fields"]["1:8"]["forms"][0]["cr"], 22)
+        self.assertEqual(opening["cast_fields"]["0:8"]["att_vgs"], "50")
+        self.assertEqual(opening["cast_fields"]["0:8"]["ab_vgs"], "7303_-180_7")
+        self.assertEqual(opening["cast_fields"]["0:8"]["att_hps"], "0")
+        self.assertEqual(followup["cast"]["skill_id"], 202)
+        self.assertEqual(followup["cast_fields"]["1:8"]["forms"], [{"or": 22, "cr": 11}])
+        self.assertEqual(followup["cast_fields"]["0:8"]["att_hps"], "-42")
+
     def test_default_comparison_never_loads_catalog_and_diagnostic_is_behavior_neutral(self):
         ally = Unit(1, 99998, "ally", 0, 0, 0, atk=1_000_000, hp=10_000)
         enemy = Unit(2, 99999, "enemy", 1, 0, 0, hp=10_000)

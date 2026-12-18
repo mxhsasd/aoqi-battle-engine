@@ -10,6 +10,8 @@ from engine.skills.core_pets import (
     WangzheLongzunHandler,
 )
 from engine.skills.registry import DEFAULT_HANDLER, get_handler_for_unit
+from engine.skills.shenyun_p15 import ShenyunCiyuan5259Handler
+from engine.skills.shenyun_p25 import ShenyunWudi5214Handler
 
 
 class HandlerIdentityRoutingTests(unittest.TestCase):
@@ -53,18 +55,22 @@ class HandlerIdentityRoutingTests(unittest.TestCase):
 
     def test_unrelated_bwiki_canonicals_do_not_capture_independent_subjects(self):
         for race_id, name in (
-            (5919, "[神运]魇影狼皇·修尔"),
-            (5933, "[神运]冥灭魔神·修尔"),
             (6435, "[神运]奇迹祝愿·蜜蕊可"),
             (6442, "[神运]奇迹愿主·蜜蕊可"),
-            (5214, "[神运]无上尘绝·无敌"),
             (5251, "[神运]皓光龙魂·光明王"),
-            (5259, "[神运]统界次元·龙尊"),
         ):
             with self.subTest(race_id=race_id):
                 handler = get_handler_for_unit(race_id, name)
                 self.assertNotIsInstance(handler, (TulusHandler, WangzheLongzunHandler, BwikiAutoHandler))
                 self.assertIs(handler, DEFAULT_HANDLER)
+        self.assertIsInstance(
+            get_handler_for_unit(5214, "[神运]无上尘绝·无敌"),
+            ShenyunWudi5214Handler,
+        )
+        self.assertIsInstance(
+            get_handler_for_unit(5259, "[神运]统界次元·龙尊"),
+            ShenyunCiyuan5259Handler,
+        )
 
     def test_workbook_verified_derived_form_keeps_its_owner_handler(self):
         self.assertIsInstance(get_handler_for_unit(7356, "灵初秩序追击者"), OrderLongzunHandler)

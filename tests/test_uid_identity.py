@@ -39,6 +39,11 @@ def trace_bytes(log, inverse):
                     for key, value in step[field].items()
                     for tid, uid in [key.split(':')]
                 }
+    for event in data.get('vigour_events', []):
+        if event['team_id'] == 1:
+            event['uid'] = inverse.get(event['uid'], event['uid'])
+        if event['source_uid'] is not None:
+            event['source_uid'] = inverse.get(event['source_uid'], event['source_uid'])
     return json.dumps(data, sort_keys=True, ensure_ascii=True, separators=(',', ':')).encode()
 
 

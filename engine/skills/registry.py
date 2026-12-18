@@ -37,6 +37,12 @@ class SkillHandler:
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         pass
 
+    def on_big_round_before_vigour_restore(
+        self, engine: "BattleEngine", unit: Unit, big_round: int
+    ) -> None:
+        """大回合赠气前置钩子：所有单位执行灵初保底回气之前统一结算。"""
+        pass
+
     def get_skill_spec(self, engine: "BattleEngine", unit: Unit, is_super: bool) -> SkillSpec:
         if is_super:
             return SkillSpec(mult_pct=400.0 if unit.is_lingchu() else 200.0)
@@ -140,6 +146,17 @@ class SkillHandler:
     ) -> None:
         pass
 
+    def on_ally_being_hit(
+        self,
+        engine: "BattleEngine",
+        unit: Unit,
+        attacker: Unit,
+        target: Unit,
+        hit_res: "HitResult",
+        is_super: bool,
+    ) -> None:
+        pass
+
     def on_after_cast(
         self,
         engine: "BattleEngine",
@@ -161,6 +178,9 @@ class SkillHandler:
         pass
 
     def on_status_gained(self, engine: "BattleEngine", unit: Unit, status_name: str) -> None:
+        pass
+
+    def on_immune_triggered(self, engine: "BattleEngine", unit: Unit, target: Unit) -> None:
         pass
 
     def on_ally_after_cast(
@@ -309,4 +329,16 @@ def resolve_attack_type(unit: Unit, is_super: bool) -> Optional[str]:
         if stats:
             entry = entries.get(stats.get("canonical_name", ""))
     value = (entry or {}).get("skills", {}).get("超杀技属性类型" if is_super else "普通技属性类型", "")
-    return {"超物攻": "physical", "超魔攻": "magical", "物攻": "physical", "魔攻": "magical"}.get(value.strip())
+    resolved = {"超物攻": "physical", "超魔攻": "magical", "物攻": "physical", "魔攻": "magical"}.get(value.strip())
+    if resolved is not None:
+        return resolved
+    # 变身形态（例如星绛将一个单位变成小天）可能没有独立的技能元数据，
+    # 但它的面板仍只保留一种攻击属性。此时若返回 None，伤害分支会按
+    # “物防 > 0 才取物防，否则取聚合防御”猜测，导致零物防目标被错当成
+    # 高魔防/聚合防御目标。仅当归一化的另一侧严格为 0 时才从面板判定，
+    # 双攻齐全或双攻都缺失的未知形态仍返回 None。
+    if unit.patk > 0 and unit.matk == 0:
+        return "physical"
+    if unit.matk > 0 and unit.patk == 0:
+        return "magical"
+    return None

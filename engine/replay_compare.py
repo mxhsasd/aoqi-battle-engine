@@ -171,6 +171,9 @@ def compare_bundle(bundle, seed=42, profile=None, *, buff_diagnostics=False):
             'raw_records': sum(len(f.get('rl', [])) for f in bundle.raw_br.get('fr', [])),
             'first_divergence': first_divergence(expected, actual),
             'official_trace': expected, 'engine_trace': actual}
+    inferred = [f"{u.team_id}:{u.uid}" for u in units if "stats_swf_replay_match" in u.flags]
+    if inferred:
+        result["inferred_trial_panels"] = inferred
     if buff_diagnostics:
         from .buff_diagnostics import build_buff_diagnostics
         result['buff_diagnostics'] = build_buff_diagnostics(

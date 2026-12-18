@@ -430,7 +430,8 @@ class BwikiAutoHandler(SkillHandler):
         from ..damage import strike
         hit = strike(unit, target, mult_pct, kind=DamageKind.DESTROY,
                      force_block=False, rng=engine.rng,
-                     defending_side=engine.sides[target.team_id])
+                     defending_side=engine.sides[target.team_id],
+                     direct_destroy=source == "罪裁")
         # Independent effects must not become direct attack targets or attack damage.
         engine.log.events.append(
             f"龙尊附伤实验[{source}] T{unit.team_id}:{unit.uid}->T{target.team_id}:{target.uid} "

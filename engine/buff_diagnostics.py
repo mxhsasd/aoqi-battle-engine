@@ -43,6 +43,35 @@ def _effect_context(fields):
     return result
 
 
+def _cast_context(record, fields):
+    """Explain a recorded cast without treating its observed effects as simulator inputs."""
+    if record.get("orrt", 1) != 1 or not {"cti", "cci", "si"} <= record.keys():
+        return {}
+    result = {}
+    has_vigour_or_form_change = False
+    for key, values in fields.items():
+        # The client may append a no-op transition when reverting a borrowed form.
+        # Keep actual transitions, and don't interpret other rl event families as forms.
+        forms = [{k: row[k] for k in ("or", "cr", "cn", "cu", "ca") if k in row}
+                 for row in values.get("rl") or []
+                 if row.get("t") == 1 and {"or", "cr"} <= row.keys() and row["or"] != row["cr"]]
+        if forms or "att_vgs" in values or "ab_vgs" in values:
+            has_vigour_or_form_change = True
+        if forms or any(field in values for field in ("att_vgs", "ab_vgs", "att_hps", "att_shps")):
+            # Preserve raw strings; the final token of ab_vgs is an ordering
+            # field, not a second vigour delta.
+            detail = {k: values[k] for k in ("att_vgs", "ab_vgs", "avg", "att_hps", "att_shps", "ahp")
+                      if k in values}
+            if forms:
+                detail["forms"] = forms
+            result[key] = detail
+    if not has_vigour_or_form_change:
+        return {}
+    return {"cast": {"actor": f"{record['cti']}:{record['cci']}", "skill_id": record["si"],
+                     "round": record.get("csn"), "pr": record.get("pr")},
+            "cast_fields": result}
+
+
 def build_buff_diagnostics(raw_br, expected, actual, divergence):
     initial = {}
     for team in raw_br.get("or", {}).get("team", []):
@@ -63,9 +92,10 @@ def build_buff_diagnostics(raw_br, expected, actual, divergence):
                     key = f"{target['tti']}:{target['tci']}"
                     fields.setdefault(key, {}).update(target.get("tn") or {})
             changes = _effect_context(fields)
-            if changes:
+            cast_context = _cast_context(record, fields)
+            if changes or cast_context:
                 events.append({"location": {"frame": frame_index, "record": record_index},
-                               "orrt": record.get("orrt", 1), "effects": changes})
+                               "orrt": record.get("orrt", 1), "effects": changes, **cast_context})
 
     context = None
     if divergence and divergence["action"] <= len(expected):

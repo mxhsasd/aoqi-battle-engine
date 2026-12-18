@@ -103,6 +103,7 @@ class ComboToken:
     generation: str = "lingchu"  # lingchu | legacy
     mode: str = "conditional"    # direct | conditional | chain
     triggered_by_action: int = 0
+    contract_uid: Optional[int] = None  # 本次连携临时借用的同阵契约形态
     pre_turn: bool = False       # 完整回合开始前就已持有（如大回合开始获得的[连携]）
 
 
@@ -124,6 +125,7 @@ class Unit:
     is_phantom: bool = False
     is_elite: bool = False
     role: str = ""
+    gender: str = ""  # "female" / "male" / ""（无来源时留空）
     pr_damage_cap: float = 0.0
     pr_damage_taken: float = 0.0
     big_round_mult_taken: float = 0.0  # 英雄技307616：本大回合受到的攻击/毁灭伤害倍率合计(%)
@@ -192,6 +194,7 @@ class Unit:
     # 硬免与保护
     immunity: int = 0               # [免疫] 剩余受击次数
     no_damage: int = 0              # [免伤] 剩余受击次数
+    undying_charges: int = 0        # [不灭]：受到致命攻击伤害时保留1点的剩余次数
     focus: Optional[str] = None     # 集中·全体 | 集中·横向 | 集中·纵向
     focus_order: int = 0            # R47: 后顶前排序戳
     focus_enemy_pr_left: Optional[int] = None  # 按敌阵完整回合持续的集中倒计时
@@ -263,7 +266,7 @@ class Unit:
 
     def is_action_locked(self) -> bool:
         return any(
-            s.name in ("灵力枷锁", "暗影枷锁", "魔气枷锁", "眩晕", "无法行动")
+            s.name in ("灵力枷锁", "暗影枷锁", "魔气枷锁", "强力枷锁", "眩晕", "无法行动")
             for s in self.statuses
         )
 
@@ -347,7 +350,11 @@ class Unit:
         if self.hp <= 0 and not allow_while_dead:
             return False
 
-        # [灵初被动] 免疫初级负面与控制技
+        # [灵初被动] 免疫初级负面与控制技；部分神运天命技也显式带此 flag。
+        if (
+            {"免疫初级负面", "免疫初级负面效果"} & self.flags
+        ) and status.polarity in ("low_neg", "ctrl"):
+            return False
         if self.is_lingchu() and status.polarity in ("low_neg", "ctrl"):
             return False
 

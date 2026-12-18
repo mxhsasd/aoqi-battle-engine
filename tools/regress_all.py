@@ -30,19 +30,17 @@ import glob
 import io
 import json
 import os
-import random
 import sys
-import traceback
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
-from engine.data_loader import load_battle_from_replay  # noqa: E402
-from engine.replay_compare import compare_bundle  # noqa: E402
+from engine.config import data_path  # noqa: E402
+from tools.compare_suite import (DEFAULT_MIN_RATIO, TRIAL_REPLAYS, collect,  # noqa: E402
+                                 manifest_sha, make_payload)
 
 SEED = 42
-DEFAULT_MIN_RATIO = 0.95
 # 允许按实际面板缺失情况从「有效一致率」中排除的历史回放文件。
 KNOWN_MISSING = {"战斗回放24.json"}
 # 独立盲测集：**仍计入全集分母**（不再从主基线抽走），只是额外单列一行输出。
@@ -53,21 +51,11 @@ BLIND_REPLAYS = {
     "战斗回放35.json",
     "战斗回放36.json",
 }
-# 35/36 为「精灵试用」模式采集的盲测战报，全量回归时需按 trial=True 面板加载。
-TRIAL_REPLAYS = {
-    "战斗回放35.json",
-    "战斗回放36.json",
-}
-DEFAULT_PATTERNS = (
-    "F:/奥奇传说/replays/战斗回放*.json",
-    "F:/奥奇传说/战斗回放*.json",
-    "C:/keqi/config64/brush/战斗回放*.json",
-)
 
 
 def _pick_glob(explicit):
     """合并所有 pattern 命中的战报，按文件名去重（同名的 root/replays 两份只留第一份）。"""
-    cands = list(explicit) if explicit else list(DEFAULT_PATTERNS)
+    cands = list(explicit) if explicit else [str(data_path("compare_dir", "data/replays") / "战斗回放*.json")]
     merged, seen = [], set()
     for pattern in cands:
         for hit in sorted(glob.glob(pattern)):
@@ -79,60 +67,30 @@ def _pick_glob(explicit):
     return (cands[0] if cands else None), merged
 
 
-def _report_count(path):
-    """数出一个战报文件里有多少个 report（rec[i].reports[j]）。"""
-    try:
-        raw = json.load(io.open(path, encoding="utf-8"))
-    except Exception:
-        return 0
-    recs = raw.get("records")
-    if not isinstance(recs, list):
-        return 1 if isinstance(raw.get("reports"), list) else 0
-    total = 0
-    for rec in recs:
-        reps = rec.get("reports") if isinstance(rec, dict) else None
-        if isinstance(reps, list):
-            total += len(reps)
-        else:
-            total += 1
-    return total
-
-
-def run(pattern=None, quiet=False):
+def run(pattern=None, quiet=False, *, seed=SEED, results=None, errors=None):
     pattern, paths = _pick_glob([pattern] if pattern else None)
     if not paths:
-        print(f"[FAIL] 找不到战报。试过：{list(DEFAULT_PATTERNS)}")
-        return {"ok": False, "reason": "no_replay_files"}
+        print(f"[FAIL] 找不到战报。配置：{pattern}")
+        if results is not None:
+            results.clear()
+        return {"ok": False, "reason": "no_replay_files", "total": 0, "ratio": 0.0}
 
     # 全集口径：盲测集也在里面，不缩分母。
+    if results is None and errors is None:
+        results, errors = collect(paths, seed=seed)
+    elif results is None or errors is None:
+        raise ValueError("共享结果与异常列表必须成对传入")
+    # 全集口径：盲测集、异常、缺数据都在分母，不重复运行或缩分母。
     main_paths = list(paths)
+    for row in results:
+        row["battle"] = f"{os.path.basename(row['path'])}#{row['report_index']}"
+        row.setdefault("trial", os.path.basename(row["path"]) in TRIAL_REPLAYS)
+        if not row["winner_matches"]:
+            print(f"  [x] {row['battle']:28s} {row['first_divergence']['field']}")
+    for error in errors:
+        print(f"  [ERROR] {os.path.basename(error['path'])}#{error.get('report_index')}: {error['error']}")
 
-    results, errors = [], []
-    for path in main_paths:
-        name = os.path.basename(path)
-        for idx in range(_report_count(path)):
-            label = f"{name}#{idx}"
-            try:
-                bundle = load_battle_from_replay(path, idx, trial=(name in TRIAL_REPLAYS))
-                out = compare_bundle(bundle, SEED, None)
-            except Exception as exc:  # noqa: BLE001 - 逐场容错，不能因单场炸掉全量
-                errors.append({"battle": label, "error": f"{type(exc).__name__}: {exc}",
-                               "trace": traceback.format_exc(limit=3)})
-                continue
-            fd = out.get("first_divergence")
-            results.append({
-                "battle": label,
-                "winner_matches": bool(out.get("winner_matches")),
-                "official_winner": out.get("official_winner"),
-                "engine_winner": out.get("engine_winner"),
-                "first_divergence": fd,
-                "missing_stats": out.get("missing_stats", []),
-            })
-            if not quiet and not out.get("winner_matches"):
-                field = (fd or {}).get("field")
-                print(f"  [x] {label:28s} {field}")
-
-    total = len(results)
+    total = len(results) + len(errors)
     matches = sum(1 for r in results if r["winner_matches"])
     ratio = (matches / total) if total else 0.0
     missing = [
@@ -154,6 +112,8 @@ def run(pattern=None, quiet=False):
     summary = {
         "pattern": pattern,
         "files": len(main_paths),
+        "manifest_sha256": manifest_sha(paths),
+        "seed": seed,
         "total": total,
         "matches": matches,
         "ratio": round(ratio, 4),
@@ -166,11 +126,14 @@ def run(pattern=None, quiet=False):
         "blind_matches": blind_matches,
         "blind_errors": blind_errors,
         "blind": blind_rows,
+        "error_total": len(errors),
     }
+    summary["errors"] += [{"battle": f"{os.path.basename(e['path'])}#{e.get('report_index')}",
+                           "error": e["error"]} for e in errors if e not in summary["errors"]]
 
     print("-" * 68)
-    print(f"全集口径（全部可选战报，含盲测集）：{matches}/{total} = {ratio:.1%}")
-    print(f"剔除缺数据场次：{valid_matches}/{valid_total} = {valid_ratio:.1%}")
+    print(f"全集口径（含盲测、读取异常）：{matches}/{total} = {ratio:.1%}")
+    print(f"缺数据对照（不计入主门禁）：{valid_matches}/{valid_total} = {valid_ratio:.1%}")
     if errors:
         print(f"[WARN] {len(errors)} 场执行异常，见 --json 输出")
     print("-" * 68)
@@ -187,14 +150,21 @@ def main(argv=None):
     ap.add_argument("--glob", dest="pattern", help="战报 glob，默认自动探测 F:/C: 两处")
     ap.add_argument("--json", dest="json_out", help="把逐场结果写盘")
     ap.add_argument("--quiet", action="store_true", help="只打印汇总")
+    ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--min-ratio", type=float, default=DEFAULT_MIN_RATIO,
                     help=f"低于此一致率返回非 0（默认 {DEFAULT_MIN_RATIO}）")
     args = ap.parse_args(argv)
 
-    summary = run(pattern=args.pattern, quiet=args.quiet)
+    _, paths = _pick_glob([args.pattern] if args.pattern else None)
+    results, errors = collect(paths, seed=args.seed) if paths else ([], [])
+    meta = {"pattern": args.pattern, "files": len(paths), "manifest_sha256": manifest_sha(paths)}
+    summary = run(pattern=args.pattern, quiet=args.quiet, seed=args.seed, results=results, errors=errors)
     if args.json_out:
         with io.open(args.json_out, "w", encoding="utf-8") as fh:
             json.dump(summary, fh, ensure_ascii=False, indent=2)
+        details = os.path.splitext(args.json_out)[0] + ".details.json"
+        with io.open(details, "w", encoding="utf-8") as fh:
+            json.dump(make_payload(results, errors, seed=args.seed, meta=meta), fh, ensure_ascii=False)
     if not summary.get("ok", True):
         return 1
     if summary.get("errors"):

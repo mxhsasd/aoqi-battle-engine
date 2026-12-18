@@ -114,3 +114,81 @@ def apply_trial_team_auras(bundle):
             u.hero_atk_boost=True
             u.hero_dmg_red=True
             u.flags.add('trial_hero_aura_applied')
+
+
+@lru_cache(maxsize=1)
+def _replay_build_signatures():
+    """Calculate the static opening signatures once, without reading replay traces."""
+    try:
+        builds = load_trial_builds(all_lingchu=True)
+    except FileNotFoundError:
+        return {}
+    return {race_id: (record, calculate_trial_build(record)) for race_id, record in builds.items()}
+
+
+def apply_matching_replay_defaults(bundle, lookup_cached_panel):
+    """Infer set3 panels only when both sides independently match the preset.
+
+    Require at least two distinct non-summoned base units on each side to
+    match level, full opening HP with the recorded hero aura, and vigour
+    exactly. A matching cached HP is ambiguous and supplies no evidence.
+    Unmatched units retain their cached panels. Never inspect the result,
+    action trace or file name, and do not turn on the trial damage pipeline.
+    """
+    report = bundle.raw_br
+    if bundle.scene != "default" or report.get("pve"):
+        return
+    signatures = _replay_build_signatures()
+    units = {(u.team_id, u.uid): u for u in bundle.team0_units + bundle.team1_units}
+    matched_teams = {}
+    for team in report["or"]["team"]:
+        tid = int(team["id"])
+        player = team["players"][0]
+        hero = int(player.get("hs") or 0)
+        if hero and not 300000 <= hero < 400000:
+            continue
+        aura = 50_000 if hero else 0
+        anchors = set()
+        matched = []
+        for entry in player.get("cts", ()):
+            if entry.get("ics") or entry.get("ias"):
+                continue
+            unit = units.get((tid, int(entry["id"])))
+            if unit is None:
+                continue
+            # The order spirit inherits the body's preset, as in profiles.py.
+            race_id = str(7355 if unit.race_id == 7356 else unit.race_id)
+            signature = signatures.get(race_id)
+            if signature is None:
+                continue
+            record, stats = signature
+            hp = entry.get("maxHp")
+            if (
+                int(entry.get("lvl") or -1) != int(record["level"])
+                or hp != stats["生命"] + aura
+                or entry.get("hp") != hp
+                or entry.get("vigour") != stats["气势"]
+            ):
+                continue
+            cached = lookup_cached_panel(unit.race_id, entry.get("name", "")) or {}
+            if int(cached.get("hp") or 0) + aura == hp:
+                continue
+            matched.append((unit, record))
+            if unit.race_id != 7356 and not entry.get("icr"):
+                anchors.add(race_id)
+        if len(anchors) >= 2:
+            matched_teams[tid] = (aura, matched)
+
+    if set(matched_teams) != {0, 1}:
+        return
+
+    for aura, matched in matched_teams.values():
+        for unit, record in matched:
+            apply_trial_build(unit, record)
+            if aura:
+                for field in ("patk", "matk", "pdef", "mdef"):
+                    setattr(unit, field, getattr(unit, field) + aura)
+                unit.atk = max(unit.patk, unit.matk)
+                unit.def_val = max(unit.pdef, unit.mdef)
+            unit.flags.add("stats_swf_replay_match")
+

@@ -78,6 +78,101 @@ class HuguangHandler(SkillHandler):
 
 @register_race(6236)
 class TulusHandler(SkillHandler):
+    CNAME = "真理刻识·图鲁斯"
+
+    def on_battle_enter(self, engine, unit):
+        unit.flags.update(
+            {
+                "免疫初级负面",
+                "反弹伤害归零",
+                "攻击满气势不增气势",
+                "免疫无法行动",
+                "免疫气势降低",
+                "immune_vigour_down",
+                "非直接伤害归零",
+            }
+        )
+        self._apply_truth_inscription(engine, unit)
+
+    def _truth_binding(self, unit: Unit) -> bool:
+        return "真理铭刻·绑定" in unit.flags or unit.skill_budgets.get("truth_binding") == 1
+
+    def _apply_truth_inscription(self, engine, unit: Unit) -> None:
+        """926236:6/7 的[真理铭刻]：2 名最低血友军获得复生·Ⅲ，4 名最低血敌军获得毁灭伤害·Ⅱ。"""
+        side = engine.sides[unit.team_id]
+        allies = sorted(
+            (ally for ally in side.alive_units() if ally.summoned_entered),
+            key=lambda ally: (ally.hp, ally.uid),
+        )
+        for ally in allies[:2]:
+            ally.death_revives.append(
+                ReviveCharge(
+                    name="复生·Ⅲ",
+                    pct=1.0,
+                    source_base_hp=unit.base_hp_max,
+                    tier=EffectTier.HIGH,
+                    cleanses_no_heal=True,
+                    is_death_revive=True,
+                )
+            )
+        enemies = sorted(
+            (
+                enemy for enemy in engine.sides[1 - unit.team_id].alive_units()
+                if enemy.summoned_entered and not enemy.is_envoy
+            ),
+            key=lambda enemy: (enemy.hp, enemy.uid),
+        )
+        for enemy in enemies[:4]:
+            enemy.add_status(
+                StatusInstance(
+                    name="毁灭伤害·Ⅱ",
+                    value=0.50,
+                    tier=EffectTier.LINGCHU,
+                    polarity="lingchu_neg",
+                    source_unit_id=unit.uid,
+                    source_team_id=unit.team_id,
+                    remaining_turns=1,
+                    timing_unit="own_full_turn",
+                    independent=True,
+                    meta={"pct": 0.50, "source_uid": unit.uid, "tulus_truth_inscription": True},
+                )
+            )
+        unit.skill_budgets["truth_rounds"] = 1 if not self._truth_binding(unit) else 3
+
+    def on_big_round_start(self, engine, unit: Unit, big_round: int) -> None:
+        if self._truth_binding(unit) and 1 < big_round <= 3:
+            self._apply_truth_inscription(engine, unit)
+
+    def on_being_hit(self, engine, unit: Unit, attacker: Unit, hit_res, is_super: bool) -> None:
+        if attacker is not None and attacker.alive:
+            # 同一位图鲁斯的真理铭刻与受击标记重合时，以受击标记续挂，
+            # 不能在这次出手里多结算一层；其他施加者与独立受击标记不受影响。
+            attacker.statuses = [
+                status for status in attacker.statuses
+                if not (
+                    status.name == "毁灭伤害·Ⅱ"
+                    and status.meta.get("tulus_truth_inscription")
+                    and status.source_unit_id == unit.uid
+                    and status.source_team_id == unit.team_id
+                )
+            ]
+            # 926236:3 被攻击后令目标获得[毁灭伤害·Ⅱ]（来源50%双攻最大值，
+            # 无视减伤与保命），由攻击者出手后统一结算，而非受击即时伤害。
+            attacker.add_status(
+                StatusInstance(
+                    name="毁灭伤害·Ⅱ",
+                    value=0.50 * max(float(unit.atk), float(unit.patk), float(unit.matk)),
+                    tier=EffectTier.HIGH,
+                    polarity="high_neg",
+                    source_unit_id=unit.uid,
+                    source_team_id=unit.team_id,
+                    remaining_turns=1,
+                    timing_unit="hits",
+                    independent=True,
+                )
+            )
+        engine.add_soul(1 - unit.team_id, -2, f"{unit.name}受击降魂")
+
     def get_skill_spec(self, engine, unit, is_super):
         return SkillSpec(mult_pct=0.0, support_only=True)
 
@@ -127,27 +222,56 @@ class ShikongLongzunHandler(SkillHandler):
 
 @register_race(5517)
 class SenSuiAresHandler(SkillHandler):
-    """[神运]森邃灵王·阿瑞斯：两次复生与超杀后限三次受击减伤。"""
+    """[神运]森邃灵王·阿瑞斯：免控免降气、两次复生、超杀减伤与[森邃灵茂]受击序列。"""
 
     _RED_STATUS = "受伤降低"
     _RED_USE_KEY = "sen_sui_damage_red_uses"
+    _LM_STATUS = "森邃灵茂"
+    _LM_META_KEY = "sen_sui_ares"
+    _LM_TRIGGERS = 4
+    # 925517:1/2/3：免疫初级负面与无法行动/气势降低；反弹、非直接伤害降为0；
+    # 攻击满气势目标不给其回气。与图鲁斯（TulusHandler）等神运天命技同一套 flag。
+    _IMMUNITY_FLAGS = frozenset(
+        {
+            "免疫初级负面",
+            "反弹伤害归零",
+            "攻击满气势不增气势",
+            "免疫无法行动",
+            "免疫气势降低",
+            "immune_vigour_down",
+            "非直接伤害归零",
+        }
+    )
+
+    @staticmethod
+    def _drop_status(unit: Unit, name: str, meta_key: str) -> None:
+        unit.statuses = [
+            status for status in unit.statuses
+            if not (status.name == name and status.meta.get(meta_key))
+        ]
+
+    @staticmethod
+    def _grant_death_revive3(ally: Unit) -> None:
+        """[死亡复生·Ⅲ]：下次死亡后解除无法回血，并按自身100%基础生命值上限复活。"""
+        ally.death_revives.append(
+            ReviveCharge(
+                name="死亡复生·Ⅲ",
+                pct=1.0,
+                effect_tier=3,
+                source_base_hp=ally.base_hp_max,
+                tier=EffectTier.HIGH,
+                cleanses_no_heal=True,
+                is_death_revive=True,
+            )
+        )
 
     def on_battle_enter(self, engine, unit):
+        unit.flags.update(self._IMMUNITY_FLAGS)
         if "sen_sui_revives_initialized" in unit.flags:
             return
         unit.flags.add("sen_sui_revives_initialized")
         for _ in range(2):
-            unit.death_revives.append(
-                ReviveCharge(
-                    name="死亡复生·Ⅲ",
-                    pct=1.0,
-                    effect_tier=3,
-                    source_base_hp=unit.base_hp_max,
-                    tier=EffectTier.HIGH,
-                    cleanses_no_heal=True,
-                    is_death_revive=True,
-                )
-            )
+            self._grant_death_revive3(unit)
 
     def get_skill_spec(self, engine, unit, is_super):
         return SkillSpec(mult_pct=200.0 if is_super else 100.0)
@@ -156,10 +280,7 @@ class SenSuiAresHandler(SkillHandler):
         if not is_super:
             return
         unit.skill_budgets[self._RED_USE_KEY] = 0
-        unit.statuses = [
-            status for status in unit.statuses
-            if not (status.name == self._RED_STATUS and status.meta.get("sen_sui_ares"))
-        ]
+        self._drop_status(unit, self._RED_STATUS, self._LM_META_KEY)
         unit.add_status(
             StatusInstance(
                 self._RED_STATUS,
@@ -171,14 +292,30 @@ class SenSuiAresHandler(SkillHandler):
                 meta={"sen_sui_ares": True},
             )
         )
+        # 205517:2 / 925517:5：[森邃灵茂] 仅在超杀后获得；每次获得沿用同一份
+        # 状态，4 次受击依次结算后消耗。重复超杀刷新而非叠加（解释性假设）。
+        self._drop_status(unit, self._LM_STATUS, self._LM_META_KEY)
+        unit.add_status(
+            StatusInstance(
+                self._LM_STATUS,
+                tier=EffectTier.HIGH,
+                polarity="other",
+                remaining_turns=None,
+                timing_unit="big_round",
+                independent=True,
+                source_unit_id=unit.uid,
+                source_team_id=unit.team_id,
+                meta={self._LM_META_KEY: True, "triggers": 0},
+            )
+        )
 
     def on_being_hit(self, engine, unit, attacker, hit_res, is_super):
+        # "受到攻击后"：闪避不算受击；被护盾/减伤完全吸收仍算一次受击。
+        self._advance_lingmao(engine, unit, hit_res)
         if hit_res.to_hp <= 0 and hit_res.absorbed_att <= 0 and hit_res.absorbed_bb <= 0:
             return
-        if not any(
-            status.name == self._RED_STATUS and status.meta.get("sen_sui_ares")
-            for status in unit.statuses
-        ):
+        if not any(status.name == self._RED_STATUS and status.meta.get(self._LM_META_KEY)
+                   for status in unit.statuses):
             return
         uses = unit.skill_budgets.get(self._RED_USE_KEY, 0)
         if uses >= 3:
@@ -186,10 +323,58 @@ class SenSuiAresHandler(SkillHandler):
         uses += 1
         unit.skill_budgets[self._RED_USE_KEY] = uses
         if uses >= 3:
-            unit.statuses = [
-                status for status in unit.statuses
-                if not (status.name == self._RED_STATUS and status.meta.get("sen_sui_ares"))
-            ]
+            self._drop_status(unit, self._RED_STATUS, self._LM_META_KEY)
+
+    def _advance_lingmao(self, engine, unit, hit_res) -> None:
+        """925517:5~9：每次受击按序执行第 N 段效果，不跳过；无身后友军时该段友军效果落空。"""
+        if getattr(hit_res, "dodged", False):
+            return
+        status = next(
+            (s for s in unit.statuses
+             if s.name == self._LM_STATUS and s.meta.get(self._LM_META_KEY)),
+            None,
+        )
+        if status is None:
+            return
+        step = int(status.meta.get("triggers", 0)) + 1
+        if step > self._LM_TRIGGERS:
+            return
+        status.meta["triggers"] = step
+        behind = [
+            ally for ally in engine.sides[unit.team_id].alive_units()
+            if ally.slot_order > unit.slot_order
+        ]
+        ally = engine.rng.choice(behind) if behind else None
+        if step == 1:
+            if ally is not None:
+                self._grant_death_revive3(ally)
+        elif step == 2:
+            if ally is not None:
+                ally.vigour = min(ally.vigour_max, ally.vigour + 100)
+        elif step == 3:
+            if ally is not None:
+                # 神运连携不占灵初每回合 4 次上限；同时挂可见的[连携]标记。
+                engine.grant_combo(ally, source_id=unit.uid, generation="legacy",
+                                   mode="conditional")
+                ally.add_status(
+                    StatusInstance(
+                        "连携",
+                        tier=EffectTier.HIGH,
+                        polarity="buff",
+                        source_unit_id=unit.uid,
+                        source_team_id=unit.team_id,
+                        remaining_turns=1,
+                        timing_unit="casts",
+                        independent=True,
+                    )
+                )
+        else:
+            if ally is not None:
+                ally.vigour = min(ally.vigour_max, ally.vigour + 100)
+            if unit.alive:
+                # 已在本次致命受击后阵亡的精灵不再获得复生（复生发放发生在死亡结算之后）。
+                self._grant_death_revive3(unit)
+            self._drop_status(unit, self._LM_STATUS, self._LM_META_KEY)
 
 
 @register_race(7517, 7518, 7519, 7520, 7521, 7522)
@@ -364,10 +549,10 @@ def jieshen_priority_target(engine: "BattleEngine", unit: Unit) -> Optional[Unit
 _DREAM_KW = ("哆啦", "梦梦", "热血", "炼金", "爱心", "暗黑", "超能", "王者")
 
 
-def _has_wuwang_contract(engine: "BattleEngine", unit: Unit) -> bool:
+def _wuwang_contract(engine: "BattleEngine", unit: Unit) -> Optional[Unit]:
     kw = ("时朔天神·诺亚", "厨魂激燃·诺亚", "炽狱狂神·龙炎", "星冕圣王·帝释天", "苍芜灵王·阿瑞斯", "弑灭魔神·修尔", "撼空龙皇·修尔", "辉金龙皇·阿瑞斯")
-    return any(u.uid != unit.uid and u.is_contract and any(k in u.name for k in kw)
-               for u in engine.sides[unit.team_id].units)
+    return next((u for u in engine.sides[unit.team_id].units
+                 if u.uid != unit.uid and u.is_contract and any(k in u.name for k in kw)), None)
 
 
 def _has_ji_contract(engine: "BattleEngine", unit: Unit) -> bool:
@@ -817,17 +1002,31 @@ class JiOriginHandler(SkillHandler):
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
         unit.flags.add("灵初被动")
-        if _has_wuwang_contract(engine, unit):
+        contract = _wuwang_contract(engine, unit)
+        if contract is not None:
             unit.flags.add("ji_wuwang_contract")
+            if contract.race_id in (6874, 6877, 2947, 7702):
+                # 927532：继承诺亚的神运技，但极的常态出手仍用自己的技能。
+                unit.flags.add("ji_noah_passive")
+                NuoyaChefHandler().on_battle_enter(engine, unit)
             unit.flat_boost += 2000.0
             unit.flat_reduce += 2000.0
         if _has_ji_contract(engine, unit):
             unit.flags.add("ji_yuansushi_contract")
 
+    def on_heal(self, engine, unit, amount, **kwargs):
+        if "ji_noah_passive" in unit.flags:
+            NuoyaChefHandler().on_heal(engine, unit, amount, **kwargs)
+
+    def on_status_gained(self, engine, unit, status_name):
+        if "ji_noah_passive" in unit.flags:
+            NuoyaChefHandler().on_status_gained(engine, unit, status_name)
+
     def on_big_round_start(self, engine: "BattleEngine", unit: Unit, big_round: int) -> None:
         if big_round <= 3 and "ji_wuwang_contract" in unit.flags:
+            contract = _wuwang_contract(engine, unit)
             for ally in engine.sides[unit.team_id].alive_units():
-                if ally.uid == unit.uid or "诺亚" in ally.name:
+                if ally is unit or ally is contract:
                     ally.add_status(
                         StatusInstance(
                             name="生命补给",
@@ -868,8 +1067,10 @@ class JiOriginHandler(SkillHandler):
         if "ji_wuwang_contract" in unit.flags and unit.full_turn_casts == 1 and unit.skill_budgets.get("ji_super", 0) < 3:
             unit.skill_budgets["ji_super"] = unit.skill_budgets.get("ji_super", 0) + 1
             _grant_lingdun(unit, 1.0)
-            unit.vigour = max(unit.vigour, 100)
-            engine.grant_combo(unit, source_id=unit.uid)
+            unit.vigour_reserve += 100
+            contract = _wuwang_contract(engine, unit)
+            if engine.grant_combo(unit, source_id=unit.uid) and contract is not None:
+                unit.combo_ready[-1].contract_uid = contract.uid
         elif "ji_yuansushi_contract" in unit.flags and unit.skill_budgets.get("ji_elem_shield", 0) < 3:
             unit.skill_budgets["ji_elem_shield"] = unit.skill_budgets.get("ji_elem_shield", 0) + 1
             _grant_lingdun(unit, 2.0)
@@ -1643,10 +1844,11 @@ class NuoyaChefHandler(SkillHandler):
 
 @register_race(7396)
 class JiZhiyuanHandler(SkillHandler):
-    """[灵初]至元御寰·极：30%减伤+元素活化，超杀50%灵盾+[灵力枷锁]，队友回合末积累[无极灵力]"""
+    """[灵初]至元御寰·极：免疫降气势、30%减伤+元素活化，超杀50%灵盾+[灵力枷锁]。"""
 
     def on_battle_enter(self, engine: "BattleEngine", unit: Unit) -> None:
-        unit.flags.add("灵初被动")
+        # 927396 grants intrinsic vigour protection, not an aura for allies.
+        unit.flags.update({"灵初被动", "免疫气势降低"})
         unit.dmg_red = min(0.60, unit.dmg_red + 0.30)
         for ally in engine.sides[unit.team_id].units:
             if _norm_attr(ally.attr) == "神无极":
@@ -3575,7 +3777,7 @@ class YinmiePoShengLongHandler(SkillHandler):
             transform_to(
                 unit,
                 6296,
-                name="堙灭·破坏圣龙",
+                name=unit.name if "路因加德" in unit.name else "堙灭·破坏圣龙",
                 skill_ids={"normal": 106296, "super": 206296},
                 hp_max=unit.hp_max,
                 inherit_hp_ratio=False,

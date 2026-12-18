@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
 from .hero_skills import anti_crit_penalty, record_mult_taken
-from .models import DamageKind, EffectTier, ReviveCharge, Unit
+from .models import DamageKind, EffectTier, ReviveCharge, Unit, normalize_attr
 
 # 伤害三分类矩阵 (R38 / R42 / R44 / R67)
 MATRIX: Dict[DamageKind, Dict[str, bool]] = {
@@ -53,6 +53,7 @@ class HitResult:
     died: bool = False          # 真正死亡（HP归0且未原地复活）
     revived: bool = False       # 是否触发[死亡复生]原地复活
     revive_heal: int = 0
+    undying: bool = False       # 是否触发[不灭]保留1点生命（不是死亡复生/治疗）
     block_cost: float = 0.0
     log: List[str] = field(default_factory=list)
     target_uid: Optional[int] = None
@@ -102,6 +103,7 @@ def strike(
     vigour_used: int = 100,
     is_super: bool = False,
     attack_type: Optional[str] = None,
+    direct_destroy: bool = False,
 ) -> HitResult:
     """
     官方六步伤害结算管线（对齐 aoqi_damage.py + BWIKI + 战报实锤）：
@@ -113,6 +115,11 @@ def strike(
       ⑥ 扣血与死亡/死亡复生检查
     """
     M = MATRIX.get(kind, MATRIX[DamageKind.ATTACK])
+    # [无视保命] is an explicit one-cast pierce flag used by 神运菲娜娜:
+    # it skips shields, [免伤]/[免疫], dodge and block for this attack.
+    ignore_all_shields = "无视保命" in att.flags or att.has_status("秒杀")
+    if ignore_all_shields:
+        ignore_att_shield = True
     seg = max(1, segments)
 
     # [战意激增·{X}%]: 下1次攻击提升 {X}% 攻击伤害倍率
@@ -130,6 +137,21 @@ def strike(
     if tgt.is_contract and not tgt.summoned_entered:
         res.hp_left = tgt.hp
         res.log.append("未入场契约兽不受伤")
+        return res
+
+    # [反弹伤害归零] / [非直接伤害归零]：只拦截非攻击直伤，
+    # 不改变普通攻击的 shields/免伤/闪避流程。
+    if kind == DamageKind.REFLECT and "反弹伤害归零" in tgt.flags:
+        res.hp_left = tgt.hp
+        res.log.append("反弹伤害归零")
+        return res
+    # Some skill effects deal direct destruction (e.g. 罪裁灵力). They
+    # still use the destruction pipeline, but are not indirect damage.
+    if (kind in (DamageKind.FIXED, DamageKind.DESTROY)
+            and not (kind == DamageKind.DESTROY and direct_destroy)
+            and "非直接伤害归零" in tgt.flags):
+        res.hp_left = tgt.hp
+        res.log.append("非直接伤害归零")
         return res
 
     # 暴击判定（独立于格挡；R33/R34 无 100% 封顶，超出防暴 100% 必暴）
@@ -235,7 +257,10 @@ def strike(
     # BWIKI 词条百科：终湮灵力跳过四种防护，且不消耗其效果。
     # 只作用于自身攻击，不扩展为DOT/反射等间接伤害无视防护。
     terminal_power = kind == DamageKind.ATTACK and (
-        "终湮灵力" in att.flags or att.has_status("终湮灵力")
+        "终湮灵力" in att.flags
+        or att.has_status("终湮灵力")
+        or "无视保命" in att.flags
+        or att.has_status("秒杀")
     )
 
     shishen_triggered = False
@@ -264,17 +289,20 @@ def strike(
                 break
 
         # 免疫 / 免伤（攻击类；BWIKI: [免伤] 受到的攻击伤害降为0）
-        if M["immunity"] and not terminal_power and tgt.immunity > 0:
+        ignore_immunity = terminal_power or "攻击无视免疫" in att.flags
+        if M["immunity"] and not ignore_immunity and tgt.immunity > 0:
             tgt.immunity -= 1
             res.immune = True
             res.log.append(f"免疫(剩{tgt.immunity})")
+            tgt._notify_battle_engine("immune_triggered", tgt)
             continue
-        if M["immunity"] and not terminal_power and defending_side is not None and defending_side.team_immunity > 0:
+        if M["immunity"] and not ignore_immunity and defending_side is not None and defending_side.team_immunity > 0:
             defending_side.team_immunity -= 1
             res.immune = True
             res.log.append(f"圣魔护佑免疫(剩{defending_side.team_immunity})")
+            tgt._notify_battle_engine("immune_triggered", tgt)
             continue
-        if M["immunity"] and not terminal_power and tgt.has_status("免疫之力"):
+        if M["immunity"] and not ignore_immunity and tgt.has_status("免疫之力"):
             shenming_layers = sum(s.stacks for s in tgt.statuses if s.name == "神命启示")
             cost = max(100.0, mult_pct - shenming_layers * 100.0)
             if tgt.block_point >= cost:
@@ -289,7 +317,7 @@ def strike(
                                 tgt.statuses.pop(idx_sm)
                             break
                 continue
-        if M["immunity"] and not terminal_power and tgt.no_damage > 0:
+        if M["immunity"] and not ignore_immunity and tgt.no_damage > 0:
             tgt.no_damage -= 1
             res.immune = True
             res.log.append("免伤")
@@ -385,7 +413,7 @@ def strike(
             d = max(0.0, body + round(fixed)) * badge_total * (1.0-tgt.star_guard_rate)
             if badge_body != 1.0 or badge_total != 1.0:
                 res.log.append(f"实验元魂: 攻防区×{badge_body},含破击总区×{badge_total}")
-            for field, absorbed, enabled in (("shield_bb", "absorbed_bb", M["bb"]),
+            for field, absorbed, enabled in (("shield_bb", "absorbed_bb", M["bb"] and not ignore_all_shields),
                                              ("shield_att", "absorbed_att", M["att"] and not ignore_att_shield)):
                 if enabled and d > 0:
                     got = min(getattr(tgt,field),d)
@@ -398,7 +426,7 @@ def strike(
         elif kind == DamageKind.ATTACK:
             d_body = base_d
             if not shishen_left:
-                if M["bb"] and d_body > 0 and tgt.shield_bb > 0:
+                if M["bb"] and not ignore_all_shields and d_body > 0 and tgt.shield_bb > 0:
                     got_bb = min(tgt.shield_bb, d_body)
                     tgt.shield_bb -= got_bb
                     d_body -= got_bb
@@ -442,7 +470,7 @@ def strike(
             if shishen_left > 0:
                 # Settle this one-hit layer after target modifiers. The report's
                 # att_shps excludes its absorption, and any excess reaches regular shields.
-                if M["bb"] and d > 0 and tgt.shield_bb > 0:
+                if M["bb"] and not ignore_all_shields and d > 0 and tgt.shield_bb > 0:
                     got_bb = min(tgt.shield_bb, d)
                     tgt.shield_bb -= got_bb
                     d -= got_bb
@@ -461,7 +489,7 @@ def strike(
             else:
                 if fixed_zone > 0 and d_body == 0:
                     # If the body is fully shielded, fixed damage continues through the remaining shields.
-                    if M["bb"] and tgt.shield_bb > 0:
+                    if M["bb"] and not ignore_all_shields and tgt.shield_bb > 0:
                         got_bb = min(tgt.shield_bb, fixed_zone)
                         tgt.shield_bb -= got_bb
                         fixed_zone -= got_bb
@@ -478,7 +506,7 @@ def strike(
             seg_body = base_d * (0.5 if blocked else 1.0)
             d = seg_body + extra_no_cg
 
-            if M["bb"] and d > 0 and tgt.shield_bb > 0:
+            if M["bb"] and not ignore_all_shields and d > 0 and tgt.shield_bb > 0:
                 got_bb = min(tgt.shield_bb, d)
                 tgt.shield_bb -= got_bb
                 d -= got_bb
@@ -541,6 +569,19 @@ def strike(
         total_to_hp += d_int
         if d_int > 0:
             tgt.hp = max(0.0, tgt.hp - d_int)
+            # [不灭]是独立的保命屏障：只响应致命的攻击伤害，直接保留1点生命。
+            # 不走 apply_heal / death_revives，因此不吃无法复活、无法回血、疗愈衰减，
+            # 也不会触发死亡复生的相关联动；无视保命类攻击（含终湮灵力）可以穿透。
+            if (
+                tgt.hp <= 0
+                and kind == DamageKind.ATTACK
+                and tgt.undying_charges > 0
+                and not terminal_power
+            ):
+                tgt.undying_charges -= 1
+                tgt.hp = 1.0
+                res.undying = True
+                res.log.append("触发[不灭]保留1点生命")
             if tgt.hp <= 0:
                 revived_ok = False
                 while tgt.hp <= 0 and tgt.death_revives:
@@ -562,6 +603,28 @@ def strike(
                         revived_ok = True
                         break
                     res.log.append(f"[{charge.name}]被疗愈衰减压制失效")
+                if not revived_ok and defending_side is not None:
+                    shared = getattr(defending_side, "shared_revive_charge", None)
+                    allowed_attrs = getattr(defending_side, "shared_revive_attrs", set())
+                    if shared is not None and (
+                        not allowed_attrs or normalize_attr(tgt.attr) in allowed_attrs
+                    ):
+                        src_hp = shared.source_base_hp if shared.source_base_hp > 0 else tgt.base_hp_max
+                        healed = tgt.apply_heal(
+                            src_hp * shared.pct,
+                            is_revive=True,
+                            revive_tier=shared.tier,
+                            cleanses_no_heal=shared.cleanses_no_heal,
+                            revive_source=shared.name,
+                        )
+                        if healed > 0:
+                            defending_side.shared_revive_charge = None
+                            _on_revived(tgt)
+                            tgt.flags.add(f"revived:{shared.name}")
+                            res.revived = True
+                            res.revive_heal += healed
+                            res.log.append(f"触发共享[{shared.name}]恢复{healed}")
+                            revived_ok = True
                 if revived_ok:
                     continue
                 res.died = True
@@ -613,6 +676,9 @@ def apply_splash_damage(
     """BWIKI [溅射伤害·{X}%]: max(attack_damage * splash_pct, mult_pct * splash_pct * 10000) 毁灭伤"""
     res = HitResult(attacker=att.name, target=tgt.name, target_uid=tgt.uid, target_team=tgt.team_id, mult_pct=mult_pct, kind=DamageKind.DESTROY, segments=1)
     if tgt.is_contract and not tgt.summoned_entered:
+        res.hp_left = tgt.hp
+        return res
+    if "非直接伤害归零" in tgt.flags:
         res.hp_left = tgt.hp
         return res
 

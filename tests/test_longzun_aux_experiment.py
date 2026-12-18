@@ -3,7 +3,7 @@ import random
 import unittest
 from types import SimpleNamespace
 
-from engine.damage import HitResult
+from engine.damage import DamageKind, HitResult, strike
 from engine.models import Unit
 from engine.profiles import apply_profile, validate_profile
 from engine.replay_compare import simulated_actions
@@ -74,6 +74,21 @@ class LongzunAuxTests(unittest.TestCase):
         self.assertEqual(engine.log.steps[0].hits[0].to_hp, 0)
         self.assertEqual(target.hp, 9_800_000)
         self.assertEqual(dragon.skill_budgets['longzun_aux_crime_points'], 2)
+
+    def test_crime_is_direct_destruction_but_other_destruction_is_still_blocked(self):
+        target = unit(20, 1, no_damage=1)
+        target.flags.add("非直接伤害归零")
+        engine, dragon, handler = setup([target])
+        handler.on_big_round_start(engine, dragon, 1)
+        engine._execute_cast(dragon)
+
+        self.assertEqual(engine.log.steps[0].hits[0].to_hp, 0)
+        self.assertEqual(target.hp, 9_800_000)
+        self.assertEqual(dragon.skill_budgets['longzun_aux_crime_points'], 2)
+        self.assertIn("非直接伤害归零", target.flags)
+        ordinary = strike(dragon, target, 200, kind=DamageKind.DESTROY)
+        self.assertEqual(ordinary.to_hp, 0)
+        self.assertEqual(target.hp, 9_800_000)
 
     def test_each_surviving_direct_target_spends_one_then_authority_is_independent(self):
         enemies = [unit(20, 1, y=0, vigour=10), unit(21, 1, y=1, vigour=20),

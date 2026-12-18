@@ -48,6 +48,27 @@ class OfficialTableMechanicTests(unittest.TestCase):
         self.assertEqual(ji.skill_budgets["wuji_lingli_layers"], 1)
         self.assertEqual(teammate.skill_budgets.get("wuji_lingli_layers", 0), 0)
 
+    def test_7396_vigour_immunity_does_not_extend_to_teammates(self):
+        def cast_at(defender, teammate):
+            attacker = make_unit(60, 1, "弧光", 5992)
+            attacker.vigour = 100
+            attacker.hit_rate = 10
+            defender.vigour = 110
+            teammate.x = 1
+            engine = BattleEngine([defender, teammate], [attacker])
+            engine._phase_battle_enter()
+            engine._execute_cast(attacker)
+            return defender.vigour, attacker.vigour
+
+        self.assertEqual(cast_at(
+            make_unit(61, 0, "[灵初]至元御寰·极", 7396),
+            make_unit(62, 0, "[灵初]无极队友", 9002),
+        ), (110, 0))
+        self.assertEqual(cast_at(
+            make_unit(61, 0, "[灵初]无极队友", 9002),
+            make_unit(62, 0, "[灵初]至元御寰·极", 7396),
+        ), (10, 100))
+
     def test_7532_elemental_or_king_contract_supplies_seventy_five_percent_for_rounds_1_to_3(self):
         for contract_name in ("元素师·极", "王者·极"):
             with self.subTest(contract=contract_name):

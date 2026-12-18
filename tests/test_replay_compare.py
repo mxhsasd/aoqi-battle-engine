@@ -130,6 +130,20 @@ class ReplayRegressionTests(unittest.TestCase):
             self.assertEqual(extract_reports(x),[br])
         with self.assertRaises(ValueError):extract_reports({'unrelated':[]})
 
+    def test_exact_report_index_can_read_a_distinct_smaller_first_report(self):
+        def report(uid, hp):
+            return {"or": {"team": [{"id": 0, "players": [{"cts": [
+                {"id": uid, "raceId": 999999, "maxHp": hp, "hp": hp}
+            ]}]}]}, "fr": []}
+
+        first, second = report(7, 100), report(8, 150)
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "replay.json"
+            path.write_text(json.dumps({"reports": [first, second]}), encoding="utf-8")
+            self.assertEqual(load_battle_from_replay(str(path)).raw_br, second)
+            self.assertEqual(load_battle_from_replay(str(path), 0, exact_report_index=True).raw_br, first)
+            self.assertEqual(load_battle_from_replay(str(path), 1, exact_report_index=True).raw_br, second)
+
     def test_missing_stats_are_marked_and_replay_identity_preserved(self):
         br={'or':{'team':[{'id':0,'players':[{'cts':[{'id':7,'raceId':999999,'name':'unknown','maxHp':200000}]}]}]},'fr':[]}
         with tempfile.TemporaryDirectory() as td:

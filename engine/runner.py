@@ -107,12 +107,32 @@ class StepEvent:
 
 
 @dataclass
+class VigourEvent:
+    """一次气势变动的可审计记录；不改变任何结算规则。"""
+
+    big_round: int
+    team_id: int
+    uid: int
+    kind: str
+    before: int
+    after: int
+    source_uid: Optional[int] = None
+    skill_id: Optional[int] = None
+    is_super: Optional[bool] = None
+
+    @property
+    def delta(self) -> int:
+        return self.after - self.before
+
+
+@dataclass
 class BattleLog:
     first_team: int = 0
     winner: Optional[int] = None
     big_rounds_played: int = 0
     steps: List[StepEvent] = field(default_factory=list)
     events: List[str] = field(default_factory=list)
+    vigour_events: List[VigourEvent] = field(default_factory=list)
 
 
 class BattleEngine:
@@ -191,6 +211,39 @@ class BattleEngine:
             handler.on_heal(self, unit, amount, is_revive=is_revive, revive_source=revive_source)
         elif event == "status_gained":
             handler.on_status_gained(self, unit, args[0])
+        elif event == "immune_triggered":
+            target = args[0] if args else unit
+            for side in self.sides.values():
+                for ally in side.units:
+                    get_handler_for_unit(ally.race_id, ally.name).on_immune_triggered(
+                        self, ally, target
+                    )
+
+    def record_vigour_event(
+        self,
+        unit: Unit,
+        kind: str,
+        before: int,
+        after: int,
+        *,
+        source_uid: Optional[int] = None,
+        skill_id: Optional[int] = None,
+        is_super: Optional[bool] = None,
+    ) -> None:
+        """记录有编号的气势事件或超杀支付，保留变动前后的真实数值。"""
+        self.log.vigour_events.append(
+            VigourEvent(
+                big_round=self.current_big_round,
+                team_id=unit.team_id,
+                uid=unit.uid,
+                kind=kind,
+                before=int(before),
+                after=int(after),
+                source_uid=source_uid,
+                skill_id=skill_id,
+                is_super=is_super,
+            )
+        )
 
     def find_unit_by_name(self, team_id: int, name: str) -> Optional[Unit]:
         for u in self.sides[team_id].units:
@@ -404,12 +457,24 @@ class BattleEngine:
         preemptive_units: List[Unit] = []
         for tid in (0, 1):
             hero_fx.on_big_round_start(self, tid)
+        # 先结算大回合开始时的赠气，再统一执行灵初的保底回气。必须跨全队
+        # 预扫描：不能让受者先回气、赠者后结算，否则结果会依赖队列顺序。
+        for tid in (0, 1):
+            for u in self.sides[tid].alive_units():
+                if not u.is_elite:
+                    get_handler_for_unit(u.race_id, u.name).on_big_round_before_vigour_restore(
+                        self, u, big_round
+                    )
         for tid in (0, 1):
             for u in self.sides[tid].alive_units():
                 u.big_round_casts = 0
                 u.reset_resist_for_big_round()
                 if big_round >= 2 and u.is_lingchu():
+                    vigour_before_floor = int(u.vigour)
                     u.vigour = max(u.vigour, 100)
+                    self.record_vigour_event(
+                        u, "200077", vigour_before_floor, u.vigour, source_uid=u.uid
+                    )
                 # 配装增量独立于灵初回满；初始气势已经由阵容/战报提供，不再叠加。
                 if big_round >= 2:
                     u.vigour += {7: 10, 8: 20}.get(u.qiguan_level, 0)
@@ -440,6 +505,8 @@ class BattleEngine:
 
         superdragon_round_start(self, big_round)
         # 抢占先机：晚于开局召唤，大回合开始时普攻1次，并结算先机触发的连携与回合初连携
+        # 双方均有先机时，按本场先手阵营优先，同阵保留原站位顺序。
+        preemptive_units.sort(key=lambda u: -self.speeds[u.team_id])
         for u in preemptive_units:
             if u.alive and self._check_winner() is None:
                 self.pr_counter[u.team_id] += 1
@@ -487,6 +554,7 @@ class BattleEngine:
         fbs: bool = True,
         pr: int = 1,
         is_resonance: bool = False,
+        borrowed_form: Optional[Unit] = None,
     ) -> None:
         if not unit.alive:
             return
@@ -499,6 +567,7 @@ class BattleEngine:
                 pr=pr,
                 is_resonance=is_resonance,
                 guard_targets=_guard_targets,
+                borrowed_form=borrowed_form,
             )
         finally:
             # 复生降气势豁免只在「触发复生的这一受击步」有效：本步结束立即 discard。
@@ -513,6 +582,7 @@ class BattleEngine:
         pr: int = 1,
         is_resonance: bool = False,
         guard_targets: Optional[List[Unit]] = None,
+        borrowed_form: Optional[Unit] = None,
     ) -> None:
 
         if unit.team_id in self._jieshen_confuse_pending:
@@ -569,7 +639,7 @@ class BattleEngine:
                     is_resonance=is_resonance,
                     notes=["被控制跳过行动"],
                     actor_race_id=unit.race_id,
-                    skill_id=self._cast_skill_id(unit, is_super),
+                    skill_id=self._cast_skill_id(borrowed_form or unit, is_super),
                     state_after=self._trace_unit_states(),
                     action_skipped=True,
                 )
@@ -582,7 +652,7 @@ class BattleEngine:
         if superdragon_before_cast(self, unit):
             return
         # 精英的基础攻击由关卡定义；外观同名的普通精灵技能不参与，变身技能单独调用。
-        handler = DEFAULT_HANDLER if unit.is_elite else get_handler_for_unit(unit.race_id, unit.name)
+        handler = DEFAULT_HANDLER if unit.is_elite else get_handler_for_unit((borrowed_form or unit).race_id, (borrowed_form or unit).name)
         pre_combo_reserve = unit.combo_reserve
 
         # 挑战关卡：精英出手前获得[回气储备]
@@ -597,10 +667,27 @@ class BattleEngine:
 
         is_super = (not force_normal) and (unit.vigour >= 100) and (not unit.is_super_sealed())
         vigour_used = 100 if unit.is_elite else (unit.vigour if is_super else 100)
+        self._resolve_desire_on_cast(unit)
+        # Handlers need the current cast's vigour cost (e.g. 神运菲娜娜 200/250 breakpoints).
+        # Keep it out of the replay-visible budget keys; it is overwritten on every cast.
+        unit.skill_budgets["_cast_vigour_used"] = int(vigour_used)
+        normal_cast_gain_pending = False
         if is_super:
+            paid_from = int(unit.vigour)
             unit.vigour = 0
+            self.record_vigour_event(
+                unit,
+                "pay",
+                paid_from,
+                unit.vigour,
+                source_uid=unit.uid,
+                skill_id=self._cast_skill_id(borrowed_form or unit, True),
+                is_super=True,
+            )
         elif not unit.is_lingchu():
-            unit.vigour = min(130, unit.vigour + 50)
+            # 非灵初普攻命中至少一个目标后才回气50；全部落空时保留原气势。
+            # 先记为待结算，避免在选目标/闪避判定之前提前加气改变下一轮技能。
+            normal_cast_gain_pending = True
 
         unit.big_round_casts += 1
         unit.full_turn_casts += 1
@@ -661,14 +748,28 @@ class BattleEngine:
                 # 目标优先级已选中解神目标后，不能再被通用集中重定向覆盖。
                 spec.ignore_focus = True
         if not raw_targets and not spec.support_only:
+            if normal_cast_gain_pending:
+                # 没有可选目标时沿用原有口径：仍算完成一次非灵初普攻回气。
+                unit.vigour = min(130, unit.vigour + 50)
             return
 
         # R30/R47: 先选相邻等目标，再按集中/嘲讽重定向
         actual_targets = ([] if spec.support_only else
                           redirect_targets(enemy_side, raw_targets, ignore_focus=spec.ignore_focus))
+        if normal_cast_gain_pending and not actual_targets:
+            # 支持型技能/无实际攻击目标：不涉及闪避，保留原有加气行为。
+            unit.vigour = min(130, unit.vigour + 50)
+            normal_cast_gain_pending = False
+
+        # [强力混乱]：攻击改为攻击自身（单目标实测为本人）。
+        if actual_targets and unit.has_status("强力混乱"):
+            actual_targets = [unit]
 
         # [灵力迷惑]: 攻击时每位攻击目标都改为攻击自身
         if unit.has_status("灵力迷惑"):
+            actual_targets = [unit for _ in actual_targets]
+        # [强力迷惑]: 攻击时改为攻击自身（高级负面）。
+        if unit.has_status("强力迷惑"):
             actual_targets = [unit for _ in actual_targets]
 
         # 出手前钩子（R72: 可影响本次伤害）
@@ -759,7 +860,7 @@ class BattleEngine:
                 # R1b：再限定施放者 race_id ∈ SUPER_KILL_RACES（剔除 156 次零命中的假阳性）。
                 # 注：目标无盾（bd_bfs 为空）实测也能剔除 107 条，但会丢 3 条真召回，
                 # 收益/代价不划算，故不落地；该假设记录在单测里留待运行期数据验证。
-                cast_si = self._cast_skill_id(unit, is_super)
+                cast_si = self._cast_skill_id(borrowed_form or unit, is_super)
                 # The 500k channel was observed in challenge reports. Ordinary
                 # battles record these same skills without that extra HP delta.
                 super_kill_flat = (
@@ -789,6 +890,10 @@ class BattleEngine:
             finally:
                 tgt.attr = original_attr
             hits.append(hr)
+            if normal_cast_gain_pending and not hr.dodged:
+                # strike 已判定本次至少有一段未落空，在受击回气与出手后钩子之前结算。
+                unit.vigour = min(130, unit.vigour + 50)
+                normal_cast_gain_pending = False
             if hr.revived:
                 revive_guarded.append(tgt)
                 if guard_targets is not None:
@@ -841,9 +946,18 @@ class BattleEngine:
                     tgt.vigour = max(0, tgt.vigour - absorbed)
                 unit.vigour = min(130, unit.vigour + absorbed)
             if (not tgt.is_lingchu() and not hr.dodged and hr.to_hp > 0
+                    and not ("攻击满气势不增气势" in unit.flags and tgt.vigour >= 130)
                     and not (absorb and hr.died)):
-                tgt.vigour = min(130, tgt.vigour + 25)
+                if tgt.skill_budgets.get("shenyun_5237_hit_soul"):
+                    self.add_soul(tgt.team_id, 1, f"{tgt.name}护盾·Ⅱ回魂")
+                else:
+                    tgt.vigour = min(130, tgt.vigour + 25)
             if hr.died:
+                if (
+                    any(flag.endswith("_element_soul") for flag in unit.flags)
+                    and check_attr_relation(unit.attr, tgt.attr)[0]
+                ):
+                    self.add_soul(1 - unit.team_id, -1, f"{unit.name}元素击杀吸魂")
                 newly_dead.append(tgt)
                 # 解神击杀奖励只在「真正击杀」（无复生可触发）时结算；
                 # 仅打出复生（hr.revived）不算击杀，不应触发。
@@ -851,6 +965,12 @@ class BattleEngine:
             hero_fx.on_after_hit(self, tgt, not hr.dodged)
             handler.on_after_hit(self, unit, tgt, hr, is_super)
             get_handler_for_unit(tgt.race_id, tgt.name).on_being_hit(self, tgt, unit, hr, is_super)
+            for ally in self.sides[tgt.team_id].alive_units():
+                if ally.uid == tgt.uid:
+                    continue
+                get_handler_for_unit(ally.race_id, ally.name).on_ally_being_hit(
+                    self, ally, unit, tgt, hr, is_super
+                )
             superstar_after_hit(self, tgt, hr)
             if idx == 0:
                 # R33: 暴击蓄力/暴击乏力在群攻时仅对第一个目标生效
@@ -858,6 +978,11 @@ class BattleEngine:
                     s for s in unit.statuses
                     if not (s.name in ("暴击蓄力", "暴击乏力") and s.timing_unit == "casts")
                 ]
+
+        if normal_cast_gain_pending and not hits:
+            # 目标全部已离场、未产生实际命中记录：保持旧行为。
+            unit.vigour = min(130, unit.vigour + 50)
+            normal_cast_gain_pending = False
 
         # 通灵加魂：尚未接入官方专属聚魂规则的通灵师按目标数兜底加魂
         soul_state = self.souls.get(unit.team_id)
@@ -875,6 +1000,8 @@ class BattleEngine:
 
         handler.on_after_cast(self, unit, is_super, hits)
         hero_fx.on_after_cast(self, unit, is_super, hits)
+        self._apply_desire_extra_damage(unit)
+        self._apply_extra_damage_statuses(unit)
         if unit.is_elite and unit.transformed_from is not None:
             get_handler_for_unit(unit.transformed_from).on_after_cast(self, unit, is_super, hits)
 
@@ -916,7 +1043,7 @@ class BattleEngine:
                 actor_race_id=unit.race_id,
                 attack_type=attack_type,
                 support_only=spec.support_only,
-                skill_id=self._cast_skill_id(unit, is_super),
+                skill_id=self._cast_skill_id(borrowed_form or unit, is_super),
                 state_after=self._trace_unit_states(),
             )
         )
@@ -1068,6 +1195,110 @@ class BattleEngine:
                         kept.append(s)
                 u.statuses = kept
 
+    def _resolve_desire_on_cast(self, unit: Unit) -> None:
+        """结算 5842 [欲望障目] 在目标出手时的分支。"""
+        desire = next((s for s in unit.statuses if s.name == "欲望障目"), None)
+        if desire is None:
+            return
+        unit.statuses = [s for s in unit.statuses if s is not desire]
+        source_team = desire.source_team_id if desire.source_team_id is not None else 1 - unit.team_id
+        source_uid = desire.source_unit_id
+        if unit.hit_rate < 1.20:
+            unit.add_status(
+                StatusInstance(
+                    name="强力混乱",
+                    tier=EffectTier.HIGH,
+                    polarity="high_neg",
+                    source_unit_id=source_uid,
+                    source_team_id=source_team,
+                    remaining_turns=1,
+                    timing_unit="own_full_turn",
+                    independent=True,
+                )
+            )
+        else:
+            unit.add_status(
+                StatusInstance(
+                    name="伤害降低",
+                    value=0.45,
+                    tier=EffectTier.HIGH,
+                    polarity="high_neg",
+                    source_unit_id=source_uid,
+                    source_team_id=source_team,
+                    remaining_turns=1,
+                    timing_unit="own_full_turn",
+                    independent=True,
+                )
+            )
+            unit.skill_budgets["shenyun_desire_source"] = source_uid
+
+    def _apply_desire_extra_damage(self, unit: Unit) -> None:
+        """5842 [额外伤害·Ⅳ]：出手后受到来源100%双攻最大值的固伤。"""
+        source_uid = unit.skill_budgets.pop("shenyun_desire_source", None)
+        if source_uid is None or not unit.alive:
+            return
+        source = next(
+            (
+                candidate
+                for team in self.sides.values()
+                for candidate in team.units
+                if candidate.uid == source_uid
+            ),
+            None,
+        )
+        if source is None:
+            return
+        hr = strike(source, unit, 100.0, kind=DamageKind.FIXED, rng=self.rng)
+        if hr.died:
+            self._handle_true_deaths([unit])
+
+    def _apply_extra_damage_statuses(self, unit: Unit) -> None:
+        """结算通用[额外伤害]/[毁灭伤害]：持有者完整出手后逐层受来源的定额伤害。
+
+        Ⅰ/Ⅱ/Ⅲ/Ⅳ对应来源双攻最大值的25%/50%/75%/100%；「毁灭伤害」
+        走 DESTROY，额外伤害走 FIXED。状态的面板 value 只作展示，结算
+        倍率以状态档位为准，避免没有填 value 的施加者漏掉伤害。
+        """
+        if not unit.alive:
+            return
+        tier_pct = {"Ⅰ": 25.0, "Ⅱ": 50.0, "Ⅲ": 75.0, "Ⅳ": 100.0}
+        pending = [
+            s for s in unit.statuses
+            if s.name.startswith(("额外伤害·", "毁灭伤害·"))
+            and s.name[-1] in tier_pct
+        ]
+        for status in pending:
+            if not unit.alive:
+                break
+            unit.statuses = [s for s in unit.statuses if s is not status]
+            source_uid = status.meta.get("source_uid", status.source_unit_id)
+            source = next(
+                (
+                    candidate
+                    for team in self.sides.values()
+                    for candidate in team.units
+                    if candidate.uid == source_uid
+                ),
+                None,
+            )
+            if source is None:
+                continue
+            kind = (
+                DamageKind.DESTROY
+                if status.name.startswith("毁灭伤害·")
+                else DamageKind.FIXED
+            )
+            hr = strike(
+                source,
+                unit,
+                tier_pct[status.name[-1]],
+                kind=kind,
+                rng=self.rng,
+                defending_side=self.sides[unit.team_id],
+            )
+            if hr.died:
+                self._handle_true_deaths([unit])
+
     def _pop_next_combo(self, last_actor_uid: Optional[int],
                        team_id: int) -> Tuple[Unit, ComboToken]:
         """R16/R18/R19: chain 优先 -> direct 自身优先 -> 其余按站位 1-9 顺位"""
@@ -1135,7 +1366,9 @@ class BattleEngine:
                         continue
                     self._lingchu_combo_used_this_pr += 1
                 last_actor_uid = u.uid
-                self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance)
+                form = next((other for other in self.sides[team_id].units
+                             if other.uid == tok.contract_uid and other.is_contract), None)
+                self._execute_cast(u, fbs=False, pr=pr, is_resonance=is_resonance, borrowed_form=form)
                 continue
 
             tid, callback = self._post_cast_queue[callback_index]
@@ -1198,7 +1431,7 @@ class BattleEngine:
         hero_fx.on_full_turn_end(self, team_id, actor)
         self._tick_statuses_on_full_turn_end(team_id)
         for unit in self.sides[team_id].units:
-            unit.cleanse_by_tier(("灵力迷惑",))
+            unit.cleanse_by_tier(("灵力迷惑", "强力迷惑"))
         self._settle_jieshen_lingli(team_id)
         self._settle_jieshen_lingli(1 - team_id)
         self._settle_turn_end_soul(team_id, last_actor_uid)
@@ -1301,7 +1534,7 @@ class BattleEngine:
 
             soul = self.souls[chosen_tid]
             assert soul is not None
-            soul.consume_for_trigger()
+            self._last_soul_spent = soul.consume_for_trigger()
 
             owner = None
             if soul.owner_uid is not None:
