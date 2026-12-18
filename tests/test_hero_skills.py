@@ -264,5 +264,47 @@ class TestYiJieshen(unittest.TestCase):
         self.assertEqual(eng[0]['targets'][0]['key'], off[0]['targets'][0]['key'])  # 亦隐身 -> 极打诺亚 1095
 
 
+class TestHeroSkillIdFallback(unittest.TestCase):
+    def test_skin_hero_skill_id_counts_even_without_30race_match(self):
+        """皮肤英雄技 id 未必等于 30{raceId}（7260 → 307225 群星归寂）；
+        players[0].hs>0 即存在生效英雄技，应吃到属性效果与 5w 血量扣除。"""
+        import json
+        import tempfile
+
+        report = {
+            "win": 0,
+            "fr": [],
+            "or": {"sn": "", "team": [
+                {"id": 0, "players": [{"hs": 307225, "sp": 1000, "cts": [{
+                    "id": 100006, "raceId": 7260, "name": "无尽夏日·超神",
+                    "maxHp": 1_000_000, "hp": 1_000_000,
+                    "nskill": 107260, "uskills": "207260",
+                    "x": 0, "y": 0, "attr": "24", "vigour": 130}]}]},
+                {"id": 1, "players": [{"hs": 0, "sp": 900, "cts": [{
+                    "id": 1, "raceId": 7260, "name": "无尽夏日·超神",
+                    "maxHp": 2_000_000, "hp": 2_000_000,
+                    "nskill": 107260, "uskills": "207260",
+                    "x": 0, "y": 0, "attr": "24", "vigour": 130}]}]},
+            ]},
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False,
+                                         encoding="utf-8") as fh:
+            json.dump(report, fh, ensure_ascii=False)
+            path = fh.name
+        try:
+            bundle = load_battle_from_replay(path, 0)
+        finally:
+            os.unlink(path)
+        self.assertEqual(bundle.hero_skills.get(0), 307225)
+        u = bundle.team0_units[0]
+        self.assertTrue(u.hero_atk_boost)
+        self.assertTrue(u.hero_dmg_red)
+        self.assertEqual(u.base_hp_max, 950_000.0)
+        v = bundle.team1_units[0]
+        self.assertFalse(v.hero_atk_boost)
+        self.assertFalse(v.hero_dmg_red)
+        self.assertEqual(v.base_hp_max, 2_000_000.0)
+
+
 if __name__ == '__main__':
     unittest.main()

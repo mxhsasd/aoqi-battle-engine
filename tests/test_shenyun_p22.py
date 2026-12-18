@@ -1,5 +1,6 @@
 import unittest
 
+from engine.damage import DamageKind, HitResult
 from engine.models import Unit
 from engine.runner import BattleEngine
 from engine.skills.registry import REGISTRY
@@ -77,6 +78,40 @@ class ShenyunP22Tests(unittest.TestCase):
         handler.on_resonance(engine, unit)
         self.assertGreaterEqual(ally.vigour, 100)
         self.assertIn("通灵形态", unit.flags)
+
+    def test_7250_crime_soul_destroy_followup(self):
+        """7250 天刑罪裁皮肤：权能大回合初+3罪裁灵力，攻击后目标存活消耗1点
+        造成自身200%双攻最大值毁灭伤害（04词条定义表）。"""
+        unit = make_unit(1, 7250, "千愫结缘·双生", atk=100_000.0)
+        enemy = make_unit(101, 9001, "敌", team=1, hp=10_000_000.0)
+        engine = make_engine([unit], [enemy])
+        handler = REGISTRY[7250]
+        handler.on_battle_enter(engine, unit)
+        unit.flags.add("龙尊权能")
+        handler.on_big_round_start(engine, unit, 1)
+        self.assertEqual(unit.skill_budgets["p22_7238_souls"], 3)
+        hit_res = HitResult("a", "b", 200.0, kind=DamageKind.ATTACK)
+        handler.on_after_hit(engine, unit, enemy, hit_res, False)
+        self.assertEqual(unit.skill_budgets["p22_7238_souls"], 2)
+        self.assertEqual(enemy.hp, 9_800_000.0)  # 200% * 100,000
+        # 目标已死亡时不消耗、不触发
+        enemy.hp = 0.0
+        handler.on_after_hit(engine, unit, enemy, hit_res, False)
+        self.assertEqual(unit.skill_budgets["p22_7238_souls"], 2)
+        self.assertEqual(enemy.hp, 0.0)
+
+    def test_7250_crime_soul_is_direct_destruction(self):
+        unit = make_unit(1, 7250, "千愫结缘·双生", atk=100_000.0)
+        enemy = make_unit(101, 9001, "敌", team=1, hp=10_000_000.0)
+        enemy.flags.add("非直接伤害归零")
+        engine = make_engine([unit], [enemy])
+        handler = REGISTRY[7250]
+        handler.on_battle_enter(engine, unit)
+        unit.flags.add("龙尊权能")
+        handler.on_big_round_start(engine, unit, 1)
+        handler.on_after_hit(engine, unit, enemy,
+                             HitResult("a", "b", 200.0, kind=DamageKind.ATTACK), False)
+        self.assertEqual(enemy.hp, 9_800_000.0)
 
 
 if __name__ == "__main__":

@@ -53,6 +53,25 @@ class _HeitianshiBase(SkillHandler):
                 unit.skill_budgets.get("p22_7238_immune", 0)) + 1
             unit.no_damage = max(unit.no_damage, 3)
 
+    def on_after_hit(self, engine, unit: Unit, target: Unit,
+                     hit_res, is_super: bool) -> None:
+        """罪裁灵力：攻击后若目标存活，消耗 1 点令目标受到自身 200% 双攻最大值
+        的毁灭伤害（04_词条定义表）。每大回合开始有[龙尊权能]时获得 3 点，
+        由 on_big_round_start 记入 p22_7238_souls。"""
+        if (hit_res.kind != DamageKind.ATTACK or hit_res.dodged
+                or not target.alive):
+            return
+        points = int(unit.skill_budgets.get("p22_7238_souls", 0))
+        if points <= 0:
+            return
+        unit.skill_budgets["p22_7238_souls"] = points - 1
+        hit = strike(unit, target, 200.0, kind=DamageKind.DESTROY,
+                     force_block=False, rng=engine.rng,
+                     defending_side=engine.sides[target.team_id],
+                     direct_destroy=True)
+        if hit.died:
+            engine._handle_true_deaths([target])
+
     def on_big_round_start(self, engine, unit: Unit, big_round: int) -> None:
         if "龙尊权能" in unit.flags:
             _add_status(unit, "抢占先机", turns=1, timing="big_round",

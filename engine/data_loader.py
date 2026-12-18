@@ -579,6 +579,12 @@ def load_battle_from_replay(
             rid = int(c.get("raceId", 0))
             if f"30{rid}" in skills_db:
                 hero_cnt += 1
+        # 战报 players[0].hs 是当前生效的英雄技 id。皮肤/变体精灵的英雄技 id
+        # 未必等于 30{raceId}（如 7260 无尽夏日·超神 → 307225 群星归寂），
+        # 上述按 race 命中的启发式会漏判，导致整队缺失 +50000 面板 / 伤害提升25% /
+        # 受伤降低20%。hs 非 0 时至少存在 1 个生效英雄技，补记 1。
+        if hero_cnt == 0 and int(player.get("hs") or 0) > 0:
+            hero_cnt = 1
 
         # BOSS（如乐蒂 id=1）通常不吃英雄技5w
         for c in player.get("cts", []):
